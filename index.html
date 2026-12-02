@@ -174,6 +174,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="row2"><button class="btn" id="again">Fly again</button><button class="btn g back">Menu</button></div>
   </div></div>
   <div id="rotate" class="need"><div class="ph"></div><div class="out" style="font-size:26px">Turn your phone sideways</div><div class="out" style="font-size:17px;max-width:300px">For the best experience, play in landscape.</div><button class="btn g" id="anyway">Play anyway</button></div>
+  <script>if(/iPhone|iPod/.test(navigator.userAgent)){document.getElementById('rotate').classList.remove('need')}</script>
   <div id="iosfs"><div class="panel"><h2 class="out" style="font-size:30px">Play fullscreen</h2>
     <p style="font:500 16px/1.5 system-ui,sans-serif;margin:8px 0 0">iPhone doesn't let websites hide Safari's bars. Add Emberwing to your home screen instead: it then opens fullscreen, without any bars.</p>
     <ol><li>Tap the <b>Share</b> button <svg class="share" viewBox="0 0 24 24" fill="none" stroke="#46262a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg> in Safari</li><li>Choose <b>Add to Home Screen</b></li><li>Open <b>Emberwing</b> from your home screen</li></ol>
@@ -311,7 +312,7 @@ class Terrain{constructor(seed){this.seed=seed;this.r=rng(seed);this.xs=[-400,-1
  h(x){const i=this.seg(x),x0=this.xs[i],w=this.xs[i+1]-x0,t=(x-x0)/w,a=this.ys[i],b=this.ys[i+1];return a+(b-a)*(1-Math.cos(Math.PI*t))/2}
  sl(x){const i=this.seg(x),x0=this.xs[i],w=this.xs[i+1]-x0,t=(x-x0)/w;return(this.ys[i+1]-this.ys[i])*Math.PI/2*Math.sin(Math.PI*t)/w}}
 // ---------------------------------------------------------------- state
-let portraitOK=false,flyers=[],T,sim,mode='menu',gems=[],parts=[],holdKeys=0,holdPtr=false,acc=0,last=0,tm=0;
+let portraitOK=/iPhone|iPod/.test(navigator.userAgent),flyers=[],T,sim,mode='menu',gems=[],parts=[],holdKeys=0,holdPtr=false,acc=0,last=0,tm=0;
 const up=()=>save.up;
 function genGems(){const xs=T.xs,ys=T.ys;while(T.gemDone<xs.length-2){const i=T.gemDone++,x0=xs[i],x1=xs[i+1];if(x0<RUN.startX+60)continue;const r=rng(i*3571+17+T.seed),roll=r();
  if(ys[i+1]<ys[i]&&roll<.55){for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);gems.push({x,y:T.h(x)+4.5})}}
