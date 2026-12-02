@@ -50,6 +50,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .btn.big{font-size:40px;padding:10px 56px}
+.modes{display:flex;gap:14px;align-items:stretch}.btn.mode{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;padding:8px 34px;line-height:1.05}.btn.mode small{font-size:15px;opacity:.92;margin-top:2px}#bestBadge .eb{font-size:.55em;color:#8c5a28;display:block;margin-top:1px}
 .btn.g{background:var(--green)}.btn.p{background:var(--purple)}.btn.r{background:#f06e5a}
 .btn.gem{background:var(--gem);color:var(--ink);text-shadow:none;font-size:20px;padding:6px 14px;min-height:44px;white-space:nowrap}
 .btn.off{background:#c8c8d2}
@@ -106,7 +107,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
  #menu{gap:6px;padding:8px}
  #menu img.logo{width:min(340px,50vw)}
  #bestBadge{font-size:18px;padding:3px 16px 4px;border-width:3px}
- .btn{font-size:19px;padding:6px 18px;min-height:44px}.btn.big{font-size:28px;padding:6px 36px}
+ .btn{font-size:19px;padding:6px 18px;min-height:44px}.btn.big{font-size:28px;padding:6px 36px}.btn.mode{font-size:24px;padding:4px 24px}.btn.mode small{font-size:12px}
  #stats{font-size:16px}.hint{display:none}
  .panel{padding:10px 14px}.panel h2{font-size:28px}.up{padding:5px 8px;margin-bottom:5px}.up img{width:40px}
  .res .big{font-size:40px}.res p{font-size:16px;margin:3px 0}
@@ -143,15 +144,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div id="dist" class="out">0 m</div>
     <div id="sunbar"><div id="sunfill"></div><img id="sunicon" src="assets/icon_sun.webp" alt=""></div>
     <div id="isle" class="out"></div>
-    <div id="hudBest" class="out"></div><div id="hudEndless" class="out">★ Highscore mode</div><div id="combo" class="out"></div>
+    <div id="hudBest" class="out"></div><div id="hudEndless" class="out">★ Reverse mode</div><div id="combo" class="out"></div>
     <div id="gems" class="out"><img src="assets/gem.webp" alt=""><span id="gemN">0</span></div>
   </div>
   <div id="vig"></div><div id="pops"></div><div id="banner"><b></b><span></span></div>
   <div id="menu" class="screen">
     <div class="logoWrap"><img class="logo" src="assets/logo.webp" alt="Emberwing"><div class="wingspot l"></div><div class="wingspot r"></div></div>
-    <div id="endlessTag" class="out">★ Highscore mode</div>
-    <div id="bestBadge"><span class="star">★</span><div><small>Best distance</small><span id="bestVal">0 m</span></div></div>
-    <button class="btn big" id="play">FLY!</button>
+    <div id="endlessTag" class="out">★ Reverse mode</div>
+    <div id="bestBadge"><span class="star">★</span><div><small>Best distance</small><span id="bestVal">0 m</span><span class="eb" id="bestEasy"></span></div></div>
+    <div class="modes"><button class="btn g mode" id="playEasy">Easy<small>No nightfall</small></button><button class="btn big mode" id="play">Hard<small>2× gems</small></button></div>
     <div class="row2"><button class="btn g" id="openShop">Upgrades</button><button class="btn p" id="openSkins">Dragons</button><button class="btn" id="install" style="display:none;background:#3ca0dc">Install</button></div>
     <div id="stats" class="out"></div>
     <div class="hint out">Hold (click, tap or Space) to dive · release to soar</div>
@@ -347,7 +348,7 @@ function burst(type,x,y,vx,vy,size,col){parts.push({type,x,y,vx,vy,col,life:0,ma
 const pops=$('pops');function pop(t,col,size){const d=document.createElement('div');d.className='pop out';d.textContent=t;d.style.color=col;d.style.fontSize=Math.min(size,innerWidth/9)+'px';pops.appendChild(d);setTimeout(()=>d.remove(),1200)}
 const screens=['menu','shop','skins','results'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
-function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
+function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';$('bestEasy').textContent=save.bestEasy>0?'Easy: '+save.bestEasy+' m':'';document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':'◆ '+c}</button></div>`}).join('');
  $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}"><div class="por" style="background-image:url(assets/dragon_${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':'◆ '+s.cost}</button></div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();if(b.id!=='snd')sfx('click');
@@ -356,7 +357,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='install'){doInstall();return}
  if(b.id==='snd'){setMuted(!AU.muted);return}
  if(b.id==='anyway'){portraitOK=true;$('rotate').classList.remove('need');return}
- if(b.id==='play'||b.id==='again'){if(canFS&&matchMedia('(pointer:coarse)').matches)enterFS();startRun()}else if(b.id==='openShop')show('shop');else if(b.id==='openSkins')show('skins');else if(b.classList.contains('back'))toMenu();
+ if(b.id==='play'||b.id==='playEasy'||b.id==='again'){if(canFS&&matchMedia('(pointer:coarse)').matches)enterFS();startRun(b.id==='again'?undefined:b.id==='playEasy')}else if(b.id==='openShop')show('shop');else if(b.id==='openSkins')show('skins');else if(b.classList.contains('back'))toMenu();
  else if(b.dataset.up){const u=UPG.find(x=>x.id===b.dataset.up),l=up()[u.id];if(l<MAXL&&save.gems>=cost(u,l)){save.gems-=cost(u,l);up()[u.id]++;store();refresh()}else if(l<MAXL)toast()}
  else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh()}});
 setInterval(()=>{const f=[0,1,2,1][Math.floor(Date.now()/120)%4];document.querySelectorAll('.por').forEach(p=>p.style.backgroundPosition=`${-f*96}px 0`)},120);
@@ -372,12 +373,12 @@ document.addEventListener('fullscreenchange',()=>{fsIcon();resize()});document.a
 const iosLike=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),homeScreen=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 if(!canFS&&!(iosLike&&!homeScreen)){$('fs').classList.add('hide');$('snd').style.right='calc(12px + env(safe-area-inset-right))'}
 sndIcon();
-// secret: hold a logo wing for 2 s to toggle Highscore mode (only nightfall ends a run)
+// secret: hold a logo wing for 2 s to toggle Reverse mode (only nightfall ends a run)
 function endlessUI(){const on=!!save.endless;document.querySelector('.logoWrap').classList.toggle('endless',on);$('endlessTag').classList.toggle('on',on);$('hudEndless').classList.toggle('on',on)}
 function burstWing(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const d=document.createElement('div');d.textContent='✦';d.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;color:#ffd23c;font-size:${14+Math.random()*16}px;pointer-events:none;transition:transform .8s ease-out,opacity .8s;z-index:9`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${(Math.random()-.5)*160}px,${(Math.random()-.5)*120}px)`;d.style.opacity=0}));setTimeout(()=>d.remove(),900)}}
 document.querySelectorAll('.wingspot').forEach(el=>{let h=null;const stop=()=>{clearTimeout(h);h=null;el.classList.remove('hold')};
  el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.classList.add('hold');h=setTimeout(()=>{stop();save.endless=!save.endless;store();endlessUI();sfx('unlock');
-  toast(save.endless?'Highscore mode ON: only nightfall ends a run':'Highscore mode OFF','#ffd23c');burstWing(el)},2000)});
+  toast(save.endless?'Reverse mode ON (Hard): only nightfall ends a run':'Reverse mode OFF','#ffd23c');burstWing(el)},2000)});
  ['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,stop));el.addEventListener('contextmenu',e=>e.preventDefault())});
 endlessUI();
 // PWA: offline cache + install button
@@ -392,10 +393,11 @@ function doInstall(){if(installEvt){installEvt.prompt();installEvt.userChoice.fi
  else if(isIOS)toast('Tap Share, then "Add to Home Screen"','#ffd23c')}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
-function startRun(){newRun(Math.floor(Math.random()*1e9),false);sim.bestX=save.best>0?save.best*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=save.best>0?'Best '+save.best+' m':'';mode='run';show(null);banner('Island 1',pal(1)[0])}
+let runEasy=false;const BEST=()=>runEasy?(save.bestEasy||0):save.best;
+function startRun(easy){if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?'Easy':'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');mode='run';show(null);banner('Island 1',pal(1)[0]+(runEasy?' · Easy':''))}
 function toMenu(){newRun(12345,true);mode='menu';refresh();show('menu')}
-function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=sim.gems+Math.floor(dist/100),nb=dist>save.best;save.gems+=earned;if(nb)save.best=dist;store();refresh();
- $('rDist').textContent='0 m';$('rBest').textContent=nb?'★ New best! ★':'Best: '+save.best+' m';$('rGems').textContent='+'+earned+' gems';$('rInfo').textContent=`Islands: ${sim.isle} · Perfect ${sim.tiers['Perfect!']||0} · Good ${sim.tiers['Good!']||0} · Nice ${sim.tiers['Nice']||0}`;if(reason==='stall'){pop('Out of steam!','#ff8c78',50);sim.shake=.25;sfx('steam')}else{pop('Zzz…','#c8c0ff',44);sfx('sleep')}setTimeout(()=>{if(mode!=='results')return;show('results');const t0=performance.now(),tick=n=>{const p=Math.min(1,(n-t0)/900),e=1-(1-p)**3;$('rDist').textContent=Math.round(dist*e)+' m';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1900)}
+function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;if(nb){if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();
+ $('rDist').textContent='0 m';$('rBest').textContent=nb?'★ New best! ★':'Best: '+BEST()+' m';$('rGems').textContent='+'+earned+' gems'+(runEasy?'':' (2× Hard)');$('rInfo').textContent=`Islands: ${sim.isle} · Perfect ${sim.tiers['Perfect!']||0} · Good ${sim.tiers['Good!']||0} · Nice ${sim.tiers['Nice']||0}`;if(reason==='stall'){pop('Out of steam!','#ff8c78',50);sim.shake=.25;sfx('steam')}else{pop('Zzz…','#c8c0ff',44);sfx('sleep')}setTimeout(()=>{if(mode!=='results')return;show('results');const t0=performance.now(),tick=n=>{const p=Math.min(1,(n-t0)/900),e=1-(1-p)**3;$('rDist').textContent=Math.round(dist*e)+' m';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1900)}
 // ---------------------------------------------------------------- input
 const game=$('game');
 game.addEventListener('pointerdown',e=>{if(e.target.closest('button,.panel,#fs,#snd,.wingspot,#iosfs'))return;holdPtr=true});
@@ -421,12 +423,12 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  const hold=sim&&sim.intro?false:mode==='run'?(holdPtr||holdKeys>0):mode==='menu'?autopilot():false;
  if(mode!=='results'||!sim.ground){acc+=dt;while(acc>=1/120){step(1/120,hold);acc-=1/120}}
  if(mode==='run'){sim.fire=Math.max(0,sim.fire-dt);const isl=T.isle(sim.x);if(isl>sim.isle){sim.isle=isl;const bn=isleBonus(isl);sim.time+=bn;sim.maxT=Math.max(sim.maxT,sim.time);sfx('island');banner(`Island ${isl}`,`${pal(isl)[0]} · +${bn}s daylight`);const fx=isleStart(isl),fh=T.h(fx)+40;for(let i=0;i<40;i++)burst('conf',fx+Math.random()*4,fh-Math.random()*6,(Math.random()-.3)*40,Math.random()*30,1,['#ff6a6a','#ffd23c','#6ee6ff','#96e650','#c88cff'][i%5])}
-  if(!sim.intro&&sim.time>0&&sim.ground&&sim.s<RUN.stallSpeed&&sim.fire<=0&&!save.endless&&T.sl(sim.x)>.08)sim.stall+=dt;else sim.stall=0;
+  if(!sim.intro&&(sim.time>0||runEasy)&&sim.ground&&sim.s<RUN.stallSpeed&&sim.fire<=0&&!(save.endless&&!runEasy)&&T.sl(sim.x)>.08)sim.stall+=dt;else sim.stall=0;
   if(sim.stall>=RUN.stallTime)endRun('stall');
-  const was=sim.time>0;sim.time-=dt;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<28)||sim.night>RUN.nightGrace)endRun()}}
+  const was=sim.time>0;sim.time-=dt;if(runEasy&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<28)||sim.night>RUN.nightGrace)endRun()}}
  if(mode==='results'&&sim.time<=0)sim.night+=dt;
  if(mode==='results'&&sim.ground){sim.zt-=dt;if(sim.zt<=0){sim.zt=.55;burst('z',sim.x+3*DS,sim.y+3*DS,1,5,.8+Math.random()*.5)}}
- if(mode==='run'&&sim.bestX&&!sim.passed&&sim.x>=sim.bestX){sim.passed=true;$('dist').classList.add('rec');$('hudBest').textContent='New record!';sfx('record');banner('New record!',`Past your best of ${save.best} m`);const bh=T.h(sim.bestX);for(let i=0;i<50;i++)burst('conf',sim.bestX+Math.random()*3,bh+30-Math.random()*20,(Math.random()-.3)*45,Math.random()*35,1,['#ffd23c','#ff8c1e','#fff3b0','#ff6a6a','#6ee6ff'][i%5])}
+ if(mode==='run'&&sim.bestX&&!sim.passed&&sim.x>=sim.bestX){sim.passed=true;const bestNow=BEST();$('dist').classList.add('rec');$('hudBest').textContent='New record!';sfx('record');banner('New record!',`Past your best of ${bestNow} m`);const bh=T.h(sim.bestX);for(let i=0;i<50;i++)burst('conf',sim.bestX+Math.random()*3,bh+30-Math.random()*20,(Math.random()-.3)*45,Math.random()*35,1,['#ffd23c','#ff8c1e','#fff3b0','#ff6a6a','#6ee6ff'][i%5])}
  genGems();
  // pickups
  const R=7.8+(mode==='run'?up().magnet*1.3:0),px=sim.x,py=sim.y+1.5;
@@ -554,7 +556,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
   ctx.save();ctx.setLineDash([.9*k,.7*k]);ctx.strokeStyle=sim.passed?'rgba(255,210,60,.45)':'rgba(255,210,60,.95)';ctx.lineWidth=Math.max(2,.45*k);ctx.beginPath();ctx.moveTo(X,SY(bh));ctx.lineTo(X,0);ctx.stroke();ctx.restore();
   ctx.fillStyle='#8c5a3c';ctx.strokeStyle='#46262a';ctx.lineWidth=2;ctx.fillRect(X-.5*k,SY(bh+14),k,14*k);ctx.strokeRect(X-.5*k,SY(bh+14),k,14*k);
   const sw=17*k,sh=6.5*k,sx=X-sw/2,sy=SY(bh+20+wave);ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.roundRect(sx,sy,sw,sh,1.4*k);ctx.fill();ctx.lineWidth=Math.max(2,.35*k);ctx.stroke();
-  ctx.fillStyle='#46262a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${Math.round(2.1*k)}px Fredoka,sans-serif`;ctx.fillText('BEST',X,sy+sh*.32);ctx.font=`700 ${Math.round(2.4*k)}px Fredoka,sans-serif`;ctx.fillText(save.best+' m',X,sy+sh*.7);ctx.textAlign='start';ctx.textBaseline='alphabetic'}
+  ctx.fillStyle='#46262a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${Math.round(2.1*k)}px Fredoka,sans-serif`;ctx.fillText('BEST',X,sy+sh*.32);ctx.font=`700 ${Math.round(2.4*k)}px Fredoka,sans-serif`;ctx.fillText(BEST()+' m',X,sy+sh*.7);ctx.textAlign='start';ctx.textBaseline='alphabetic'}
  // pickups
  for(const g of gems){if(g.x<x0-5||g.x>x1+5)continue;const im=g.pot?IM.potion:IM.gem,sz=(g.pot?5.4:3.6)*k,bob=Math.sin(sim.t*3+g.x*.1)*.4;ctx.save();ctx.translate(SX(g.x),SY(g.y+bob));ctx.rotate(g.pot?Math.sin(sim.t*2)*.15:Math.sin(sim.t*4+g.x)*.08);ctx.drawImage(im,-sz/2,-sz/2,sz,sz);ctx.restore()}
  // particles behind dragon
