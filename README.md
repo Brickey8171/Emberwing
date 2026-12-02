@@ -28,7 +28,7 @@ A side-scrolling dragon glider for the browser: hold to dive onto downhills, rel
 ## Publish on GitHub Pages
 
 1. Create a new **public** repository on GitHub (e.g. `emberwing`).
-2. Upload everything in this folder (`index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll`, `assets/`, `icons/`, `docs/`, `README.md`) to the root of the repository.
+2. Upload everything in this folder (`index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll`, `assets/`, `icons/`, `docs/`, `README.md`, `LICENSE`) to the root of the repository.
    - In the web interface: *Add file → Upload files*, drag the folder contents in, then *Commit changes*.
 3. Go to **Settings → Pages**, set *Source* to **Deploy from a branch**, choose **main** and **/ (root)**, and click *Save*.
 4. After a minute the game is live at `https://<your-username>.github.io/<repository-name>/`.
@@ -53,6 +53,7 @@ git push -u origin main
 | `assets/` | Dragon sprite sheets, gems, potion, effects, ground tiles, logo, icons, background images and videos |
 | `icons/` | App icons and favicon |
 | `docs/` | Screenshots used in this README (not needed by the game) |
+| `LICENSE` | MIT License for the code; terms for the artwork |
 | `sw.js` | Service worker: offline cache and updates |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
@@ -69,3 +70,8 @@ Emberwing is a Progressive Web App:
 
 - Progress (gems, upgrades, dragons, best distance, sound setting) is saved in the player's browser only.
 - Music and sound effects are generated live in the browser; sound starts after the first tap or key press.
+
+## License
+
+- **Code** (`index.html`, `sw.js`, `manifest.webmanifest`): [MIT License](LICENSE). Free to use, copy and modify, as long as the copyright notice is kept.
+- **Artwork and media** (`assets/`, `icons/`, `docs/`): © 2026 Ziegel, all rights reserved. They may not be reused in other projects without permission.
