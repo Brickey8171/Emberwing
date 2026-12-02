@@ -1,0 +1,106 @@
+name: Build Emberwing iOS IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prepare native app
+        run: |
+          mkdir -p native-build/www
+          cp -R assets icons native-build/www/
+          cp index.html manifest.webmanifest sw.js favicon.ico LICENSE native-build/www/
+          cd native-build
+          npm init -y
+          npm install --save-exact @capacitor/core@8 @capacitor/ios@8
+          npm install --save-dev --save-exact @capacitor/cli@8
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.ziegel.emberwing",
+            "appName": "Emberwing",
+            "webDir": "www",
+            "ios": {"contentInset": "never"}
+          }
+          JSON
+          # Adapt the packaged copy only, leaving GitHub Pages untouched.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('www/index.html')
+          s = p.read_text()
+          s = s.replace('const canFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);', 'const canFS=false;')
+          s = s.replace('homeScreen=navigator.standalone===true', 'homeScreen=true||navigator.standalone===true')
+          s = s.replace("const standalone=matchMedia", "const standalone=true||matchMedia")
+          p.write_text(s)
+          PY
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+
+      - name: Configure landscape and app icon
+        working-directory: native-build
+        run: |
+          python3 - <<'PY'
+          import json, plistlib
+          from pathlib import Path
+          p = Path('ios/App/App/Info.plist')
+          with p.open('rb') as f:
+              info = plistlib.load(f)
+          orientations = ['UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight']
+          info['UISupportedInterfaceOrientations'] = orientations
+          info['UISupportedInterfaceOrientations~ipad'] = orientations
+          info['UIRequiresFullScreen'] = True
+          info['UIStatusBarHidden'] = True
+          info['UIViewControllerBasedStatusBarAppearance'] = False
+          with p.open('wb') as f:
+              plistlib.dump(info, f)
+          icon = Path('ios/App/App/Assets.xcassets/AppIcon.appiconset')
+          icon.mkdir(parents=True, exist_ok=True)
+          for old in icon.glob('*.png'):
+              old.unlink()
+          (icon / 'Contents.json').write_text(json.dumps({
+              'images': [{'filename': 'Emberwing.png', 'idiom': 'universal', 'platform': 'ios', 'size': '1024x1024'}],
+              'info': {'author': 'xcode', 'version': 1}
+          }))
+          PY
+          sips -z 1024 1024 www/icons/icon-512.png --out ios/App/App/Assets.xcassets/AppIcon.appiconset/Emberwing.png
+
+      - name: Build unsigned iPhone app
+        working-directory: native-build
+        run: |
+          xcodebuild -version
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            build
+
+      - name: Package unsigned IPA
+        working-directory: native-build
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          /usr/bin/ditto -c -k --keepParent Payload Emberwing-unsigned.ipa
+          unzip -t Emberwing-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Emberwing-unsigned
+          path: native-build/Emberwing-unsigned.ipa
+          if-no-files-found: error
