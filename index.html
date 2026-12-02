@@ -122,6 +122,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #snd{position:absolute;right:66px;bottom:12px;z-index:6;width:46px;height:46px;border-radius:12px;border:3px solid var(--ink);background:rgba(255,248,232,.9);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 var(--ink);padding:0}
 #snd svg{width:24px;height:24px;stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #snd:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#pauseBtn{position:absolute;right:calc(120px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;width:46px;height:46px;border-radius:12px;border:3px solid var(--ink);background:rgba(255,248,232,.9);display:none;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#pauseBtn.on{display:flex}#pauseBtn svg{width:24px;height:24px;stroke:var(--ink);stroke-width:3.2;fill:none;stroke-linecap:round}
+.col2{display:flex;flex-direction:column;align-items:center;gap:10px}#pResume{font-size:30px;padding:8px 48px}
 #dist{left:calc(16px + env(safe-area-inset-left))}#gems{right:calc(16px + env(safe-area-inset-right))}
 #combo,#hudBest,#hudEndless{margin-left:env(safe-area-inset-left)}
 #fs{right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
@@ -170,6 +173,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="cards" id="skinList"></div>
     <div class="row2" style="margin-top:12px"><button class="btn r back">Back</button></div>
   </div></div>
+  <div id="pause" class="screen"><div class="panel res">
+    <h2 class="out" style="color:#ff8a3c">Paused</h2>
+    <p id="pInfo" style="font-size:16px;color:#8c645a"></p>
+    <div class="col2"><button class="btn" id="pResume">Resume</button><div class="row2"><button class="btn p" id="pRestart">Restart</button><button class="btn g" id="pMenu">Menu</button></div></div>
+    <p style="font-size:13px;color:#a08070;margin:8px 0 0">Going to the menu ends this run without gems or a record.</p>
+  </div></div>
   <div id="results" class="screen"><div class="panel res">
     <h2 class="out" id="rTitle" style="color:#8264dc">Nightfall</h2>
     <div class="big out" id="rDist"></div>
@@ -185,6 +194,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <ol><li>Tap the <b>Share</b> button <svg class="share" viewBox="0 0 24 24" fill="none" stroke="#46262a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg> in Safari</li><li>Choose <b>Add to Home Screen</b></li><li>Open <b>Emberwing</b> from your home screen</li></ol>
     <button class="btn g" id="iosfsClose">Got it</button></div></div>
   <div id="toast" class="out">Not enough gems!</div>
+  <button id="pauseBtn" aria-label="Pause" title="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <button id="snd" aria-label="Mute" title="Sound"><svg viewBox="0 0 24 24" id="sndIcon"></svg></button>
   <button id="fs" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" id="fsIcon"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div id="load" class="out">Loading…</div>
@@ -347,7 +357,7 @@ const autopilot=()=>{const sl=T.sl(sim.x+6);return sl<-.05&&(sim.ground||sim.y-T
 function burst(type,x,y,vx,vy,size,col){parts.push({type,x,y,vx,vy,col,life:0,max:type==='wind'?.32:type==='spark'?.6:type==='flame'?.3:type==='conf'?2.2:type==='z'?1.8:.55,size:size||(type==='puff'?1.2+Math.random():1),rot:Math.random()*6})}
 // ---------------------------------------------------------------- UI
 const pops=$('pops');function pop(t,col,size){const d=document.createElement('div');d.className='pop out';d.textContent=t;d.style.color=col;d.style.fontSize=Math.min(size,innerWidth/9)+'px';pops.appendChild(d);setTimeout(()=>d.remove(),1200)}
-const screens=['menu','shop','skins','results'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
+const screens=['menu','shop','skins','results','pause'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
 function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':'◆ '+c}</button></div>`}).join('');
@@ -358,6 +368,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='install'){doInstall();return}
  if(b.id==='snd'){setMuted(!AU.muted);return}
  if(b.id==='anyway'){portraitOK=true;$('rotate').classList.remove('need');return}
+ if(b.id==='pauseBtn'){setPause(true);return}if(b.id==='pResume'){setPause(false);return}if(b.id==='pRestart'){startRun();return}if(b.id==='pMenu'){toMenu();return}
  if(b.id==='play'||b.id==='playEasy'||b.id==='again'){if(canFS&&matchMedia('(pointer:coarse)').matches)enterFS();startRun(b.id==='again'?undefined:b.id==='playEasy')}else if(b.id==='openShop')show('shop');else if(b.id==='openSkins')show('skins');else if(b.classList.contains('back'))toMenu();
  else if(b.dataset.up){const u=UPG.find(x=>x.id===b.dataset.up),l=up()[u.id];if(l<MAXL&&save.gems>=cost(u,l)){save.gems-=cost(u,l);up()[u.id]++;store();refresh()}else if(l<MAXL)toast()}
  else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh()}});
@@ -372,7 +383,7 @@ function sndIcon(){const el=$('sndIcon');if(!el)return;el.innerHTML='<path d="M4
 function fsIcon(){$('fsIcon').innerHTML=fsEl()?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';$('fs').setAttribute('aria-label',fsEl()?'Exit fullscreen':'Fullscreen')}
 document.addEventListener('fullscreenchange',()=>{fsIcon();resize()});document.addEventListener('webkitfullscreenchange',()=>{fsIcon();resize()});
 const iosLike=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),homeScreen=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
-if(!canFS&&!(iosLike&&!homeScreen)){$('fs').classList.add('hide');$('snd').style.right='calc(12px + env(safe-area-inset-right))'}
+if(!canFS&&!(iosLike&&!homeScreen)){$('fs').classList.add('hide');$('snd').style.right='calc(12px + env(safe-area-inset-right))';$('pauseBtn').style.right='calc(66px + env(safe-area-inset-right))'}
 sndIcon();
 // secret: hold a logo wing for 2 s to toggle Reverse mode (Easy swaps its death: nightfall instead of speed)
 function endlessUI(){const on=!!save.endless;document.querySelector('.logoWrap').classList.toggle('endless',on);$('endlessTag').classList.toggle('on',on);$('hudEndless').classList.toggle('on',on&&runEasy&&mode==='run');const sm=$('playEasy').querySelector('small');if(sm)sm.textContent=on?'No speed death':'No nightfall';refresh()}
@@ -398,15 +409,18 @@ function doInstall(){if(installEvt){installEvt.prompt();installEvt.userChoice.fi
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
-function startRun(easy){if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');mode='run';show(null);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
-function toMenu(){newRun(12345,true);mode='menu';refresh();show('menu')}
+function startRun(easy){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');mode='run';show(null);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
+let paused=false;
+function setPause(on){if(on&&mode!=='run')return;if(on===paused)return;paused=on;holdPtr=false;holdKeys=0;if(on){$('pInfo').textContent=`${Math.max(0,Math.floor(sim.x/3))} m · ${sim.gems} gems`+(runEasy?' · Easy':' · Hard');show('pause');try{AU.ctx&&AU.ctx.suspend()}catch(e){}}else{show(null);last=performance.now();try{AU.ctx&&AU.ctx.resume()}catch(e){}}}
+function toMenu(){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
 function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;if(nb){if(REV())save.bestRev=dist;else if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();
  $('rDist').textContent='0 m';$('rBest').textContent=nb?'★ New best! ★':'Best: '+BEST()+' m';$('rGems').textContent='+'+earned+' gems'+(runEasy?'':' (2× Hard)');$('rInfo').textContent=`Islands: ${sim.isle} · Perfect ${sim.tiers['Perfect!']||0} · Good ${sim.tiers['Good!']||0} · Nice ${sim.tiers['Nice']||0}`;if(reason==='stall'){pop('Out of steam!','#ff8c78',50);sim.shake=.25;sfx('steam')}else{pop('Zzz…','#c8c0ff',44);sfx('sleep')}setTimeout(()=>{if(mode!=='results')return;show('results');const t0=performance.now(),tick=n=>{const p=Math.min(1,(n-t0)/900),e=1-(1-p)**3;$('rDist').textContent=Math.round(dist*e)+' m';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1900)}
 // ---------------------------------------------------------------- input
 const game=$('game');
-game.addEventListener('pointerdown',e=>{if(e.target.closest('button,.panel,#fs,#snd,.wingspot,#iosfs'))return;holdPtr=true});
+game.addEventListener('pointerdown',e=>{if(paused||e.target.closest('button,.panel,#fs,#snd,#pauseBtn,.wingspot,#iosfs'))return;holdPtr=true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&mode==='run')setPause(true)});addEventListener('blur',()=>{if(mode==='run'&&matchMedia('(pointer:coarse)').matches)setPause(true)});
 addEventListener('pointerup',()=>holdPtr=false);addEventListener('pointercancel',()=>holdPtr=false);addEventListener('blur',()=>{holdPtr=false;holdKeys=0});
-addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowDown')&&!e.repeat){if(mode==='run')e.preventDefault();holdKeys=1}if(e.code==='Enter'&&mode!=='run'&&!$('shop').classList.contains('on')&&!$('skins').classList.contains('on'))startRun()});
+addEventListener('keydown',e=>{if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat&&(mode==='run')){e.preventDefault();setPause(!paused);return}if(paused){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)setPause(false)}return}if((e.code==='Space'||e.code==='ArrowDown')&&!e.repeat){if(mode==='run')e.preventDefault();holdKeys=1}if(e.code==='Enter'&&mode!=='run'&&!$('shop').classList.contains('on')&&!$('skins').classList.contains('on'))startRun()});
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowDown')holdKeys=0});
 // ---------------------------------------------------------------- render helpers
 let W=0,H=0,DPR=1;function fixIOSH(){// iOS home-screen app + translucent status bar: fixed elements end one status-bar height too early
@@ -423,7 +437,7 @@ function hash(n){const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
 const DS=2.45,FOOT=[2.9,2.7,2.8,2.0,2.6,1.85,3.2,2.8].map(v=>v*DS);
 function pose(hold){if(mode==='results')return 3;if(sim.intro)return[0,1,2,1][Math.floor(sim.t*13)%4];if(sim.bump>0)return 7;if(sim.ground)return 5;if(sim.air<.35&&sim.vy>6)return 6;if(hold)return 4;if(mode==='run'&&sim.time<=0)return 3;if((sim.vy>4&&!hold)||sim.fire>0)return[0,1,2,1][Math.floor(sim.t*(sim.fire>0?16:11))%4];return 1}
 // ---------------------------------------------------------------- frame
-function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clientHeight!==H||Math.min(devicePixelRatio||1,2)!==DPR)resize();let dt=Math.min((now-last)/1000||0,1/20);last=now;if(!T)return;sim.t+=dt;
+function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clientHeight!==H||Math.min(devicePixelRatio||1,2)!==DPR)resize();let dt=Math.min((now-last)/1000||0,1/20);last=now;if(paused)dt=0;{const pb=$('pauseBtn'),want=mode==='run'&&!paused;if(pb.classList.contains('on')!==want)pb.classList.toggle('on',want)}if(!T)return;sim.t+=dt;
  const hold=sim&&sim.intro?false:mode==='run'?(holdPtr||holdKeys>0):mode==='menu'?autopilot():false;
  if(mode!=='results'||!sim.ground){acc+=dt;while(acc>=1/120){step(1/120,hold);acc-=1/120}}
  if(mode==='run'){sim.fire=Math.max(0,sim.fire-dt);const isl=T.isle(sim.x);if(isl>sim.isle){sim.isle=isl;const bn=isleBonus(isl);sim.time+=bn;sim.maxT=Math.max(sim.maxT,sim.time);sfx('island');banner(`Island ${isl}`,`${pal(isl)[0]} · +${bn}s daylight`);const fx=isleStart(isl),fh=T.h(fx)+40;for(let i=0;i<40;i++)burst('conf',fx+Math.random()*4,fh-Math.random()*6,(Math.random()-.3)*40,Math.random()*30,1,['#ff6a6a','#ffd23c','#6ee6ff','#96e650','#c88cff'][i%5])}
