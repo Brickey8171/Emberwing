@@ -320,7 +320,7 @@ let portraitOK=/iPhone|iPod/.test(navigator.userAgent),flyers=[],T,sim,mode='men
 const up=()=>save.up;
 function genGems(){const xs=T.xs,ys=T.ys;while(T.gemDone<xs.length-2){const i=T.gemDone++,x0=xs[i],x1=xs[i+1];if(x0<RUN.startX+60)continue;const r=rng(i*3571+17+T.seed),roll=r();
  if(ys[i+1]<ys[i]&&roll<.55){for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);gems.push({x,y:T.h(x)+4.5})}}
- else if(T.pk[i]&&roll<.45){const py=ys[i];if(r()<.35)gems.push({x:x0+95,y:py+42,pot:1});for(let j=0;j<8;j++){const u=j/7;gems.push({x:x0+20+u*70,y:py+18+Math.sin(u*Math.PI)*16+r(0,6)})}}}}
+ else if(T.pk[i]&&roll<.45){const py=ys[i];if(r()<(runEasy?.6:.35))gems.push({x:x0+95,y:py+42,pot:1});for(let j=0;j<8;j++){const u=j/7;gems.push({x:x0+20+u*70,y:py+18+Math.sin(u*Math.PI)*16+r(0,6)})}}}}
 function newRun(seed,demo){bgState.cur=0;bgState.prev=0;bgState.fade=1;T=new Terrain(seed);T.spd=()=>sim?Math.hypot(sim.vx,sim.vy):0;T.ctx=()=>sim?{E:sim.vx*sim.vx+sim.vy*sim.vy+2*P.g*sim.y,glide:Math.max(.2,P.glide-(mode==='run'?up().wings:0)*.04)}:{E:0,glide:P.glide};gems=[];parts=[];const y=RUN.runY;const day=RUN.day+(demo?0:up().sun*4);
  sim={x:-110,y:RUN.runY,vx:40,vy:0,s:40,ground:true,intro:true,ang:0,rot:0,foot:2.7,combo:0,slides:0,fire:0,gems:0,time:demo?999:day,maxT:day,night:0,isle:1,shake:0,bump:0,air:0,cx:null,cy:null,k:0,yMin:null,ended:false,t:0,tiers:{},sq:0,sqV:0,trail:[],glow:0,punch:0,zt:0,stall:0}}
 // ---------------------------------------------------------------- physics (ported from Main.client.lua)
@@ -432,7 +432,7 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  genGems();
  // pickups
  const R=7.8+(mode==='run'?up().magnet*1.3:0),px=sim.x,py=sim.y+1.5;
- for(const g of gems){if(g.taken)continue;const d=Math.hypot(g.x-px,g.y-py);if(d<(g.pot?Math.max(R,5):R)){g.taken=1;if(mode==='run'){if(g.pot){sim.fire=Math.max(sim.fire,RUN.fireDur+up().fire*.45+1);sim.combo=0;pop('FIRE POTION!','#ff5a5a',56);sfx('potion')}else{sim.gems+=sim.fire>0?2:1;sfx('gem');flyers.push({x:g.x,y:g.y,t:0})}}for(let i=0;i<(g.pot?12:5);i++)burst('spark',g.x,g.y,(Math.random()-.5)*16,(Math.random()-.5)*16,.7+Math.random()*.6)}
+ for(const g of gems){if(g.taken)continue;const d=Math.hypot(g.x-px,g.y-py);if(d<(g.pot?Math.max(R,5):R)){g.taken=1;if(mode==='run'){if(g.pot){sim.fire=Math.max(sim.fire,RUN.fireDur+up().fire*.45+1);sim.combo=0;const dl=runEasy?5:2;sim.time=Math.max(sim.time,0)+dl;sim.night=0;sim.maxT=Math.max(sim.maxT,sim.time);pop('FIRE POTION!','#ff5a5a',56);setTimeout(()=>pop(`+${dl}s daylight ☀`,'#ffd23c',30),420);sfx('potion')}else{sim.gems+=sim.fire>0?2:1;sfx('gem');flyers.push({x:g.x,y:g.y,t:0})}}for(let i=0;i<(g.pot?12:5);i++)burst('spark',g.x,g.y,(Math.random()-.5)*16,(Math.random()-.5)*16,.7+Math.random()*.6)}
   else if(!g.pot&&R>6&&d<R*2.5){g.x+=(px-g.x)*.12;g.y+=(py-g.y)*.12}}
  gems=gems.filter(g=>!g.taken&&g.x>sim.x-200);
  // effects emitters
@@ -466,7 +466,7 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  if(mode==='run')hud()}
 const BG={1:['bg_meadow_day','bg_meadow_night'],2:['bg_meadow_day','bg_aurora_night'],3:['bg_canyon_day','bg_canyon_night'],4:['bg_frost_day','bg_aurora_night'],5:['bg_canyon_day','bg_canyon_night']};
 const bgState={cur:0,prev:0,fade:1};
-const VID={};for(const key of ['bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night']){const v=document.createElement('video');v.src='assets/'+key+'.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';VID[key]=v}
+const VID={};for(const key of ['bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night']){const v=document.createElement('video');v.src='assets/'+key+'.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';(document.body||document.documentElement).appendChild(v);VID[key]=v}
 const bgSrc=key=>{const v=VID[key];return v&&v.readyState>=2?v:IM[key]};
 // play only the videos on screen (current island + the one fading out), pause the rest
 function syncVideos(keys){for(const key in VID){const v=VID[key],on=keys.has(key);if(on&&v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}else if(!on&&!v.paused)v.pause()}}
