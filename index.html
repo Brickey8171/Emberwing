@@ -125,6 +125,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fs{right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
 #snd{right:calc(66px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
 .screen{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#hud{top:env(safe-area-inset-top)}.screen{padding-top:max(16px,env(safe-area-inset-top))}#satProbe{position:absolute;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none}
 #iosfs{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(40,30,70,.6);padding:16px}
 #iosfs.on{display:flex}
 #iosfs .panel{max-width:460px;text-align:center}
@@ -137,7 +138,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </head>
 <body>
 <div id="game">
-  <canvas id="c"></canvas>
+  <canvas id="c"></canvas><div id="satProbe"></div>
   <div id="hud">
     <div id="dist" class="out">0 m</div>
     <div id="sunbar"><div id="sunfill"></div><img id="sunicon" src="assets/icon_sun.webp" alt=""></div>
@@ -407,7 +408,7 @@ let W=0,H=0,DPR=1;function fixIOSH(){// iOS home-screen app + translucent status
  const port=innerHeight>innerWidth,full=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
  const h=Math.max(full,innerHeight)+'px',de=document.documentElement;de.classList.add('iosapp');de.style.height=h;document.body.style.height=h;
  const g=$('game');g.style.bottom='auto';g.style.height=h}
-function resize(){fixIOSH();DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR}addEventListener('resize',resize);addEventListener('orientationchange',()=>{resize();setTimeout(resize,250);setTimeout(resize,700)});
+let SAT=0;function resize(){fixIOSH();SAT=$('satProbe').offsetHeight||0;DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR}addEventListener('resize',resize);addEventListener('orientationchange',()=>{resize();setTimeout(resize,250);setTimeout(resize,700)});
 if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 try{new ResizeObserver(resize).observe(cv)}catch(e){}
 const mix=(a,b,t)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
@@ -450,7 +451,7 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  let kT=W/span;
  // keep the whole dragon below the HUD strip (distance, sun bar, gems): ground sits at 86% of the screen height,
  // so everything up to the dragon's head must fit between the HUD and that line
- const hudPx=Math.min(130,Math.max(80,H*.2)),room=H*.86-hudPx-H*.06,topY=Math.max(sim.y+DS*10*.55,yTop+12);
+ const sat=SAT,hudPx=Math.min(130,Math.max(80,H*.2))+sat,room=H*.86-hudPx-H*.06,topY=Math.max(sim.y+DS*10*.55,yTop+12);
  kT=Math.min(kT,room/Math.max(20,topY-sim.yMin));
  kT/=1+Math.sin(sim.punch*Math.PI)*.15;
  const k1=Math.min(dt*(kT<sim.k?9:3),1);if(!sim.k)sim.k=kT;sim.k*=Math.exp((Math.log(kT)-Math.log(sim.k))*k1);const k=sim.k,visW=W/k,visH=H/k;
