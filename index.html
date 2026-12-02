@@ -206,7 +206,7 @@ const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'ember',name:'
 const PAL=[['Meadow Isle','#78d25a','#c48c5a','#aa7348','#8fb6cf','#62a878'],['Blossom Isle','#ffd2e4','#c87896','#b06482','#be9fdc','#dc78aa'],['Desert Isle','#fad778','#ebaa5a','#d28c46','#e6b496','#d7965a'],['Frost Isle','#f0faff','#8cbee6','#6ea0d2','#aac8eb','#96bee1'],['Volcano Isle','#7a6a6a','#5a3c3c','#462d2d','#966450','#783c32']];
 const pal=i=>PAL[(i-1)%PAL.length];
 // ---------------------------------------------------------------- save (this browser only)
-let save={gems:0,best:0,up:{wings:0,dive:0,fire:0,sun:0,magnet:0},skins:{moss:true},skin:'moss'};
+let runEasy=false;let save={gems:0,best:0,up:{wings:0,dive:0,fire:0,sun:0,magnet:0},skins:{moss:true},skin:'moss'};
 try{const s=JSON.parse(localStorage.getItem('emberwing')||'null');if(s)save=Object.assign(save,s,{up:Object.assign(save.up,s.up||{})})}catch(e){}
 const store=()=>{try{localStorage.setItem('emberwing',JSON.stringify(save))}catch(e){}};
 if(!save.zeroGems){save.gems=0;save.zeroGems=true;store()}
@@ -348,7 +348,7 @@ function burst(type,x,y,vx,vy,size,col){parts.push({type,x,y,vx,vy,col,life:0,ma
 const pops=$('pops');function pop(t,col,size){const d=document.createElement('div');d.className='pop out';d.textContent=t;d.style.color=col;d.style.fontSize=Math.min(size,innerWidth/9)+'px';pops.appendChild(d);setTimeout(()=>d.remove(),1200)}
 const screens=['menu','shop','skins','results'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
-function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';$('bestEasy').textContent=save.bestEasy>0?'Easy: '+save.bestEasy+' m':'';document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
+function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':'◆ '+c}</button></div>`}).join('');
  $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}"><div class="por" style="background-image:url(assets/dragon_${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':'◆ '+s.cost}</button></div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();if(b.id!=='snd')sfx('click');
@@ -373,12 +373,12 @@ document.addEventListener('fullscreenchange',()=>{fsIcon();resize()});document.a
 const iosLike=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),homeScreen=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 if(!canFS&&!(iosLike&&!homeScreen)){$('fs').classList.add('hide');$('snd').style.right='calc(12px + env(safe-area-inset-right))'}
 sndIcon();
-// secret: hold a logo wing for 2 s to toggle Reverse mode (only nightfall ends a run)
-function endlessUI(){const on=!!save.endless;document.querySelector('.logoWrap').classList.toggle('endless',on);$('endlessTag').classList.toggle('on',on);$('hudEndless').classList.toggle('on',on)}
+// secret: hold a logo wing for 2 s to toggle Reverse mode (Easy swaps its death: nightfall instead of speed)
+function endlessUI(){const on=!!save.endless;document.querySelector('.logoWrap').classList.toggle('endless',on);$('endlessTag').classList.toggle('on',on);$('hudEndless').classList.toggle('on',on&&runEasy&&mode==='run');const sm=$('playEasy').querySelector('small');if(sm)sm.textContent=on?'No speed death':'No nightfall';refresh()}
 function burstWing(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const d=document.createElement('div');d.textContent='✦';d.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;color:#ffd23c;font-size:${14+Math.random()*16}px;pointer-events:none;transition:transform .8s ease-out,opacity .8s;z-index:9`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${(Math.random()-.5)*160}px,${(Math.random()-.5)*120}px)`;d.style.opacity=0}));setTimeout(()=>d.remove(),900)}}
 document.querySelectorAll('.wingspot').forEach(el=>{let h=null;const stop=()=>{clearTimeout(h);h=null;el.classList.remove('hold')};
  el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.classList.add('hold');h=setTimeout(()=>{stop();save.endless=!save.endless;store();endlessUI();sfx('unlock');
-  toast(save.endless?'Reverse mode ON (Hard): only nightfall ends a run':'Reverse mode OFF','#ffd23c');burstWing(el)},2000)});
+  toast(save.endless?'Reverse mode ON: in Easy, only nightfall ends a run':'Reverse mode OFF','#ffd23c');burstWing(el)},2000)});
  ['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,stop));el.addEventListener('contextmenu',e=>e.preventDefault())});
 endlessUI();
 // PWA: offline cache + install button
@@ -393,10 +393,10 @@ function doInstall(){if(installEvt){installEvt.prompt();installEvt.userChoice.fi
  else if(isIOS)toast('Tap Share, then "Add to Home Screen"','#ffd23c')}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
-let runEasy=false;const BEST=()=>runEasy?(save.bestEasy||0):save.best;
-function startRun(easy){if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?'Easy':'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');mode='run';show(null);banner('Island 1',pal(1)[0]+(runEasy?' · Easy':''))}
+const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
+function startRun(easy){if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');mode='run';show(null);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
 function toMenu(){newRun(12345,true);mode='menu';refresh();show('menu')}
-function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;if(nb){if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();
+function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;if(nb){if(REV())save.bestRev=dist;else if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();
  $('rDist').textContent='0 m';$('rBest').textContent=nb?'★ New best! ★':'Best: '+BEST()+' m';$('rGems').textContent='+'+earned+' gems'+(runEasy?'':' (2× Hard)');$('rInfo').textContent=`Islands: ${sim.isle} · Perfect ${sim.tiers['Perfect!']||0} · Good ${sim.tiers['Good!']||0} · Nice ${sim.tiers['Nice']||0}`;if(reason==='stall'){pop('Out of steam!','#ff8c78',50);sim.shake=.25;sfx('steam')}else{pop('Zzz…','#c8c0ff',44);sfx('sleep')}setTimeout(()=>{if(mode!=='results')return;show('results');const t0=performance.now(),tick=n=>{const p=Math.min(1,(n-t0)/900),e=1-(1-p)**3;$('rDist').textContent=Math.round(dist*e)+' m';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1900)}
 // ---------------------------------------------------------------- input
 const game=$('game');
@@ -423,9 +423,9 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  const hold=sim&&sim.intro?false:mode==='run'?(holdPtr||holdKeys>0):mode==='menu'?autopilot():false;
  if(mode!=='results'||!sim.ground){acc+=dt;while(acc>=1/120){step(1/120,hold);acc-=1/120}}
  if(mode==='run'){sim.fire=Math.max(0,sim.fire-dt);const isl=T.isle(sim.x);if(isl>sim.isle){sim.isle=isl;const bn=isleBonus(isl);sim.time+=bn;sim.maxT=Math.max(sim.maxT,sim.time);sfx('island');banner(`Island ${isl}`,`${pal(isl)[0]} · +${bn}s daylight`);const fx=isleStart(isl),fh=T.h(fx)+40;for(let i=0;i<40;i++)burst('conf',fx+Math.random()*4,fh-Math.random()*6,(Math.random()-.3)*40,Math.random()*30,1,['#ff6a6a','#ffd23c','#6ee6ff','#96e650','#c88cff'][i%5])}
-  if(!sim.intro&&(sim.time>0||runEasy)&&sim.ground&&sim.s<RUN.stallSpeed&&sim.fire<=0&&!(save.endless&&!runEasy)&&T.sl(sim.x)>.08)sim.stall+=dt;else sim.stall=0;
+  if(!sim.intro&&(sim.time>0||runEasy)&&sim.ground&&sim.s<RUN.stallSpeed&&sim.fire<=0&&!REV()&&T.sl(sim.x)>.08)sim.stall+=dt;else sim.stall=0;
   if(sim.stall>=RUN.stallTime)endRun('stall');
-  const was=sim.time>0;sim.time-=dt;if(runEasy&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<28)||sim.night>RUN.nightGrace)endRun()}}
+  const was=sim.time>0;sim.time-=dt;if(runEasy&&!save.endless&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<28)||sim.night>RUN.nightGrace)endRun()}}
  if(mode==='results'&&sim.time<=0)sim.night+=dt;
  if(mode==='results'&&sim.ground){sim.zt-=dt;if(sim.zt<=0){sim.zt=.55;burst('z',sim.x+3*DS,sim.y+3*DS,1,5,.8+Math.random()*.5)}}
  if(mode==='run'&&sim.bestX&&!sim.passed&&sim.x>=sim.bestX){sim.passed=true;const bestNow=BEST();$('dist').classList.add('rec');$('hudBest').textContent='New record!';sfx('record');banner('New record!',`Past your best of ${bestNow} m`);const bh=T.h(sim.bestX);for(let i=0;i<50;i++)burst('conf',sim.bestX+Math.random()*3,bh+30-Math.random()*20,(Math.random()-.3)*45,Math.random()*35,1,['#ffd23c','#ff8c1e','#fff3b0','#ff6a6a','#6ee6ff'][i%5])}
