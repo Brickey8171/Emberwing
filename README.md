@@ -2,7 +2,21 @@
 
 Dive the hills, ride the slopes and chase the sunset.
 
+![Emberwing menu](docs/menu.jpg)
+
 A side-scrolling dragon glider for the browser: hold to dive onto downhills, release to launch off the next hill. Land smoothly for **Nice / Good / Perfect** slides, chain three for a **Fire Rush**, collect gems, and reach new islands before the sun goes down.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Flying over the hills](docs/flying.jpg) | ![Rolling hills ahead](docs/rolling-hills.jpg) |
+| *Launch off a hill and soar* | *Dive onto the next downhill to keep your speed* |
+| ![Choose your dragon](docs/dragons.jpg) | ![Upgrades](docs/upgrades.jpg) |
+| *Five dragons to unlock* | *Upgrades bought with gems* |
+
+![Nightfall](docs/nightfall.jpg)
+*When the sun sets, the run ends, and your dragon curls up to sleep under the moon.*
 
 ## Play
 
@@ -14,7 +28,7 @@ A side-scrolling dragon glider for the browser: hold to dive onto downhills, rel
 ## Publish on GitHub Pages
 
 1. Create a new **public** repository on GitHub (e.g. `emberwing`).
-2. Upload everything in this folder (`index.html`, `manifest.webmanifest`, `.nojekyll`, `assets/`, `icons/`, `README.md`) to the root of the repository.
+2. Upload everything in this folder (`index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll`, `assets/`, `icons/`, `docs/`, `README.md`) to the root of the repository.
    - In the web interface: *Add file → Upload files*, drag the folder contents in, then *Commit changes*.
 3. Go to **Settings → Pages**, set *Source* to **Deploy from a branch**, choose **main** and **/ (root)**, and click *Save*.
 4. After a minute the game is live at `https://<your-username>.github.io/<repository-name>/`.
@@ -38,7 +52,18 @@ git push -u origin main
 | `manifest.webmanifest` | App info so phones can install it full screen, in landscape |
 | `assets/` | Dragon sprite sheets, gems, potion, effects, ground tiles, logo, icons, background images and videos |
 | `icons/` | App icons and favicon |
+| `docs/` | Screenshots used in this README (not needed by the game) |
+| `sw.js` | Service worker: offline cache and updates |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
+
+## App (PWA)
+
+Emberwing is a Progressive Web App:
+
+- **Install:** an *Install* button appears in the menu on Android and desktop Chrome/Edge. On iPhone/iPad it explains *Share → Add to Home Screen*. Installed, it opens full screen in landscape like a normal app.
+- **Offline:** after the first visit, the game is cached and works without internet (the animated backgrounds need a connection; offline the still paintings are shown instead).
+- **Updating:** when you change files, open `sw.js` and bump `VERSION` (e.g. `emberwing-v2`), then upload. Players get the new version on their next visit.
+- The service worker only runs over HTTPS, which GitHub Pages provides automatically.
 
 ## Notes
 
