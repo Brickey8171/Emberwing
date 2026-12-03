@@ -1,13 +1,28 @@
 # Builds an UNSIGNED iOS app (.ipa) of Emberwing.
-# Run it from GitHub: Actions tab > "Build unsigned iOS IPA" > Run workflow.
-# The .ipa appears under the run's "Artifacts" (and on a release when you push a tag like v1.0).
+# It runs by itself whenever the game changes on main, so the app is always the latest version.
+# You can also start it by hand: Actions tab > "Build unsigned iOS IPA" > Run workflow.
+# Download: Releases > "Latest iOS build" (Emberwing-unsigned.ipa), or the run's "Artifacts".
+# Pushing a tag like v1.0 also makes a normal release with the .ipa attached.
 # Unsigned means you sign it yourself when installing (e.g. AltStore, SideStore, Sideloadly, TrollStore).
 name: Build unsigned iOS IPA
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ["v*"]
+    paths:
+      - "index.html"
+      - "assets/**"
+      - "icons/**"
+      - "manifest.webmanifest"
+      - "ios-build/**"
+      - ".github/workflows/ios-ipa.yml"
+
+# a newer push cancels a build that is still running
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -98,6 +113,20 @@ jobs:
         with:
           name: Emberwing-unsigned-ipa
           path: Emberwing-unsigned.ipa
+
+      - name: Update the "Latest iOS build" release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-ipa
+          target_commitish: ${{ github.sha }}
+          name: Latest iOS build
+          body: |
+            Unsigned Emberwing app built from ${{ github.sha }} (build ${{ github.run_number }}).
+            Install it with AltStore, SideStore, Sideloadly or TrollStore.
+          prerelease: true
+          make_latest: false
+          files: Emberwing-unsigned.ipa
 
       - name: Attach to a release (only for tags like v1.0)
         if: startsWith(github.ref, 'refs/tags/')
