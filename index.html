@@ -342,8 +342,9 @@ class Terrain{constructor(seed){this.seed=seed;this.r=rng(seed);this.xs=[-400,-1
 let portraitOK=/iPhone|iPod/.test(navigator.userAgent),flyers=[],T,sim,mode='menu',gems=[],parts=[],holdKeys=0,holdPtr=false,acc=0,last=0,tm=0;
 const up=()=>save.up;
 function genGems(){const xs=T.xs,ys=T.ys;while(T.gemDone<xs.length-2){const i=T.gemDone++,x0=xs[i],x1=xs[i+1];if(x0<RUN.startX+60)continue;const r=rng(i*3571+17+T.seed),roll=r();
- if(ys[i+1]<ys[i]&&roll<.55){for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);gems.push({x,y:T.h(x)+4.5})}}
- else if(T.pk[i]&&roll<.45){const py=ys[i];if(r()<(runEasy?.6:.35))gems.push({x:x0+95,y:py+42,pot:1});for(let j=0;j<8;j++){const u=j/7;gems.push({x:x0+20+u*70,y:py+18+Math.sin(u*Math.PI)*16+r(0,6)})}}}}
+ // hilltop arcs (sometimes with a potion) on about a third of the hills, otherwise a row of gems down the slope
+ if(T.pk[i]&&roll<.35){const py=ys[i];if(r()<(runEasy?.6:.35))gems.push({x:x0+95,y:py+42,pot:1});for(let j=0;j<8;j++){const u=j/7;gems.push({x:x0+20+u*70,y:py+18+Math.sin(u*Math.PI)*16+r(0,6)})}}
+ else if(ys[i+1]<ys[i]&&roll<.7){for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);gems.push({x,y:T.h(x)+4.5})}}}}
 function newRun(seed,demo){bgState.cur=0;bgState.prev=0;bgState.fade=1;T=new Terrain(seed);T.spd=()=>sim?Math.hypot(sim.vx,sim.vy):0;T.ctx=()=>sim?{E:sim.vx*sim.vx+sim.vy*sim.vy+2*P.g*sim.y,glide:Math.max(.2,P.glide-(mode==='run'?up().wings:0)*.04)}:{E:0,glide:P.glide};gems=[];parts=[];const y=RUN.runY;const day=RUN.day+(demo?0:up().sun*4);
  sim={x:-110,y:RUN.runY,vx:40,vy:0,s:40,ground:true,intro:true,ang:0,rot:0,foot:2.7,combo:0,slides:0,fire:0,gems:0,time:demo?999:day,maxT:day,night:0,isle:1,shake:0,bump:0,air:0,cx:null,cy:null,k:0,yMin:null,ended:false,t:0,tiers:{},sq:0,sqV:0,trail:[],glow:0,punch:0,zt:0,stall:0}}
 // ---------------------------------------------------------------- physics (ported from Main.client.lua)
