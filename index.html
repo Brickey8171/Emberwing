@@ -346,7 +346,7 @@ let portraitOK=/iPhone|iPod/.test(navigator.userAgent),flyers=[],T,sim,mode='men
 const up=()=>save.up;
 function genGems(){const xs=T.xs,ys=T.ys;while(T.gemDone<xs.length-2){const i=T.gemDone++,x0=xs[i],x1=xs[i+1];if(x0<RUN.startX+60)continue;const r=rng(i*3571+17+T.seed),roll=r();
  // a row of gems down most slopes; sometimes a fire potion sits in the row
- if(ys[i+1]<ys[i]&&roll<.8){const pot=r()<(runEasy?.26:.15);for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);if(pot&&j===2)gems.push({x,y:T.h(x)+3.6,pot:1});else gems.push({x,y:T.h(x)+4.5})}}}}
+ if(ys[i+1]<ys[i]&&roll<.62){const pot=r()<(runEasy?.34:.19);for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);if(pot&&j===2)gems.push({x,y:T.h(x)+3.6,pot:1});else gems.push({x,y:T.h(x)+4.5})}}}}
 function newRun(seed,demo){bgState.cur=0;bgState.prev=0;bgState.fade=1;T=new Terrain(seed);T.spd=()=>sim?Math.hypot(sim.vx,sim.vy):0;T.ctx=()=>sim?{E:sim.vx*sim.vx+sim.vy*sim.vy+2*P.g*sim.y,glide:Math.max(.2,P.glide-(mode==='run'?up().wings:0)*.04)}:{E:0,glide:P.glide};gems=[];parts=[];const y=RUN.runY;const day=RUN.day+(demo?0:up().sun*4);
  sim={x:-110,y:RUN.runY,vx:40,vy:0,s:40,ground:true,intro:true,ang:0,rot:0,foot:2.7,combo:0,slides:0,fire:0,gems:0,time:demo?999:day,maxT:day,night:0,isle:1,shake:0,bump:0,air:0,cx:null,cy:null,k:0,yMin:null,ended:false,t:0,tiers:{},sq:0,sqV:0,trail:[],glow:0,punch:0,zt:0,stall:0}}
 // ---------------------------------------------------------------- physics (ported from Main.client.lua)
