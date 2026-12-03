@@ -285,7 +285,7 @@ const cv=$('c'),ctx=cv.getContext('2d');
 // ---------------------------------------------------------------- config (same as the Roblox build)
 const P={g:85,dive:2.4,glide:.6,drag:.004,fric:.02,min:18,max:190,start:55,good:.44,bump:.72};
 const TIERS=[{name:'Perfect!',boost:1.11,gems:2,glow:1.8,sparks:14,col:'#ffe066',size:50},{name:'Good!',boost:1.075,gems:1,glow:1.4,sparks:9,col:'#96ffa0',size:42},{name:'Nice',boost:1.04,gems:0,glow:1,sparks:5,col:'#c8f0ff',size:34}];
-const RUN={day:44,IL0:2300,ILg:1.25,ILmax:5,topFire:252,combo:3,fireDur:3.2,fireBoost:1.22,nightGrace:4,startX:40,stallSpeed:26,stallTime:.25,runY:100,HW:1.0,HH:1.8,gap:1.1,maxAsp:2.1};
+const RUN={day:44,IL0:2300,ILg:1.25,ILmax:5,topFire:252,overBoost:.08,overTime:1.6,combo:3,fireDur:3.2,fireBoost:1.22,nightGrace:4,startX:40,stallSpeed:26,stallTime:.25,runY:100,HW:1.0,HH:1.8,gap:1.1,maxAsp:2.1};
 // islands get longer each time and give less extra daylight, so the sun always wins eventually
 // the speed cap grows slowly with distance until island 5: normal 190 -> 206.6, Fire Rush 232 -> 252 studs/s
 function maxSpeed(){return P.max+(RUN.topFire/RUN.fireBoost-P.max)*cl(sim.x/isleStart(RUN.ILmax),0,1)}
@@ -468,7 +468,7 @@ function land(h,sl){const L=Math.hypot(1,sl),tx=1/L,ty=sl/L,nx=-ty,ny=tx,v=Math.
  if(ratio<P.good&&sl<-.12&&v>30){
   // landing quality tiers: the closer your angle matches the downhill, the bigger the reward
   const tier=ratio<.16?TIERS[0]:ratio<.29?TIERS[1]:TIERS[2];
-  along*=tier.boost;sim.combo++;sim.slides++;sim.glow=tier.glow;if(tier.gems&&mode==='run'){sim.gems+=tier.gems;flyers.push({x:sim.x,y:sim.y+3,t:0})}
+  along*=tier.boost;if(tier===TIERS[0])sim.over=RUN.overTime;sim.combo++;sim.slides++;sim.glow=tier.glow;if(tier.gems&&mode==='run'){sim.gems+=tier.gems;flyers.push({x:sim.x,y:sim.y+3,t:0})}
   sim.tiers[tier.name]=(sim.tiers[tier.name]||0)+1;
   for(let i=0;i<tier.sparks;i++)burst('spark',sim.x+Math.random()*3,sim.y+1,-Math.random()*8,Math.random()*9,.7+tier.glow*.2);
   if(sim.fire<=0&&sim.combo>=RUN.combo){sim.combo=0;sim.fire=RUN.fireDur+up().fire*.45;sim.punch=1;sim.fires=(sim.fires||0)+1;pop('FIRE RUSH!','#ff8c32',60);sfx('fire')}
@@ -476,7 +476,7 @@ function land(h,sl){const L=Math.hypot(1,sl),tx=1/L,ty=sl/L,nx=-ty,ny=tx,v=Math.
  else if(ratio>P.bump){along*=.4;sim.combo=0;sim.shake=.3;sim.bump=.45;sim.sqV-=4;if(mode==='run')sfx('bump');if(mode==='run')pop('Bump!','#ff786e',34);for(let i=0;i<12;i++)burst('puff',sim.x,sim.y,(Math.random()-.5)*10,Math.random()*5)}
  else{along*=.97;if(sl>.15)sim.combo=0;if(mode==='run'&&v>40)sfx('land')}
  sim.s=Math.max(along,P.min);sim.y=h;sim.ground=true}
-function step(dt,hold){if(sim.intro){sim.s=Math.min(sim.s+28*dt,62);sim.vx=sim.s;sim.vy=0;sim.x+=sim.vx*dt;sim.y=RUN.runY;if(sim.x>=RUN.startX-4){sim.intro=false;sim.ground=false;sim.air=0;sim.vy=34;sim.vx=66;sim.sqV+=6;for(let i=0;i<10;i++)burst('puff',sim.x-1,sim.y+.3,-Math.random()*12,Math.random()*4);if(mode==='run'){pop('GO!','#fff0a0',64);sfx('go')}}return}const u=mode==='run'?up():{wings:0,dive:0,fire:0},g=P.g,dm=P.dive+u.dive*.22,gl=Math.max(.2,P.glide-u.wings*.04),night=sim.time<=0,fire=sim.fire>0,mx=maxSpeed()*(fire?RUN.fireBoost:1),mn=night?0:P.min;
+function step(dt,hold){sim.over=Math.max(0,(sim.over||0)-dt);if(sim.intro){sim.s=Math.min(sim.s+28*dt,62);sim.vx=sim.s;sim.vy=0;sim.x+=sim.vx*dt;sim.y=RUN.runY;if(sim.x>=RUN.startX-4){sim.intro=false;sim.ground=false;sim.air=0;sim.vy=34;sim.vx=66;sim.sqV+=6;for(let i=0;i<10;i++)burst('puff',sim.x-1,sim.y+.3,-Math.random()*12,Math.random()*4);if(mode==='run'){pop('GO!','#fff0a0',64);sfx('go')}}return}const u=mode==='run'?up():{wings:0,dive:0,fire:0},g=P.g,dm=P.dive+u.dive*.22,gl=Math.max(.2,P.glide-u.wings*.04),night=sim.time<=0,fire=sim.fire>0,mx=maxSpeed()*(fire?RUN.fireBoost:1)*(1+RUN.overBoost*cl((sim.over||0)/.5,0,1)),mn=night?0:P.min;
  if(sim.ground){const sl=T.sl(sim.x),L=Math.hypot(1,sl),tx=1/L,ty=sl/L,G=hold?g*dm*.9:g;sim.s+=-G*ty*dt;sim.s-=sim.s*(P.fric+(night?1.1:0))*dt;if(fire)sim.s=Math.max(sim.s,95);sim.s=Math.min(Math.max(sim.s,mn),mx);sim.vx=sim.s*tx;sim.vy=sim.s*ty;
   const nx=sim.x+sim.vx*dt,ny=sim.y+sim.vy*dt,nh=T.h(nx),e=1.5,curv=(T.h(sim.x+e)-2*T.h(sim.x)+T.h(sim.x-e))/(e*e);
   if(!hold&&curv*sim.vx*sim.vx<-g*.7){sim.ground=false;sim.air=0;if(mode==='run'&&sim.vy>25)sfx('launch');if(sim.vy>0)sim.vy*=1.8;sim.sqV+=cl(sim.vy/14,0,5);sim.x=nx;sim.y=Math.max(ny,nh+.05)}else{sim.x=nx;sim.y=nh}}
