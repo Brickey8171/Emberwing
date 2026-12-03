@@ -1,7 +1,7 @@
 # Builds an Android app (.apk) of Emberwing that you can install directly on any Android phone.
 # It runs by itself whenever the game changes on main. You can also start it by hand:
 # Actions tab > "Build Android APK" > Run workflow.
-# Download: Releases > "Latest Android build" (Emberwing.apk), or the run's "Artifacts".
+# Download: Releases > "Emberwing (latest)" (Emberwing.apk), or the run's "Artifacts".
 # Every build is signed with the same key (android-build/emberwing.keystore), so a new APK installs
 # over the old one and keeps your progress.
 name: Build Android APK
@@ -96,19 +96,30 @@ jobs:
           name: Emberwing-apk
           path: Emberwing.apk
 
-      - name: Update the "Latest Android build" release
+      - name: Add to the "Emberwing" release (shared by the iOS and Android builds)
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest-apk
+          tag_name: latest
           target_commitish: ${{ github.sha }}
-          name: Latest Android build
+          name: Emberwing (latest)
           body: |
-            Emberwing for Android, built from ${{ github.sha }} (build ${{ github.run_number }}).
-            Download Emberwing.apk on your phone and open it to install (allow "Install unknown apps" for your browser when asked).
-          prerelease: true
-          make_latest: false
+            **Emberwing**, built from ${{ github.sha }}.
+
+            **Android:** download `Emberwing.apk` on your phone and open it (allow "Install unknown apps" for your browser when asked). New versions install over the old one and keep your progress.
+
+            **iPhone / iPad:** `Emberwing-unsigned.ipa` is unsigned. Install it with AltStore, SideStore, Sideloadly or TrollStore.
+
+            **Browser:** play at https://brickey8171.github.io/Emberwing/
+          prerelease: false
+          make_latest: true
           files: Emberwing.apk
+
+      - name: Remove the old separate pre-release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete latest-apk --cleanup-tag -y -R "$GITHUB_REPOSITORY" || true
 
       - name: Attach to a release (only for tags like v1.0)
         if: startsWith(github.ref, 'refs/tags/')

@@ -79,7 +79,7 @@ Emberwing is a Progressive Web App:
 ## iPhone app (unsigned .ipa)
 The repository also builds the game as a native iOS app. A GitHub Action rebuilds it whenever the game changes on `main`:
 
-1. Download **Emberwing-unsigned.ipa** from **Releases → Latest iOS build**. You can also start a build by hand: open **Actions → Build unsigned iOS IPA → Run workflow**.
+1. Download **Emberwing-unsigned.ipa** from **Releases → Emberwing (latest)**. You can also start a build by hand: open **Actions → Build unsigned iOS IPA → Run workflow**.
 2. Install it with a sideloading tool that signs it for you, such as AltStore, SideStore, Sideloadly or TrollStore.
 
 When you push a tag like `v1.0`, the workflow also creates a normal release with the `.ipa` attached.
@@ -89,7 +89,7 @@ The app runs in landscape and fullscreen, and hides the iPhone home bar while yo
 ## Android app (.apk)
 A second GitHub Action builds an Android app whenever the game changes on `main`:
 
-1. On your Android phone, open **Releases → Latest Android build** and download **Emberwing.apk**.
+1. On your Android phone, open **Releases → Emberwing (latest)** and download **Emberwing.apk**.
 2. Open the file to install it. Allow "Install unknown apps" for your browser when Android asks.
 
 Every build is signed with the same key (`android-build/emberwing.keystore`), so a new version installs over the old one and keeps your progress. The app runs in landscape and fullscreen and works offline. The setup lives in `android-build/` and `.github/workflows/android-apk.yml`.
