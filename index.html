@@ -120,6 +120,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fs svg{width:24px;height:24px;stroke:var(--ink);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #fs:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #fs.hide{display:none}
+/* inside the iOS app (Capacitor): no install or fullscreen buttons */
+html.native #install,html.native #fs,html.native #iosfs{display:none!important}
 #snd{position:absolute;right:66px;bottom:12px;z-index:6;width:46px;height:46px;border-radius:12px;border:3px solid var(--ink);background:rgba(255,248,232,.9);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 var(--ink);padding:0}
 #snd svg{width:24px;height:24px;stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #snd:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -191,7 +193,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="row2"><button class="btn" id="again">Fly again</button><button class="btn g back">Menu</button></div>
   </div></div>
   <div id="rotate" class="need"><div class="ph"></div><div class="out" style="font-size:26px">Turn your phone sideways</div><div class="out" style="font-size:17px;max-width:300px">For the best experience, play in landscape.</div><button class="btn g" id="anyway">Play anyway</button></div>
-  <script>if(/iPhone|iPod/.test(navigator.userAgent)){document.getElementById('rotate').classList.remove('need')}</script>
+  <script>if(window.Capacitor)document.documentElement.classList.add('native');if(/iPhone|iPod/.test(navigator.userAgent)){document.getElementById('rotate').classList.remove('need')}</script>
   <div id="iosfs"><div class="panel"><h2 class="out" style="font-size:30px">Play fullscreen</h2>
     <p style="font:500 16px/1.5 system-ui,sans-serif;margin:8px 0 0">iPhone doesn't let websites hide Safari's bars. Add Emberwing to your home screen instead: it then opens fullscreen, without any bars.</p>
     <ol><li>Tap the <b>Share</b> button <svg class="share" viewBox="0 0 24 24" fill="none" stroke="#46262a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></svg> in Safari</li><li>Choose <b>Add to Home Screen</b></li><li>Open <b>Emberwing</b> from your home screen</li></ol>
@@ -395,7 +397,7 @@ function sndIcon(){const el=$('sndIcon');if(!el)return;el.innerHTML='<path d="M4
 function fsIcon(){$('fsIcon').innerHTML=fsEl()?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';$('fs').setAttribute('aria-label',fsEl()?'Exit fullscreen':'Fullscreen')}
 document.addEventListener('fullscreenchange',()=>{fsIcon();resize()});document.addEventListener('webkitfullscreenchange',()=>{fsIcon();resize()});
 const iosLike=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),homeScreen=!!window.Capacitor||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
-if(!canFS&&!(iosLike&&!homeScreen)){$('fs').classList.add('hide');$('snd').style.right='calc(12px + env(safe-area-inset-right))';$('pauseBtn').style.right='calc(66px + env(safe-area-inset-right))'}
+if(window.Capacitor||(!canFS&&!(iosLike&&!homeScreen))){$('fs').classList.add('hide');$('snd').style.right='calc(12px + env(safe-area-inset-right))';$('pauseBtn').style.right='calc(66px + env(safe-area-inset-right))'}
 sndIcon();
 // secret: hold a logo wing for 2 s to toggle Reverse mode (Easy swaps its death: nightfall instead of speed)
 function endlessUI(){const on=!!save.endless;document.querySelector('.logoWrap').classList.toggle('endless',on);$('endlessTag').classList.toggle('on',on);$('hudEndless').classList.toggle('on',on&&runEasy&&mode==='run');const sm=$('playEasy').querySelector('small');if(sm)sm.textContent=on?'No speed death':'No nightfall';refresh()}
@@ -415,7 +417,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===wind
  setInterval(()=>{if(pendingReload&&mode!=='run'&&mode!=='results'){pendingReload=false;location.reload()}},1000)}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('install').style.display=''});
 addEventListener('appinstalled',()=>{installEvt=null;$('install').style.display='none';toast('Emberwing installed!','#96ffa0')});
-if(isIOS&&!standalone&&window.top===window.self)$('install').style.display='';
+if(isIOS&&!standalone&&!window.Capacitor&&window.top===window.self)$('install').style.display='';
 function doInstall(){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;$('install').style.display='none'})}
  else if(isIOS)toast('Tap Share, then "Add to Home Screen"','#ffd23c')}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
