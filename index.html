@@ -104,7 +104,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tut{position:absolute;left:0;right:0;top:36%;z-index:30;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none;text-align:center}
 #tut.on{display:flex}#tut .tTxt{font-size:clamp(26px,5vw,44px);color:#fff}#tut .tSub{font-size:clamp(15px,2.6vw,21px);color:#fff3b0;max-width:80vw}
 #tut .tHand{position:relative;width:clamp(44px,7vw,64px);height:clamp(58px,9.2vw,84px);filter:drop-shadow(0 4px 0 rgba(70,38,42,.6))}
-#tut .hand{width:100%;height:100%;display:block}#tut .tRing{position:absolute;left:28%;top:-6%;width:56px;height:56px;margin-left:-28px;margin-top:-14px;opacity:0}
+#tut .hand{width:100%;height:100%;display:block}#tut .tRing{position:absolute;left:36%;top:-6%;width:56px;height:56px;margin-left:-28px;margin-top:-14px;opacity:0}
 #tut.hold .tHand{animation:tPress 1s ease-in-out infinite}#tut.hold .tRing{animation:tRing 1s ease-out infinite}
 #tut.release .tHand{animation:tLift 1s ease-in-out infinite}#tut.info .tHand{display:none}
 @keyframes tPress{0%,100%{transform:translateY(-14px)}40%,70%{transform:translateY(6px)}}@keyframes tRing{0%,35%{opacity:0;transform:scale(.3)}45%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}
@@ -174,7 +174,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div id="gems" class="out"><img src="assets/gem.webp" alt=""><span id="gemN">0</span></div>
   </div>
   <div id="vig"></div><div id="pops"></div><div id="banner"><b></b><span></span></div>
-  <div id="tut"><div class="tHand"><img class="tRing" src="assets/tut_ring.webp" alt=""><img class="hand" src="assets/tut_hand.webp" alt=""></div><div class="tTxt out"></div><div class="tSub out"></div></div>
+  <div id="tut"><div class="tHand"><img class="tRing" src="assets/tut_ring2.webp" alt=""><img class="hand" src="assets/tut_hand2.webp" alt=""></div><div class="tTxt out"></div><div class="tSub out"></div></div>
   <button class="btn" id="tutSkip">Skip tutorial</button>
   <div id="menu" class="screen">
     <div class="logoWrap"><img class="logo" src="assets/logo.webp" alt="Emberwing"><div class="wingspot l"></div><div class="wingspot r"></div></div>
@@ -205,7 +205,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div id="achList"></div>
     <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
   </div></div>
-  <div id="achPop"><div class="aIc"><img src="assets/trophy.webp" alt=""></div><div><b></b><small></small></div></div>
+  <div id="achPop"><div class="aIc"><img src="assets/trophy2.webp" alt=""></div><div><b></b><small></small></div></div>
   <div id="pause" class="screen"><div class="panel res">
     <h2 class="out" style="color:#ff8a3c">Paused</h2>
     <p id="pInfo" style="font-size:16px;color:#8c645a"></p>
@@ -500,8 +500,8 @@ function checkAch(){let got=false;for(const a of ACH){if(save.ach[a.id]||achVal(
 // best values reached in this run (only ever go up)
 function trackRun(){const r=save.rec,d=Math.max(0,Math.floor(sim.x/3));r.dist=Math.max(r.dist,d);if(!runEasy)r.hard=Math.max(r.hard,d);r.gems=Math.max(r.gems,sim.gems);
  if(!sim.intro&&!sim.ground)r.height=Math.max(r.height,Math.floor((sim.y-T.h(sim.x))/3));r.spd=Math.max(r.spd,Math.hypot(sim.vx,sim.vy));r.perf=Math.max(r.perf,sim.tiers['Perfect!']||0);r.fires=Math.max(r.fires,sim.fires||0);r.pots=Math.max(r.pots,sim.pots||0);r.isle=Math.max(r.isle,sim.isle)}
-const TROPHY_SVG=()=>`<img src="assets/trophy.webp" alt="">`;
-const STAR=on=>`<img class="st" src="assets/${on?'star_on':'star_off'}.webp" alt="${on?'earned':'not yet'}">`;
+const TROPHY_SVG=()=>`<img src="assets/trophy2.webp" alt="">`;
+const STAR=on=>`<img class="st" src="assets/${on?'star_on2':'star_off2'}.webp" alt="${on?'earned':'not yet'}">`;
 function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').textContent=`${n} / ${ACH.length} levels done`;
  const groups=[...new Set(ACH.map(a=>a.g))];
  $('achList').innerHTML=groups.map(g=>{const tiers=ACH.filter(a=>a.g===g),done=tiers.filter(a=>save.ach[a.id]).length,next=tiers.find(a=>!save.ach[a.id]),all=!next,secret=tiers[0].hide&&!done;
