@@ -362,6 +362,56 @@ html.nl #openShop::before,html.nl #openAch::before,html.nl #openLb::before{conte
 html.nl #openShop::before{background-image:url(assets/gem.webp)}
 html.nl #openAch::before{background-image:url(assets/trophy2.webp)}
 html.nl #openLb::before{background-image:url(assets/star_on2.webp)}
+
+/* parchment & gold, after the Emberwing UI concept sheet */
+html.nl{--pa1:#fff6df;--pa2:#f3dfb3;--pe:#c9984a;--pt:#4b3119;--pm:#8a6a45;--gold:#e9b54f}
+html.nl .screen::before{background:linear-gradient(180deg,#1f3a2a30,#1b2e2266)}
+html.nl #menu::before{background:linear-gradient(90deg,#00000000 0%,#00000000 40%,#1c2a1a55 100%)}
+html.nl .panel{background:linear-gradient(180deg,var(--pa1),var(--pa2));color:var(--pt);border:3px solid var(--pe);box-shadow:0 14px 36px #1d140a70,inset 0 0 0 4px #fff8e8,inset 0 0 0 6px #d9b06a80}
+html.nl .panel h2{color:#fff4d6!important;background:linear-gradient(180deg,#b5452f,#8c2c1f);display:table;margin:0 auto 14px;padding:4px 30px 6px;border-radius:10px;border:2px solid #e9c071;text-shadow:0 2px 0 #5e1a10;box-shadow:0 4px 0 #6a2116,0 6px 12px #2a120a55;font-size:clamp(24px,3.4vw,36px)}
+html.nl .panel h2::after{display:none}
+html.nl .panel h3,html.nl .shopHead{color:#7a4f22}
+html.nl .wallet{background:#fff8e6;border:2px solid #d2a45a;color:#5a2f8a;font-weight:700}
+html.nl .up,html.nl .ach,html.nl .lbr,html.nl .setRow,html.nl .card{background:linear-gradient(180deg,#fffaf0,#f7e8c6);border:2px solid #dcb576;color:var(--pt);box-shadow:0 2px 0 #c99a5266}
+html.nl .up small,html.nl .ach small,html.nl .setRow small,html.nl .card small{color:var(--pm)}
+html.nl .pips i{background:#e6d3ad;border-color:#c9a874}
+html.nl .pips i.on{background:linear-gradient(180deg,#8fd060,#4f9a33);border-color:#3f7f28}
+html.nl .ach.done{background:linear-gradient(180deg,#fff3c9,#f1d68c);border-color:#d3a03d}
+html.nl .ach .bar{background:#e8d6b1}html.nl .ach .bar i{background:linear-gradient(90deg,#8fd060,#4f9a33)}
+html.nl .ach .rw,html.nl .ach.done .rw{color:#4f8a2c}
+html.nl .card.eq{border-color:#e2a93a;box-shadow:0 0 0 2px #f6d68a,0 4px 14px #c98d2a55}
+html.nl .tabs{background:#ead5a8;border:1px solid #d2ad6c}
+html.nl .tab{color:#7a5a33}html.nl .tab.on{background:linear-gradient(180deg,#8fd060,#4f9a33);color:#fff;border-color:#3f7f28;text-shadow:0 1px 0 #2d5c1c}
+html.nl .nameRow input,html.nl .cloudCode{background:#fffaf0;color:var(--pt);border:2px solid #d2ad6c}
+html.nl .nameRow input::placeholder{color:#a8906c}
+html.nl #cloud p,html.nl #pInfo,html.nl #pause p,html.nl #rInfo,html.nl #iosfs ol{color:var(--pm)!important}
+html.nl .toggle{background:#e3cfa6;border:2px solid #c9a46a}
+html.nl .toggle i{background:#fffaf0;box-shadow:0 2px 4px #8a6a4566}
+html.nl .toggle[aria-pressed=true]{background:linear-gradient(180deg,#8fd060,#4f9a33);border-color:#3f7f28}
+html.nl .btn{border:2px solid #f6dca0;color:#4b2a10;box-shadow:0 4px 0 #8c5a22,0 6px 12px #3a240f44,inset 0 1px #ffffff80;font-weight:700}
+html.nl .btn.g{--b1:#9edb6a;--b2:#4f9a33;--be:#c7ec9c;color:#fff;text-shadow:0 2px 0 #2d5c1c;box-shadow:0 4px 0 #2f6a1f,0 6px 12px #1a3a1044,inset 0 1px #ffffff70}
+html.nl .btn.y{--b1:#ffe08a;--b2:#e3a43b;--be:#fff0b8}
+html.nl .btn.p{--b1:#d3b8ff;--b2:#8a5fd1;--be:#e6d6ff;color:#fff;text-shadow:0 2px 0 #4b2a86;box-shadow:0 4px 0 #4b2f7e,0 6px 12px #2a1a4a44}
+html.nl .btn.r{--b1:#fff6df;--b2:#ecd3a0;--be:#d8b06a;color:#6a4520;box-shadow:0 4px 0 #b18240,0 6px 12px #3a240f33}
+html.nl .btn.gem{--b1:#9edb6a;--b2:#4f9a33;--be:#c7ec9c;color:#fff;text-shadow:0 1px 0 #2d5c1c;box-shadow:0 3px 0 #2f6a1f}
+html.nl .btn.off{--b1:#e8dcc4;--b2:#cdbb98;--be:#d8c7a4;color:#8a7658;text-shadow:none;box-shadow:0 3px 0 #a99572}
+html.nl .btn[style*="background:#3ca0dc"]{background:linear-gradient(180deg,#8fd3f5,#3f90c8)!important;border-color:#c4e9fb;color:#fff;text-shadow:0 1px 0 #1d4f78;box-shadow:0 4px 0 #24597e}
+html.nl .btn:active{box-shadow:0 1px 0 #8c5a22}
+html.nl #menu .modes .btn.g{--b1:#9edb6a;--b2:#4f9a33}
+html.nl #menu .modes .btn.big{--b1:#ffb36b;--b2:#d9612e;--be:#ffd6a6;color:#fff;text-shadow:0 2px 0 #7a2a10;box-shadow:0 4px 0 #8a3414,0 6px 12px #3a160844}
+html.nl #menu>.row2 .btn{background:linear-gradient(180deg,#fff6df,#efd9a8)!important;color:#5a3a1a;border:2px solid #d2a45a;box-shadow:0 4px 0 #a8742f,0 6px 12px #2a1a0a44;text-shadow:none}
+html.nl .linkBtn{background:#fff3d6e8;border:2px solid #d2a45a;color:#5a3a1a}
+html.nl .linkBtn:hover{background:#fff8e6;color:#3b2410}
+html.nl #bestBadge{background:linear-gradient(180deg,#fff6df,#efd9a8);border:2px solid #d2a45a;color:#4b3119;box-shadow:0 6px 18px #2a1a0a44}
+html.nl #bestBadge small,html.nl #bestBadge .eb{color:#8a6a45}
+html.nl #bestBadge .star{color:#e3a23a;text-shadow:none}
+html.nl #menu #stats{background:#fff3d6e8;border:2px solid #d2a45a;color:#5a2f8a}
+html.nl #menu #endlessTag{background:#8c2c1f;color:#ffe9b8;border-color:#e9c071}
+html.nl #fs,html.nl #snd,html.nl #pauseBtn{background:linear-gradient(180deg,#5a3a22,#3b2414);border:2px solid #d9aa58;box-shadow:0 3px 0 #23140a,0 5px 12px #00000055}
+html.nl #fs svg,html.nl #snd svg,html.nl #pauseBtn svg{stroke:#ffe6b0}
+html.nl .hint{color:#fff6df;text-shadow:0 2px 6px #2a1a0a}
+html.nl #dist,html.nl #gems{background:linear-gradient(180deg,#5a3a22e8,#3b2414ee);border:2px solid #d9aa58;color:#fff4d6}
+html.nl #isle{background:#3b2414cc;border:1px solid #d9aa58aa;color:#ffe9b8}
 </style>
 </head>
 <body>
@@ -606,7 +656,7 @@ function nlMusicPick(night,fire){if(!NLMUS.on)return;const c=AU.ctx,t=c.currentT
  // menu and night tracks restart from the top when they come in
  if((want===0||want===3)&&NLMUS.cur!==want){const i=want,old=NLMUS.src[i],s=c.createBufferSource();s.buffer=old.buffer;s.loop=true;s.loopStart=0;s.loopEnd=old.loopEnd;s.connect(NLMUS.gain[i]);s.start(t);try{old.stop(t+.05)}catch(e){}NLMUS.src[i]=s}
  NLMUS.cur=want}
-function setLook(on,init){save.newLook=!!on;document.documentElement.classList.toggle('nl',!!on);if(!init)store();
+function setLook(on,init){save.newLook=!!on;document.documentElement.classList.toggle('nl',!!on);{const lg=document.querySelector('#menu img.logo');if(lg)lg.src=on?'assets/logo_nl.webp':'assets/logo_v2.webp'}if(!init)store();
  if(AU.ctx){if(on)nlPreload();else nlMusicStop()}}
 // ---------------------------------------------------------------- music: an original 8-bar loop in C, 8th notes at 112 bpm
 const MUS={bpm:112,
@@ -630,7 +680,7 @@ function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_ground_top','nl_ground_soil','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_ground_top','nl_ground_soil2','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.startsWith('dragon_')?1024:256;c.height=n.startsWith('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};
@@ -1026,7 +1076,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  }else{
  // new look: painted soil filling the hills, the grass strip running along the surface
  const surf=()=>{ctx.beginPath();for(let q=0;q<xs.length;q++){const X=SX(xs[q]),Y=SY(ys[q]);q?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.lineTo(sxR,H+5);ctx.lineTo(sxL,H+5);ctx.closePath()};
- const sb=nlScaled('nl_ground_soil',40*k*DPR,true),sp=sb.pat||(sb.pat=ctx.createPattern(sb.c,'repeat')),sc=40*k/sb.c.width;sp.setTransform(new DOMMatrix([sc,0,0,sc,SX(0),SY(0)]));
+ const sb=nlScaled('nl_ground_soil2',52*k*DPR,true),sp=sb.pat||(sb.pat=ctx.createPattern(sb.c,'repeat')),sc=52*k/sb.c.width;sp.setTransform(new DOMMatrix([sc,0,0,sc,SX(0),SY(0)]));
  ctx.fillStyle=sp;surf();ctx.fill();
  {const gy0=SY(Math.max(...ys)),gy1=SY(Math.min(...ys)-120),gr=ctx.createLinearGradient(0,gy0,0,gy1);gr.addColorStop(0,'rgba(40,14,6,0)');gr.addColorStop(1,'rgba(40,14,6,.45)');ctx.save();ctx.fillStyle=gr;surf();ctx.fill();ctx.restore()}
  const im0=IM.nl_ground_top,tw=64,th=tw*im0.height/im0.width,sfc=.338,im=nlScaled('nl_ground_top',th*k*DPR,false).c,thp=im.width/tw,cw=Math.max(.35,8/k);
