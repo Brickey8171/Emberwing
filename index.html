@@ -690,7 +690,7 @@ function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon_moss','nldragon_ember','nldragon_frost','nldragon_dusk','nldragon_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_ground_band','nl_ground_soil3','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon_moss','nldragon_ember','nldragon_frost','nldragon_dusk','nldragon_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_ground_top2','nl_ground_soil3','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.includes('dragon_')?1024:256;c.height=n.includes('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};
@@ -1089,7 +1089,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  const GW=52,sb=nlScaled('nl_ground_soil3',GW*k*DPR,true),sp=sb.pat||(sb.pat=ctx.createPattern(sb.c,'repeat')),sc=GW*k/sb.c.width;sp.setTransform(new DOMMatrix([sc,0,0,sc,SX(0),SY(0)]));
  ctx.fillStyle=sp;surf();ctx.fill();
  {const gy0=SY(Math.max(...ys)),gy1=SY(Math.min(...ys)-120),gr=ctx.createLinearGradient(0,gy0,0,gy1);gr.addColorStop(0,'rgba(40,14,6,0)');gr.addColorStop(1,'rgba(40,14,6,.45)');ctx.save();ctx.fillStyle=gr;surf();ctx.fill();ctx.restore()}
- const im0=IM.nl_ground_band,tw=GW,th=tw*im0.height/im0.width,sfc=.155,im=nlScaled('nl_ground_band',th*k*DPR,false).c,thp=im.width/tw,cw=Math.max(.35,8/k);
+ const im0=IM.nl_ground_top2,tw=GW,th=tw*im0.height/im0.width,sfc=0.386,im=nlScaled('nl_ground_top2',th*k*DPR,false).c,thp=im.width/tw,cw=Math.max(.35,8/k);
  // each slice is sheared to the slope between its two ends, so the strip follows the hill without stair steps
  for(let x=Math.floor(x0/cw)*cw;x<x1;){const u=((x%tw)+tw)%tw,w=Math.min(cw,tw-u),X0=SX(x),Y0=SY(T.h(x)),Y1=SY(T.h(x+w)),pw=w*k;
   ctx.setTransform(DPR,DPR*(Y1-Y0)/pw,0,DPR,DPR*X0,DPR*Y0);ctx.drawImage(im,u*thp,0,w*thp,im.height,0,-sfc*th*k,pw+.6,th*k);x+=w}
@@ -1106,7 +1106,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
   const sw=17*k,sh=6.5*k,sx=X-sw/2,sy=SY(bh+20+wave);ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.roundRect(sx,sy,sw,sh,1.4*k);ctx.fill();ctx.lineWidth=Math.max(2,.35*k);ctx.stroke();
   ctx.fillStyle='#46262a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${Math.round(2.1*k)}px Fredoka,sans-serif`;ctx.fillText('BEST',X,sy+sh*.32);ctx.font=`700 ${Math.round(2.4*k)}px Fredoka,sans-serif`;ctx.fillText(BEST()+' m',X,sy+sh*.7);ctx.textAlign='start';ctx.textBaseline='alphabetic'}
  // pickups
- for(const g of gems){if(g.x<x0-5||g.x>x1+5)continue;const im=g.pot?IM.potion:IM.gem,sz=(g.pot?5.4:3.6)*k,bob=Math.sin(sim.t*3+g.x*.1)*.4;ctx.save();ctx.translate(SX(g.x),SY(g.y+bob));ctx.rotate(g.pot?Math.sin(sim.t*2)*.15:Math.sin(sim.t*4+g.x)*.08);ctx.drawImage(im,-sz/2,-sz/2,sz,sz);ctx.restore()}
+ for(const g of gems){if(g.x<x0-5||g.x>x1+5)continue;const im=g.pot?IM.potion:IM.gem,sz=(g.pot?5.4:4.6)*k,bob=Math.sin(sim.t*3+g.x*.1)*.4;ctx.save();ctx.translate(SX(g.x),SY(g.y+bob));ctx.rotate(g.pot?Math.sin(sim.t*2)*.15:Math.sin(sim.t*4+g.x)*.08);ctx.drawImage(im,-sz/2,-sz/2,sz,sz);ctx.restore()}
  // particles behind dragon
  for(const p of parts){const t=p.life/p.max,X=SX(p.x),Y=SY(p.y);ctx.globalAlpha=1-t;
   if(p.type==='wind'){const s=3.6*k;ctx.drawImage(IM.wind,X-s/2,Y-s/2,s,s)}
