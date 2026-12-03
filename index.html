@@ -690,7 +690,7 @@ function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon_moss','nldragon_ember','nldragon_frost','nldragon_dusk','nldragon_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_ground_top2','nl_ground_soil3','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_ground_top2','nl_ground_soil3','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.includes('dragon_')?1024:256;c.height=n.includes('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};
@@ -780,7 +780,7 @@ function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!'
 function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':GEM+' '+c}</button></div>`}).join('');
  $('trailList').innerHTML=TRAILS.map(t=>{const own=save.trails[t.id],eq=save.trail===t.id;return`<div class="up"><div class="tsw" style="background:${t.sw}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-trail="${t.id}">${eq?'Equipped':own?'Equip':GEM+' '+t.cost}</button></div>`}).join('');
- $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}"><div class="por" style="background-image:url(assets/${NL()?'nldragon_':'dragon_'}${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
+ $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}"><div class="por" style="background-image:url(assets/${NL()?'nldragon2_':'dragon_'}${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();if(b.id!=='snd')sfx('click');
  if(b.id==='fs'){if(!canFS){$('iosfs').classList.add('on');return}fsEl()?exitFS():enterFS();return}
  if(b.id==='iosfsClose'){$('iosfs').classList.remove('on');return}
@@ -1125,7 +1125,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
   if(ts==='shadow'&&mode==='run'&&Math.random()<1/60*10)burst('smoke',last.x-2,last.y,-sim.vx*.15,Math.random()*2,1);
   for(let pass=0;pass<(sim.glow>0?2:1);pass++){for(let i=1;i<n;i++){const a=sim.trail[i-1],b=sim.trail[i],u=i/n;ctx.strokeStyle=pass?'#ffffff':segCol(u,i);ctx.globalAlpha=u*(pass?.8:.55)*(sim.glow>0?1:.8);ctx.lineWidth=(save.trailW||1)*(pass?.35:1)*u*k*(sim.glow>0?2.2:1.3);ctx.beginPath();ctx.moveTo(SX(a.x),SY(a.y));ctx.lineTo(SX(b.x),SY(b.y));ctx.stroke()}}ctx.globalAlpha=1}
  // dragon
- const ps=pose(hold),atlas=IM[(NL()?'nldragon_':'dragon_')+save.skin]||IM.dragon_moss;let rot;
+ const ps=pose(hold),atlas=IM[(NL()?'nldragon2_':'dragon_')+save.skin]||IM.dragon_moss;let rot;
  if(ps===4)rot=cl(sim.ang+.6,-.5,.5);else if(ps===6)rot=cl(sim.ang-.5,-.4,.4);else if(ps===7)rot=Math.sin(sim.t*25)*.15;else if(ps===5||(ps===3&&sim.ground))rot=sim.ang;else rot=cl(sim.ang*.8,-.7,.7);
  const ta=cl(sim.ground?Math.atan(T.sl(sim.x)):Math.atan2(sim.vy,sim.vx),-1.2,1.2),dt2=1/60;sim.ang+=(ta-sim.ang)*.2;sim.rot+=(rot-sim.rot)*.22;sim.foot+=(FOOT[ps]-sim.foot)*.3;
  const sz=10*DS*k,bob=sim.ground||mode==='results'?0:Math.sin(sim.t*5)*.25;ctx.save();ctx.translate(SX(sim.x),SY(sim.y));ctx.rotate(-sim.rot);ctx.scale(1-sim.sq*.7,1+sim.sq);ctx.translate(0,-(sim.foot-.15+bob)*k);
