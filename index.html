@@ -55,6 +55,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .btn.g{background:var(--green)}.btn.p{background:var(--purple)}
 .up img.gi,.ach img.gi{width:auto!important;filter:none!important}
 .gi{height:.95em;width:auto;vertical-align:-.16em;margin:0 .08em}.si{height:1.05em;width:auto;vertical-align:-.2em;margin-left:.1em}.btn.y{background:#ffc83c;color:var(--ink);text-shadow:none}
+.linkBtn{font:inherit;font-weight:700;font-size:15px;background:none;border:none;color:#fff;text-decoration:underline;text-shadow:0 2px 0 rgba(70,38,42,.7);cursor:pointer;padding:2px 8px;margin-top:-2px}
+.cloudCode{font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:4px;color:var(--ink);background:#fff;border:3px dashed #3ca0dc;border-radius:16px;padding:6px 18px;display:inline-block;margin:4px 0}#cloud .panel{text-align:center}
 .tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}.tab{font:inherit;font-weight:700;font-size:17px;padding:6px 16px;border-radius:12px;border:3px solid var(--ink);background:#ffecd2;color:var(--ink);cursor:pointer}.tab.on{background:#3ca0dc;color:#fff}
 .nameRow{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}.nameRow span{font-weight:700}.nameRow input{font:inherit;font-size:17px;padding:6px 10px;border:3px solid var(--ink);border-radius:12px;width:min(240px,50vw);background:#fff}.nameRow .btn{font-size:17px;padding:6px 14px;min-height:40px}
 .lbr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 12px;border-radius:12px;background:#ffecd2;border:2px solid #d2a078;margin-bottom:5px;font-size:17px}
@@ -188,6 +190,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div class="modes"><button class="btn g mode" id="playEasy">Easy<small>No speed death</small></button><button class="btn big mode" id="play">Hard<small>2× gems</small></button></div>
     <div class="row2"><button class="btn g" id="openShop">Upgrades</button><button class="btn p" id="openSkins">Dragons</button><button class="btn y" id="openAch">Trophies</button><button class="btn" id="openLb" style="background:#3ca0dc">Ranks</button><button class="btn" id="install" style="display:none;background:#3ca0dc">Install</button></div>
     <div id="stats" class="out"></div>
+    <button class="linkBtn" id="openCloud">Cloud save</button>
     <div class="hint out">Hold (click, tap or Space) to dive · release to soar</div>
   </div>
   <div id="shop" class="screen"><div class="panel">
@@ -216,6 +219,17 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div class="nameRow"><span>Name</span><input id="lbNameIn" maxlength="16" placeholder="Choose a name" autocomplete="off"><button class="btn" id="lbNameOk" style="background:#3ca0dc">Save</button></div>
     <div id="lbMe"></div>
     <div id="lbList"></div>
+    <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
+  </div></div>
+  <div id="cloud" class="screen"><div class="panel">
+    <h2 class="out" style="color:#3ca0dc">Cloud save</h2>
+    <p style="margin:2px 0 6px;color:#8c645a">Your progress is saved online automatically. To play on another device, enter this code there.</p>
+    <div class="cloudCode" id="cloudCode">…</div>
+    <div class="row2" style="margin:4px 0"><button class="btn" id="cloudCopy" style="background:#3ca0dc">Copy code</button></div>
+    <p id="cloudStatus" style="margin:2px 0 10px;font-size:15px;color:#8c645a"></p>
+    <h3 class="shopHead">Have a code from another device?</h3>
+    <div class="nameRow"><input id="cloudIn" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:2px"><button class="btn" id="cloudLink" style="background:#3ca0dc">Load</button></div>
+    <p id="cloudWarn" style="margin:2px 0;font-size:14px;color:#c85050"></p>
     <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
   </div></div>
   <div id="achPop"><div class="aIc"><img src="assets/trophy2.webp" alt=""></div><div><b></b><small></small></div></div>
@@ -251,6 +265,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
 {
 const $=id=>document.getElementById(id);
 let tutS=null; // tutorial state (null when not running)
+let cloudTimer=0,cloudBusy=false,cloudPending=null; // cloud save state
 // text with the gem / sun pictures in place of the ◆ and ☀ markers
 const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GEM='<img class="gi" src="assets/gem.webp" alt="gems">',SUN='<img class="si" src="assets/icon_sun.webp" alt="">';
@@ -315,7 +330,8 @@ const pal=i=>PAL[(i-1)%PAL.length];
 // ---------------------------------------------------------------- save (this browser only)
 let runEasy=false;let save={gems:0,best:0,up:{wings:0,dive:0,fire:0,sun:0,magnet:0},skins:{moss:true},skin:'moss',trails:{classic:true},trail:'classic'};
 try{const s=JSON.parse(localStorage.getItem('emberwing')||'null');if(s)save=Object.assign(save,s,{up:Object.assign(save.up,s.up||{})})}catch(e){}
-const store=()=>{try{localStorage.setItem('emberwing',JSON.stringify(save))}catch(e){}};
+const storeRaw=()=>{try{localStorage.setItem('emberwing',JSON.stringify(save))}catch(e){}};
+const store=()=>{save.rev=(save.rev||0)+1;storeRaw();cloudSchedule()};
 if(!save.trails)save.trails={classic:true};save.ach=save.ach||{};if(!save.easySwap){const a=save.bestEasy||0;save.bestEasy=save.bestRev||0;save.bestRev=a;save.easySwap=1}save.rec=Object.assign({dist:0,hard:0,gems:0,height:0,spd:0,perf:0,fires:0,pots:0,isle:1},save.rec||{});save.st=Object.assign({runs:0,gemsTotal:0,distTotal:0},save.st||{});if(!save.trail)save.trail='classic';
 if(!save.zeroGems){save.gems=0;save.zeroGems=true;store()}
 
@@ -457,7 +473,7 @@ const autopilot=()=>{const sl=T.sl(sim.x+6);return sl<-.05&&(sim.ground||sim.y-T
 function burst(type,x,y,vx,vy,size,col){parts.push({type,x,y,vx,vy,col,life:0,max:type==='wind'?.32:type==='spark'?.6:type==='flame'?.3:type==='conf'?2.2:type==='z'?1.8:.55,size:size||(type==='puff'?1.2+Math.random():1),rot:Math.random()*6})}
 // ---------------------------------------------------------------- UI
 const pops=$('pops');function pop(t,col,size){const d=document.createElement('div');d.className='pop out';d.innerHTML=ico(t);d.style.color=col;d.style.fontSize=Math.min(size,innerWidth/9)+'px';pops.appendChild(d);setTimeout(()=>d.remove(),1200)}
-const screens=['menu','shop','skins','results','pause','ach','lb'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
+const screens=['menu','shop','skins','results','pause','ach','lb','cloud'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
 function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':GEM+' '+c}</button></div>`}).join('');
@@ -470,6 +486,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='snd'){setMuted(!AU.muted);return}
  if(b.id==='anyway'){portraitOK=true;$('rotate').classList.remove('need');return}
  if(b.id==='tutSkip'){tutEnd(true);return}
+ if(b.id==='openCloud'){cloudConfirm=null;$('cloudLink').textContent='Load';$('cloudWarn').textContent='';$('cloudIn').value='';renderCloud();show('cloud');cloudPush();return}
+ if(b.id==='cloudCopy'){if(save.cloudCode){const t=fmtCode(save.cloudCode);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Code copied','#96ffa0')).catch(()=>toast(t,'#96ffa0'))}return}
+ if(b.id==='cloudLink'){cloudLinkCode();return}
  if(b.dataset.lbm){lbMode=b.dataset.lbm;renderLb();return}
  if(b.id==='lbNameOk'){if(setName($('lbNameIn').value))renderLb();return}
  if(b.id==='rNameOk'){if(setName($('rNameIn').value)){$('rName').style.display='none';$('rLb').textContent='Sending to the leaderboard…';lbFlush().then(()=>rpc('my_rank',{p_player:playerId(),p_mode:modeKey()})).then(r=>{const me=r&&r[0];$('rLb').textContent=me?`#${me.rank} of ${me.total} on the leaderboard`:''}).catch(()=>{$('rLb').textContent='Leaderboard offline · your run will be sent later'})}return}if(b.id==='pauseBtn'){setPause(true);return}if(b.id==='pResume'){setPause(false);return}if(b.id==='pRestart'){startRun();return}if(b.id==='pMenu'){toMenu();return}
@@ -562,13 +581,39 @@ function renderLb(){const rev=!!save.endless||!!(save.bestRev>0);$('lbRevTab').s
   $('lbList').innerHTML=top.length?top.map(r=>`<div class="lbr ${r.me?'me':''} ${r.rank<=3?'g'+r.rank:''}"><b>#${r.rank}</b><span class="n">${escH(r.name)}${r.me?' (you)':''}</span><span>${Number(r.distance).toLocaleString('en')} m</span></div>`).join(''):'<div class="lbMsg">No scores yet. Be the first!</div>';
   const m=me&&me[0];$('lbMe').textContent=m?`You: #${m.rank} of ${m.total} · ${Number(m.distance).toLocaleString('en')} m`:(save.name?'Finish a run in this mode to get ranked':'Choose a name to appear on the leaderboard')}).catch(()=>{if(mode===lbMode)$('lbList').innerHTML='<div class="lbMsg">Can\'t reach the leaderboard right now. Check your internet connection.</div>'})})}
 function setName(v,from){const n=cleanName(v);if(n.length<2){toast('Name needs at least 2 letters');return false}save.name=n;store();rpc('rename_player',{p_player:playerId(),p_name:n}).catch(()=>{});toast('Name saved','#96ffa0');return true}
+// ---------------------------------------------------------------- cloud save (Supabase)
+// Every save is uploaded a moment later. The cloud keeps the newest revision; if another device
+// saved something newer, this device switches to it (in the menu, never mid-run).
+function cloudSchedule(){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudPush(),2500)}
+const fmtCode=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
+function cloudAdopt(data,player,code){const d=Object.assign({},data,{pid:player||data.pid||save.pid,cloudCode:code||data.cloudCode,cloudAt:Date.now()});
+ if(mode==='run'||mode==='results'){cloudPending=d;return}
+ try{localStorage.setItem('emberwing',JSON.stringify(d))}catch(e){}location.reload()}
+async function cloudPush(){if(cloudBusy){cloudSchedule();return}cloudBusy=true;
+ try{const res=await rpc('cloud_push',{p_player:playerId(),p_data:save});
+  if(res&&res.code&&save.cloudCode!==res.code){save.cloudCode=res.code}
+  save.cloudAt=Date.now();storeRaw();
+  if(res&&res.data&&(res.rev||0)>(save.rev||0))cloudAdopt(res.data,save.pid,res.code)}
+ catch(e){save.cloudErr=Date.now()}finally{cloudBusy=false;if($('cloud').classList.contains('on'))renderCloud()}}
+function renderCloud(){$('cloudCode').textContent=save.cloudCode?fmtCode(save.cloudCode):'…';
+ const ago=save.cloudAt?Math.round((Date.now()-save.cloudAt)/60000):null;
+ $('cloudStatus').textContent=!save.cloudCode?'Connecting to the cloud… (needs internet)':ago===null?'':ago<1?'Saved to the cloud just now':`Last saved to the cloud ${ago} min ago`}
+let cloudConfirm=null;
+async function cloudLinkCode(){const raw=$('cloudIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');$('cloudWarn').textContent='';
+ if(raw.length!==8){$('cloudWarn').textContent='The code has 8 letters and numbers, like 7K2Q-X9MP';return}
+ if(raw===save.cloudCode){$('cloudWarn').textContent='That is this device\'s own code';return}
+ if(cloudConfirm!==raw){cloudConfirm=raw;$('cloudLink').textContent='Replace?';$('cloudWarn').textContent='This replaces the progress on this device with the cloud save. Tap "Replace?" to confirm.';return}
+ $('cloudLink').textContent='Loading…';
+ try{const r=await rpc('cloud_link',{p_code:raw});if(!r||!r.data){$('cloudWarn').textContent='No save found for that code';$('cloudLink').textContent='Load';cloudConfirm=null;return}
+  cloudAdopt(Object.assign({},r.data,{rev:Math.max(r.rev||0,r.data.rev||0)}),r.player,r.code)}
+ catch(e){$('cloudWarn').textContent='Can\'t reach the cloud right now. Check your internet connection.';$('cloudLink').textContent='Load';cloudConfirm=null}}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
 function startRun(easy){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');save.lastMode=modeKey();mode='run';show(null);if(!save.tut)tutStart();else if(tutS)tutEnd(true);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
 let paused=false;
 function setPause(on){if(on&&mode!=='run')return;if(on===paused)return;paused=on;if(on)tutHide();holdPtr=false;holdKeys=0;if(on){$('pInfo').textContent=`${Math.max(0,Math.floor(sim.x/3))} m · ${sim.gems} gems`+(runEasy?' · Easy':' · Hard');show('pause');try{AU.ctx&&AU.ctx.suspend()}catch(e){}}else{show(null);last=performance.now();try{AU.ctx&&AU.ctx.resume()}catch(e){}}}
-function toMenu(){if(tutS)tutEnd(true);if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
+function toMenu(){if(cloudPending){const d=cloudPending;cloudPending=null;try{localStorage.setItem('emberwing',JSON.stringify(d))}catch(e){}location.reload();return}if(tutS)tutEnd(true);if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
 function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;trackRun();save.st.runs++;save.st.distTotal+=dist;save.st.gemsTotal+=sim.gems;if(nb){if(REV())save.bestRev=dist;else if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();checkAch();$('rLb').textContent='';$('rName').style.display='none';lbAfterRun(dist,sim.gems,sim.t);
  $('rDist').textContent='0 m';$('rBest').textContent=nb?'★ New best! ★':'Best: '+BEST()+' m';$('rGems').textContent='+'+earned+' gems'+(runEasy?'':' (2× Hard)');$('rInfo').textContent=`Islands: ${sim.isle} · Perfect ${sim.tiers['Perfect!']||0} · Good ${sim.tiers['Good!']||0} · Nice ${sim.tiers['Nice']||0}`;if(reason==='stall'){pop('Out of steam!','#ff8c78',50);sim.shake=.25;sfx('steam')}else{pop('Zzz…','#c8c0ff',44);sfx('sleep')}setTimeout(()=>{if(mode!=='results')return;show('results');const t0=performance.now(),tick=n=>{const p=Math.min(1,(n-t0)/900),e=1-(1-p)**3;$('rDist').textContent=Math.round(dist*e)+' m';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1900)}
 // ---------------------------------------------------------------- input
@@ -576,7 +621,7 @@ const game=$('game');
 game.addEventListener('pointerdown',e=>{if(paused||e.target.closest('button,.panel,#fs,#snd,#pauseBtn,.wingspot,#iosfs'))return;holdPtr=true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&mode==='run')setPause(true)});addEventListener('blur',()=>{if(mode==='run'&&matchMedia('(pointer:coarse)').matches)setPause(true)});
 addEventListener('pointerup',()=>holdPtr=false);addEventListener('pointercancel',()=>holdPtr=false);addEventListener('blur',()=>{holdPtr=false;holdKeys=0});
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'){const ok=e.target.id==='rNameIn'?$('rNameOk'):$('lbNameOk');ok.click()}return}if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat&&(mode==='run')){e.preventDefault();setPause(!paused);return}if(paused){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)setPause(false)}return}if((e.code==='Space'||e.code==='ArrowDown')&&!e.repeat){if(mode==='run')e.preventDefault();holdKeys=1}if(e.code==='Enter'&&mode!=='run'&&!$('shop').classList.contains('on')&&!$('skins').classList.contains('on'))startRun()});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'){const ok=e.target.id==='rNameIn'?$('rNameOk'):e.target.id==='cloudIn'?$('cloudLink'):$('lbNameOk');ok.click()}return}if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat&&(mode==='run')){e.preventDefault();setPause(!paused);return}if(paused){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)setPause(false)}return}if((e.code==='Space'||e.code==='ArrowDown')&&!e.repeat){if(mode==='run')e.preventDefault();holdKeys=1}if(e.code==='Enter'&&mode!=='run'&&!$('shop').classList.contains('on')&&!$('skins').classList.contains('on'))startRun()});
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowDown')holdKeys=0});
 // ---------------------------------------------------------------- render helpers
 let W=0,H=0,DPR=1;function fixIOSH(){// iOS home-screen app + translucent status bar: fixed elements end one status-bar height too early
@@ -693,7 +738,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  const sxL=SX(xs[0]),sxR=SX(xs[xs.length-1]),deep=Math.max(...ys)+20-(cy-H/2/k)+40;
  const lobe=(i,d)=>{const ph=hash(i*3.3)*6.28,f=.055+hash(i*7.1)*.02;return 6.5*Math.sin(d*f+ph)+2.2*Math.sin(d*f*2.1+ph*1.7)};
  const seamAt=(i,d)=>[T.xs[i]+lobe(i,d),T.h(T.xs[i])-d];
- const seam=(i)=>{const pts=[];for(let d=0;d<=deep;d+=2)pts.push(seamAt(i,d));return pts};
+ const dStep=Math.max(2,4/k),seam=(i)=>{const pts=[];for(let d=0;d<=deep+dStep;d+=dStep)pts.push(seamAt(i,d));return pts};
  const hillCol=i=>{const pp=pal(T.isle(Math.max(0,T.xs[i]))),c=i%2?pp[2]:pp[3];return c};
  const i0b=T.seg(x0),i1b=T.seg(x1),seams={};for(let i=i0b;i<=i1b+1;i++)seams[i]=seam(i);
  for(let i=i0b;i<=i1b;i++){const L=seams[i],R=seams[i+1];ctx.fillStyle=hillCol(i);ctx.beginPath();
@@ -707,7 +752,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
   const path=()=>{ctx.beginPath();ctx.moveTo(SX(S[0][0]),SY(S[0][1]));for(let q=1;q<S.length-1;q++){const mx=(SX(S[q][0])+SX(S[q+1][0]))/2,my=(SY(S[q][1])+SY(S[q+1][1]))/2;ctx.quadraticCurveTo(SX(S[q][0]),SY(S[q][1]),mx,my)}};
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   // soft shadow: drawn just right of the seam, blurred
-  ctx.translate(Math.max(1.5,k*.6),0);ctx.strokeStyle='rgba(50,24,16,.28)';ctx.shadowColor='rgba(50,24,16,.55)';ctx.shadowBlur=Math.max(6,k*3);ctx.lineWidth=Math.max(2,k*1.1);path();ctx.stroke();
+  ctx.translate(Math.max(1.5,k*.6),0);path();for(const [w,a] of [[3.2,.07],[2,.1],[1.1,.16]]){ctx.strokeStyle=`rgba(50,24,16,${a})`;ctx.lineWidth=Math.max(2,k*w);ctx.stroke()}
   ctx.restore();ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   // redraw the edge of the left colour crisply over the shadow's inner half
   ctx.strokeStyle=hillCol(i-1);ctx.lineWidth=Math.max(2,k*.9);ctx.translate(-Math.max(1,k*.45),0);path();ctx.stroke();
@@ -769,6 +814,9 @@ let lastHud='';function hud(){const d=Math.max(0,Math.floor(sim.x/3)),f=cl(sim.t
  if(sim.combo!==hud.c||((sim.fire>0)!==hud.f)){hud.c=sim.combo;hud.f=sim.fire>0;if(sim.combo||hud.f)bumpEl('combo')}
  $('combo').textContent=sim.fire>0?'FIRE RUSH':sim.combo>0?'● '.repeat(sim.combo)+'○ '.repeat(Math.max(0,RUN.combo-sim.combo)):''}
 // ---------------------------------------------------------------- boot
+// sync with the cloud shortly after start, when coming back to the app, and when leaving it
+setTimeout(()=>cloudPush(),1500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(cloudTimer);cloudPush()}else cloudPush()});
 resize();loadAll.then(()=>{$('load').remove();if(missing>3){const m=document.createElement('div');m.className='out';m.style.cssText='position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:9;background:rgba(70,38,42,.85);color:#fff8e8;padding:8px 16px;border-radius:12px;font-size:15px;text-align:center;max-width:90vw';m.textContent='Game files missing: put the assets and icons folders next to index.html';$('game').appendChild(m)}toMenu();requestAnimationFrame(frame)});
 }
 </script>
