@@ -79,6 +79,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .panel h2{margin:0;text-align:center;font-size:40px;line-height:1.05;color:var(--orange)}
 .wallet{text-align:center;font-size:22px;color:#1a9bbf;display:flex;justify-content:center;align-items:center;gap:6px;margin:4px 0 12px}
 .wallet img{width:26px}
+.shopHead{margin:12px 0 6px;font-size:20px;color:#8c5a3c;text-align:center}.tsw{width:64px;height:22px;border-radius:11px;border:2px solid var(--ink);justify-self:center}
 .up{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:22px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .up img{width:64px;filter:drop-shadow(0 2px 0 rgba(70,38,42,.25))}
 .up b{font-size:20px;display:block}.up small{font:500 14px system-ui,sans-serif;color:#8c645a}
@@ -165,6 +166,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <h2 class="out" style="color:var(--orange)">Upgrades</h2>
     <div class="wallet"><img src="assets/gem.webp" alt=""><span class="wal"></span></div>
     <div id="upList"></div>
+    <h3 class="shopHead">Trails</h3>
+    <div id="trailList"></div>
     <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
   </div></div>
   <div id="skins" class="screen"><div class="panel">
@@ -204,9 +207,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 // ---------------------------------------------------------------- config (same as the Roblox build)
-const P={g:85,dive:2.7,glide:.6,drag:.004,fric:.02,min:18,max:190,start:55,good:.44,bump:.72};
-const TIERS=[{name:'Perfect!',boost:1.15,gems:2,glow:1.8,sparks:14,col:'#ffe066',size:50},{name:'Good!',boost:1.10,gems:1,glow:1.4,sparks:9,col:'#96ffa0',size:42},{name:'Nice',boost:1.06,gems:0,glow:1,sparks:5,col:'#c8f0ff',size:34}];
-const RUN={day:44,IL0:2300,ILg:1.25,combo:3,fireDur:3.2,fireBoost:1.22,nightGrace:4,startX:40,stallSpeed:30,stallTime:.25,runY:100,HW:1.0,HH:1.8,gap:1.1,maxAsp:2.1};
+const P={g:85,dive:2.4,glide:.6,drag:.004,fric:.02,min:18,max:190,start:55,good:.44,bump:.72};
+const TIERS=[{name:'Perfect!',boost:1.11,gems:2,glow:1.8,sparks:14,col:'#ffe066',size:50},{name:'Good!',boost:1.075,gems:1,glow:1.4,sparks:9,col:'#96ffa0',size:42},{name:'Nice',boost:1.04,gems:0,glow:1,sparks:5,col:'#c8f0ff',size:34}];
+const RUN={day:44,IL0:2300,ILg:1.25,combo:3,fireDur:3.2,fireBoost:1.22,nightGrace:4,startX:40,stallSpeed:26,stallTime:.25,runY:100,HW:1.0,HH:1.8,gap:1.1,maxAsp:2.1};
 // islands get longer each time and give less extra daylight, so the sun always wins eventually
 const isleStart=n=>{let s=0,L=RUN.IL0;for(let i=1;i<n;i++){s+=L;L*=RUN.ILg}return s};
 const isleOf=x=>{let n=1,s=0,L=RUN.IL0;while(x>=s+L){s+=L;L*=RUN.ILg;n++}return n};
@@ -214,12 +217,19 @@ const isleBonus=n=>Math.max(5,13-n);
 const UPG=[{id:'wings',name:'Wider Wings',d:'Glide longer when falling',b:40,gr:1.7},{id:'dive',name:'Dive Power',d:'Dive harder, faster slides',b:50,gr:1.7},{id:'fire',name:'Fire Heart',d:'Fire Rush lasts longer',b:60,gr:1.75},{id:'sun',name:'Long Day',d:'+4s daylight per level',b:75,gr:1.8},{id:'magnet',name:'Gem Pull',d:'Grab gems from further away',b:45,gr:1.65}];
 const cost=(u,l)=>Math.round(u.b*u.gr**l), MAXL=8;
 const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'ember',name:'Ember',cost:300,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:600,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:1200,trail:'#a078ff'},{id:'gold',name:'Sunscale',cost:2500,trail:'#ffc83c'}];
+const TRAILS=[{id:'classic',name:'Classic',d:"Your dragon's own colour",cost:0,sw:'linear-gradient(90deg,#9be05a,#ff7a3c,#5ab4ff,#a078ff)'},
+ {id:'fire',name:'Ember Wake',d:'Flickering flames',cost:400,sw:'linear-gradient(90deg,#ff3c1e,#ff9628,#ffe066)'},
+ {id:'frost',name:'Frost Ribbon',d:'Icy blue with glitter',cost:700,sw:'linear-gradient(90deg,#5ab4ff,#bfe8ff,#ffffff)'},
+ {id:'shadow',name:'Shadow Veil',d:'Dark smoky purple',cost:900,sw:'linear-gradient(90deg,#2a1e3c,#5a3c8c,#8c64c8)'},
+ {id:'star',name:'Stardust',d:'Golden sparkles',cost:1200,sw:'linear-gradient(90deg,#c88c1e,#ffd23c,#fff3b0)'},
+ {id:'rainbow',name:'Rainbow',d:'Every colour at once',cost:2000,sw:'linear-gradient(90deg,#ff5a5a,#ffd23c,#5adc8c,#5ab4ff,#b478ff)'}];
 const PAL=[['Meadow Isle','#78d25a','#c48c5a','#aa7348','#8fb6cf','#62a878'],['Blossom Isle','#ffd2e4','#c87896','#b06482','#be9fdc','#dc78aa'],['Desert Isle','#fad778','#ebaa5a','#d28c46','#e6b496','#d7965a'],['Frost Isle','#f0faff','#8cbee6','#6ea0d2','#aac8eb','#96bee1'],['Volcano Isle','#7a6a6a','#5a3c3c','#462d2d','#966450','#783c32']];
 const pal=i=>PAL[(i-1)%PAL.length];
 // ---------------------------------------------------------------- save (this browser only)
-let runEasy=false;let save={gems:0,best:0,up:{wings:0,dive:0,fire:0,sun:0,magnet:0},skins:{moss:true},skin:'moss'};
+let runEasy=false;let save={gems:0,best:0,up:{wings:0,dive:0,fire:0,sun:0,magnet:0},skins:{moss:true},skin:'moss',trails:{classic:true},trail:'classic'};
 try{const s=JSON.parse(localStorage.getItem('emberwing')||'null');if(s)save=Object.assign(save,s,{up:Object.assign(save.up,s.up||{})})}catch(e){}
 const store=()=>{try{localStorage.setItem('emberwing',JSON.stringify(save))}catch(e){}};
+if(!save.trails)save.trails={classic:true};if(!save.trail)save.trail='classic';
 if(!save.zeroGems){save.gems=0;save.zeroGems=true;store()}
 
 // ================================================================ audio (all synthesized, original)
@@ -348,7 +358,7 @@ function land(h,sl){const L=Math.hypot(1,sl),tx=1/L,ty=sl/L,nx=-ty,ny=tx,v=Math.
  else{along*=.97;if(sl>.15)sim.combo=0;if(mode==='run'&&v>40)sfx('land')}
  sim.s=Math.max(along,P.min);sim.y=h;sim.ground=true}
 function step(dt,hold){if(sim.intro){sim.s=Math.min(sim.s+28*dt,62);sim.vx=sim.s;sim.vy=0;sim.x+=sim.vx*dt;sim.y=RUN.runY;if(sim.x>=RUN.startX-4){sim.intro=false;sim.ground=false;sim.air=0;sim.vy=34;sim.vx=66;sim.sqV+=6;for(let i=0;i<10;i++)burst('puff',sim.x-1,sim.y+.3,-Math.random()*12,Math.random()*4);if(mode==='run'){pop('GO!','#fff0a0',64);sfx('go')}}return}const u=mode==='run'?up():{wings:0,dive:0,fire:0},g=P.g,dm=P.dive+u.dive*.22,gl=Math.max(.2,P.glide-u.wings*.04),night=sim.time<=0,fire=sim.fire>0,mx=P.max*(fire?RUN.fireBoost:1),mn=night?0:P.min;
- if(sim.ground){const sl=T.sl(sim.x),L=Math.hypot(1,sl),tx=1/L,ty=sl/L,G=hold?g*dm:g;sim.s+=-G*ty*dt;sim.s-=sim.s*(P.fric+(night?1.1:0))*dt;if(fire)sim.s=Math.max(sim.s,95);sim.s=Math.min(Math.max(sim.s,mn),mx);sim.vx=sim.s*tx;sim.vy=sim.s*ty;
+ if(sim.ground){const sl=T.sl(sim.x),L=Math.hypot(1,sl),tx=1/L,ty=sl/L,G=hold?g*dm*.9:g;sim.s+=-G*ty*dt;sim.s-=sim.s*(P.fric+(night?1.1:0))*dt;if(fire)sim.s=Math.max(sim.s,95);sim.s=Math.min(Math.max(sim.s,mn),mx);sim.vx=sim.s*tx;sim.vy=sim.s*ty;
   const nx=sim.x+sim.vx*dt,ny=sim.y+sim.vy*dt,nh=T.h(nx),e=1.5,curv=(T.h(sim.x+e)-2*T.h(sim.x)+T.h(sim.x-e))/(e*e);
   if(!hold&&curv*sim.vx*sim.vx<-g*.7){sim.ground=false;sim.air=0;if(mode==='run'&&sim.vy>25)sfx('launch');if(sim.vy>0)sim.vy*=1.8;sim.sqV+=cl(sim.vy/14,0,5);sim.x=nx;sim.y=Math.max(ny,nh+.05)}else{sim.x=nx;sim.y=nh}}
  else{sim.air+=dt;let G=g;if(hold)G=g*dm;else if(sim.vy<0&&!night)G=g*gl;sim.vy-=G*dt;sim.vx-=sim.vx*P.drag*dt;if(fire)sim.vx=Math.max(sim.vx,95);sim.vx=Math.min(Math.max(sim.vx,Math.max(mn,8)),mx);sim.vy=Math.max(-mx,Math.min(mx,sim.vy));sim.x+=sim.vx*dt;sim.y+=sim.vy*dt;if(sim.y>520){sim.y=520;sim.vy=Math.min(sim.vy,0)}const h=T.h(sim.x);if(sim.y<=h)land(h,T.sl(sim.x))}}
@@ -361,6 +371,7 @@ const screens=['menu','shop','skins','results','pause'];function show(id){screen
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
 function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':'◆ '+c}</button></div>`}).join('');
+ $('trailList').innerHTML=TRAILS.map(t=>{const own=save.trails[t.id],eq=save.trail===t.id;return`<div class="up"><div class="tsw" style="background:${t.sw}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-trail="${t.id}">${eq?'Equipped':own?'Equip':'◆ '+t.cost}</button></div>`}).join('');
  $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}"><div class="por" style="background-image:url(assets/dragon_${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':'◆ '+s.cost}</button></div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();if(b.id!=='snd')sfx('click');
  if(b.id==='fs'){if(!canFS){$('iosfs').classList.add('on');return}fsEl()?exitFS():enterFS();return}
@@ -371,6 +382,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='pauseBtn'){setPause(true);return}if(b.id==='pResume'){setPause(false);return}if(b.id==='pRestart'){startRun();return}if(b.id==='pMenu'){toMenu();return}
  if(b.id==='play'||b.id==='playEasy'||b.id==='again'){if(canFS&&matchMedia('(pointer:coarse)').matches)enterFS();startRun(b.id==='again'?undefined:b.id==='playEasy')}else if(b.id==='openShop')show('shop');else if(b.id==='openSkins')show('skins');else if(b.classList.contains('back'))toMenu();
  else if(b.dataset.up){const u=UPG.find(x=>x.id===b.dataset.up),l=up()[u.id];if(l<MAXL&&save.gems>=cost(u,l)){save.gems-=cost(u,l);up()[u.id]++;store();refresh()}else if(l<MAXL)toast()}
+ else if(b.dataset.trail){const t=TRAILS.find(x=>x.id===b.dataset.trail);if(!save.trails[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.trails[t.id]=true;sfx('unlock')}save.trail=t.id;store();refresh()}
  else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh()}});
 setInterval(()=>{const f=[0,1,2,1][Math.floor(Date.now()/120)%4];document.querySelectorAll('.por').forEach(p=>p.style.backgroundPosition=`${-f*96}px 0`)},120);
 // fullscreen: only from a tap/click; also tries to lock landscape where the browser allows it
@@ -443,7 +455,7 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  if(mode==='run'){sim.fire=Math.max(0,sim.fire-dt);const isl=T.isle(sim.x);if(isl>sim.isle){sim.isle=isl;const bn=isleBonus(isl);sim.time+=bn;sim.maxT=Math.max(sim.maxT,sim.time);sfx('island');banner(`Island ${isl}`,`${pal(isl)[0]} · +${bn}s daylight`);const fx=isleStart(isl),fh=T.h(fx)+40;for(let i=0;i<40;i++)burst('conf',fx+Math.random()*4,fh-Math.random()*6,(Math.random()-.3)*40,Math.random()*30,1,['#ff6a6a','#ffd23c','#6ee6ff','#96e650','#c88cff'][i%5])}
   if(!sim.intro&&(sim.time>0||runEasy)&&sim.ground&&sim.s<RUN.stallSpeed&&sim.fire<=0&&!REV()&&T.sl(sim.x)>.08)sim.stall+=dt;else sim.stall=0;
   if(sim.stall>=RUN.stallTime)endRun('stall');
-  const was=sim.time>0;sim.time-=dt;if(runEasy&&!save.endless&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<28)||sim.night>RUN.nightGrace)endRun()}}
+  const was=sim.time>0;sim.time-=dt;if(runEasy&&!save.endless&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<24)||sim.night>RUN.nightGrace)endRun()}}
  if(mode==='results'&&sim.time<=0)sim.night+=dt;
  if(mode==='results'&&sim.ground){sim.zt-=dt;if(sim.zt<=0){sim.zt=.55;burst('z',sim.x+3*DS,sim.y+3*DS,1,5,.8+Math.random()*.5)}}
  if(mode==='run'&&sim.bestX&&!sim.passed&&sim.x>=sim.bestX){sim.passed=true;const bestNow=BEST();$('dist').classList.add('rec');$('hudBest').textContent='New record!';sfx('record');banner('New record!',`Past your best of ${bestNow} m`);const bh=T.h(sim.bestX);for(let i=0;i<50;i++)burst('conf',sim.bestX+Math.random()*3,bh+30-Math.random()*20,(Math.random()-.3)*45,Math.random()*35,1,['#ffd23c','#ff8c1e','#fff3b0','#ff6a6a','#6ee6ff'][i%5])}
@@ -461,7 +473,7 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  if((spd>130||sim.fire>0)&&Math.random()<dt*7)burst('wind',sim.x-3.5,sim.y+4,0,0,1);
  if(sim.ground&&spd>60&&Math.random()<dt*18)burst('puff',sim.x-1,sim.y+.3,-2,1.5,.8);
  if(sim.fire>0){const c=Math.cos(sim.rot),s=Math.sin(sim.rot),fx=3.7*DS,fy=sim.foot-.15+.9*DS;for(let i=0;i<2;i++)burst('flame',sim.x+c*fx-s*fy,sim.y+s*fx+c*fy,c*16+sim.vx,s*16+sim.vy+(Math.random()-.5)*4,.9);if(Math.random()<dt*30)burst('spark',sim.x+(Math.random()-.5)*6,sim.y+3+(Math.random()-.5)*5,(Math.random()-.5)*8,(Math.random()-.5)*8,.6)}
- for(const p of parts){p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.type==='puff')p.vy+=6*dt;else if(p.type==='conf'){p.vy-=30*dt;p.vx*=.99;p.rot+=dt*8}else if(p.type==='z')p.vx=Math.sin(p.life*4)*2}parts=parts.filter(p=>p.life<p.max);
+ for(const p of parts){p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.type==='puff'||p.type==='smoke')p.vy+=6*dt;else if(p.type==='conf'){p.vy-=30*dt;p.vx*=.99;p.rot+=dt*8}else if(p.type==='z')p.vx=Math.sin(p.life*4)*2}parts=parts.filter(p=>p.life<p.max);
  // camera
  // original-style framing: a fixed horizontal span (~2 hills on a widescreen), dragon near the left edge,
  // lowest ground near the bottom; only zooms out when the dragon flies above the top of the view
@@ -489,10 +501,11 @@ const bgSrc=key=>{const v=VID[key];return v&&v.readyState>=2?v:IM[key]};
 // play only the videos on screen (current island + the one fading out), pause the rest
 function syncVideos(keys){for(const key in VID){const v=VID[key],on=keys.has(key);if(on&&v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}else if(!on&&!v.paused)v.pause()}}
 addEventListener('pointerdown',()=>{for(const key in VID){const v=VID[key];if(!v.paused)continue;if(v.dataset.want)v.play().catch(()=>{})}},{passive:true});
-function bgLayer(img,alpha,cx,cy,k){const iw=img&&(img.videoWidth||img.width),ih=img&&(img.videoHeight||img.height);if(!iw||alpha<=0)return;const sc=Math.max(H/ih,W/iw)*1.12,tw=iw*sc,th=ih*sc;
- const off=((cx*k*.035)%(2*tw)+2*tw)%(2*tw),vy=(H-th)/2+cl((cy-60)*k*.04,-th*.05,th*.05)+th*.03;ctx.globalAlpha=alpha;
- for(let x=-off,i=0;x<W;x+=tw,i++){if(x+tw<0)continue;if(i%2){ctx.save();ctx.translate(x+tw,vy);ctx.scale(-1,1);ctx.drawImage(img,0,0,tw,th);ctx.restore()}else ctx.drawImage(img,x,vy,tw,th)}ctx.globalAlpha=1}
-function drawBG(isl,nb,alpha,k,cx,cy){const pair=BG[((isl-1)%5)+1];bgWant.add(pair[0]);bgLayer(bgSrc(pair[0]),alpha,cx,cy,k);if(nb>0){bgWant.add(pair[1]);bgLayer(bgSrc(pair[1]),alpha*nb,cx,cy,k)}}
+// one painted background, never tiled or mirrored: it is a bit wider than the screen and pans
+// once from its left edge to its right edge over the length of the island
+function bgLayer(img,alpha,u,cy,k){const iw=img&&(img.videoWidth||img.width),ih=img&&(img.videoHeight||img.height);if(!iw||alpha<=0)return;const sc=Math.max(H/ih,W*1.22/iw)*1.03,tw=iw*sc,th=ih*sc;
+ const x=-(tw-W)*cl(u,0,1),vy=(H-th)/2+cl((cy-60)*k*.04,-th*.05,th*.05)+th*.03;ctx.globalAlpha=alpha;ctx.drawImage(img,x,vy,tw,th);ctx.globalAlpha=1}
+function drawBG(isl,nb,alpha,k,cx,cy){const pair=BG[((isl-1)%5)+1],a=isleStart(isl),b=isleStart(isl+1),u=(cx-a)/(b-a);bgWant.add(pair[0]);bgLayer(bgSrc(pair[0]),alpha,u,cy,k);if(nb>0){bgWant.add(pair[1]);bgLayer(bgSrc(pair[1]),alpha*nb,u,cy,k)}}
 let bgWant=new Set();
 function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#7cc0ef';ctx.fillRect(0,0,W,H);
  const live=mode==='run'||mode==='results',dayF=live?cl(sim.time/60,0,1):.85,nightF=live?cl(sim.night/2.5,0,1):0,warm=cl(dayF*2.2,0,1);
@@ -580,6 +593,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  // particles behind dragon
  for(const p of parts){const t=p.life/p.max,X=SX(p.x),Y=SY(p.y);ctx.globalAlpha=1-t;
   if(p.type==='wind'){const s=3.6*k;ctx.drawImage(IM.wind,X-s/2,Y-s/2,s,s)}
+  else if(p.type==='smoke'){ctx.fillStyle='#3c2a5a';ctx.beginPath();ctx.arc(X,Y,(.8+t*2)*k,0,7);ctx.fill()}
   else if(p.type==='puff'){ctx.fillStyle='#f0e1c8';ctx.beginPath();ctx.arc(X,Y,p.size*(1+t*1.5)*k*.6,0,7);ctx.fill()}
   else if(p.type==='flame'){const r=(.6+t*1.4)*k;const gr=ctx.createRadialGradient(X,Y,0,X,Y,r);gr.addColorStop(0,'#fff5aa');gr.addColorStop(.45,'#ff9628');gr.addColorStop(1,'rgba(220,50,30,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill()}
   else if(p.type==='conf'){ctx.fillStyle=p.col;ctx.save();ctx.translate(X,Y);ctx.rotate(p.rot);ctx.fillRect(-.5*k,-.25*k,k,.5*k*Math.abs(Math.cos(p.rot*1.7)));ctx.restore()}
@@ -587,7 +601,12 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
   else{const s=p.size*1.6*k*(1-t*.5);ctx.save();ctx.translate(X,Y);ctx.rotate(p.rot+t*3);ctx.drawImage(IM.sparkle,-s/2,-s/2,s,s);ctx.restore()}}
  ctx.globalAlpha=1;
  // ribbon trail (brighter after a good slide)
- if(sim.trail.length>2&&mode!=='results'){const tc=(SKINS.find(x=>x.id===save.skin)||SKINS[0]).trail,n=sim.trail.length;ctx.lineCap='round';for(let pass=0;pass<(sim.glow>0?2:1);pass++){for(let i=1;i<n;i++){const a=sim.trail[i-1],b=sim.trail[i],u=i/n;ctx.strokeStyle=pass?'#ffffff':tc;ctx.globalAlpha=u*(pass?.8:.55)*(sim.glow>0?1:.8);ctx.lineWidth=(pass?.35:1)*u*k*(sim.glow>0?2.2:1.3);ctx.beginPath();ctx.moveTo(SX(a.x),SY(a.y));ctx.lineTo(SX(b.x),SY(b.y));ctx.stroke()}}ctx.globalAlpha=1}
+ if(sim.trail.length>2&&mode!=='results'){const tc=(SKINS.find(x=>x.id===save.skin)||SKINS[0]).trail,n=sim.trail.length,ts=save.trail||'classic';ctx.lineCap='round';
+  // trail colour per segment for the trail bought in the shop
+  const segCol=(u,i)=>ts==='fire'?`hsl(${18+u*32+Math.sin(sim.t*30+i)*8},100%,${52+u*14}%)`:ts==='frost'?`hsl(200,100%,${70+u*22}%)`:ts==='shadow'?`hsl(270,${30+u*25}%,${18+u*22}%)`:ts==='star'?`hsl(${42+Math.sin(i*1.3+sim.t*8)*6},100%,${55+u*20}%)`:ts==='rainbow'?`hsl(${(u*300+sim.t*160)%360},95%,62%)`:tc;
+  const last=sim.trail[n-1];if(mode==='run'&&Math.random()<1/60*(ts==='star'?18:ts==='frost'?10:ts==='fire'?14:ts==='rainbow'?8:0)){if(ts==='fire')burst('flame',last.x-2,last.y,-sim.vx*.2,(Math.random()-.5)*4,.7);else burst('spark',last.x-2+(Math.random()-.5)*3,last.y+(Math.random()-.5)*3,-Math.random()*6,(Math.random()-.5)*4,ts==='frost'?.45:.6)}
+  if(ts==='shadow'&&mode==='run'&&Math.random()<1/60*10)burst('smoke',last.x-2,last.y,-sim.vx*.15,Math.random()*2,1);
+  for(let pass=0;pass<(sim.glow>0?2:1);pass++){for(let i=1;i<n;i++){const a=sim.trail[i-1],b=sim.trail[i],u=i/n;ctx.strokeStyle=pass?'#ffffff':segCol(u,i);ctx.globalAlpha=u*(pass?.8:.55)*(sim.glow>0?1:.8);ctx.lineWidth=(pass?.35:1)*u*k*(sim.glow>0?2.2:1.3);ctx.beginPath();ctx.moveTo(SX(a.x),SY(a.y));ctx.lineTo(SX(b.x),SY(b.y));ctx.stroke()}}ctx.globalAlpha=1}
  // dragon
  const ps=pose(hold),atlas=IM['dragon_'+save.skin]||IM.dragon_moss;let rot;
  if(ps===4)rot=cl(sim.ang+.6,-.5,.5);else if(ps===6)rot=cl(sim.ang-.5,-.4,.4);else if(ps===7)rot=Math.sin(sim.t*25)*.15;else if(ps===5||(ps===3&&sim.ground))rot=sim.ang;else rot=cl(sim.ang*.8,-.7,.7);
