@@ -253,6 +253,8 @@ function noise(dur,{freq=1000,type='lowpass',vol=.3,to=null,at=0,bus='fx'}={}){c
  src.connect(f);f.connect(g);g.connect(bus==='mus'?AU.mus:AU.fx);src.start(t,Math.random());src.stop(t+dur+.05)}
 let gemStreak=0,gemT=0;
 let launchN=0;
+// soft bell: a sine plus two quiet overtones with a gentle echo
+function bell(f,dur,vol,at=0){tone(f,dur,{vol,at});tone(f*2.005,dur*.6,{vol:vol*.32,at});tone(f*3.01,dur*.35,{vol:vol*.12,at});tone(f,dur*.8,{vol:vol*.22,at:at+.11})}
 function sfx(name){if(!AU.ctx||AU.muted)return;const now=AU.ctx.currentTime;
  switch(name){
   case 'click':tone(1200,.05,{type:'triangle',vol:.15});break;
@@ -260,12 +262,12 @@ function sfx(name){if(!AU.ctx||AU.muted)return;const now=AU.ctx.currentTime;
   case 'launch':{const n=[0,2,4,7,9,12,14][launchN++%7];tone(mtof(67+n),.16,{type:'triangle',vol:.1,to:mtof(74+n)});tone(mtof(79+n),.22,{vol:.05,at:.05});noise(.22,{freq:900,to:2200,type:'bandpass',vol:.035});break}
   case 'land':noise(.09,{freq:420,vol:.22});tone(110,.08,{to:70,vol:.12});break;
   case 'bump':tone(150,.22,{to:55,type:'square',vol:.18,q:900});noise(.18,{freq:300,vol:.35});break;
-  case 'Nice':tone(880,.14,{type:'triangle',vol:.2});tone(1175,.18,{type:'triangle',vol:.18,at:.06});break;
-  case 'Good!':[880,1175,1480].forEach((f,i)=>tone(f,.2,{type:'triangle',vol:.2,at:i*.06}));break;
-  case 'Perfect!':[880,1109,1319,1760].forEach((f,i)=>tone(f,.26,{type:'triangle',vol:.22,at:i*.055}));tone(2637,.35,{vol:.08,at:.22});break;
-  case 'gem':{if(now-gemT>.7)gemStreak=0;gemT=now;const n=Math.min(gemStreak++,10);tone(mtof(84+[0,2,4,7,9,12,14,16,19,21,24][n]),.12,{type:'triangle',vol:.16});break}
+  case 'Nice':bell(mtof(76),.45,.11);bell(mtof(81),.55,.1,.07);break;
+  case 'Good!':[76,79,84].forEach((n,i)=>bell(mtof(n),.6,.12,i*.065));tone(mtof(52),.35,{vol:.1,at:.02});break;
+  case 'Perfect!':[72,76,79,84,88].forEach((n,i)=>bell(mtof(n),.75,.12,i*.055));tone(mtof(48),.5,{vol:.14,at:.02});[0,1,2,3,4,5].forEach(i=>tone(mtof(96+[0,4,7,12,7,12][i]),.18,{vol:.035,at:.3+i*.04}));noise(.4,{freq:7000,type:'highpass',vol:.03,at:.25});break;
+  case 'gem':{if(now-gemT>.7)gemStreak=0;gemT=now;const n=Math.min(gemStreak++,10),f=mtof(79+[0,2,4,7,9,12,14,16,19,21,24][n]);bell(f,.32,.09);tone(f*1.5,.12,{vol:.025,at:.03});break}
   case 'fire':noise(.6,{freq:400,to:2400,type:'bandpass',vol:.08});tone(180,.5,{to:520,type:'sawtooth',vol:.07,q:1400});[0,4,7,12].forEach((n,i)=>tone(mtof(64+n),.28,{type:'triangle',vol:.12,at:.08+i*.06}));break;
-  case 'potion':[0,5,9].forEach((n,i)=>tone(mtof(76+n),.12,{vol:.2,at:i*.06,to:mtof(80+n)}));break;
+  case 'potion':[0,1,2,3,4].forEach(i=>tone(mtof(55+i*3),.09,{vol:.09,at:i*.05,to:mtof(62+i*3)}));[0,4,7,11,14].forEach((n,i)=>bell(mtof(74+n),.7,.09,.25+i*.06));noise(.6,{freq:6000,type:'highpass',vol:.025,at:.25});break;
   case 'island':[0,4,7,12,16].forEach((n,i)=>tone(mtof(67+n),.3,{type:'triangle',vol:.2,at:i*.09}));break;
   case 'record':[0,4,7,12,7,12,16,19].forEach((n,i)=>tone(mtof(72+n),.22,{type:'square',vol:.09,at:i*.07,q:3000}));break;
   case 'night':[7,4,0,-5].forEach((n,i)=>tone(mtof(69+n),.5,{vol:.16,at:i*.18}));break;
@@ -343,9 +345,8 @@ class Terrain{constructor(seed){this.seed=seed;this.r=rng(seed);this.xs=[-400,-1
 let portraitOK=/iPhone|iPod/.test(navigator.userAgent),flyers=[],T,sim,mode='menu',gems=[],parts=[],holdKeys=0,holdPtr=false,acc=0,last=0,tm=0;
 const up=()=>save.up;
 function genGems(){const xs=T.xs,ys=T.ys;while(T.gemDone<xs.length-2){const i=T.gemDone++,x0=xs[i],x1=xs[i+1];if(x0<RUN.startX+60)continue;const r=rng(i*3571+17+T.seed),roll=r();
- // hilltop arcs (sometimes with a potion) on about a third of the hills, otherwise a row of gems down the slope
- if(T.pk[i]&&roll<.35){const py=ys[i];if(r()<(runEasy?.6:.35)){const px=x0+(x1-x0)*.42;gems.push({x:px,y:T.h(px)+3.6,pot:1})}for(let j=0;j<8;j++){const u=j/7;gems.push({x:x0+20+u*70,y:py+18+Math.sin(u*Math.PI)*16+r(0,6)})}}
- else if(ys[i+1]<ys[i]&&roll<.7){for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);gems.push({x,y:T.h(x)+4.5})}}}}
+ // a row of gems down most slopes; sometimes a fire potion sits in the row
+ if(ys[i+1]<ys[i]&&roll<.8){const pot=r()<(runEasy?.26:.15);for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);if(pot&&j===2)gems.push({x,y:T.h(x)+3.6,pot:1});else gems.push({x,y:T.h(x)+4.5})}}}}
 function newRun(seed,demo){bgState.cur=0;bgState.prev=0;bgState.fade=1;T=new Terrain(seed);T.spd=()=>sim?Math.hypot(sim.vx,sim.vy):0;T.ctx=()=>sim?{E:sim.vx*sim.vx+sim.vy*sim.vy+2*P.g*sim.y,glide:Math.max(.2,P.glide-(mode==='run'?up().wings:0)*.04)}:{E:0,glide:P.glide};gems=[];parts=[];const y=RUN.runY;const day=RUN.day+(demo?0:up().sun*4);
  sim={x:-110,y:RUN.runY,vx:40,vy:0,s:40,ground:true,intro:true,ang:0,rot:0,foot:2.7,combo:0,slides:0,fire:0,gems:0,time:demo?999:day,maxT:day,night:0,isle:1,shake:0,bump:0,air:0,cx:null,cy:null,k:0,yMin:null,ended:false,t:0,tiers:{},sq:0,sqV:0,trail:[],glow:0,punch:0,zt:0,stall:0}}
 // ---------------------------------------------------------------- physics (ported from Main.client.lua)
