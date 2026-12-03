@@ -57,6 +57,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gi{height:.95em;width:auto;vertical-align:-.16em;margin:0 .08em}.si{height:1.05em;width:auto;vertical-align:-.2em;margin-left:.1em}.btn.y{background:#ffc83c;color:var(--ink);text-shadow:none}
 .linkBtn{font:inherit;font-weight:700;font-size:15px;background:none;border:none;color:#fff;text-decoration:underline;text-shadow:0 2px 0 rgba(70,38,42,.7);cursor:pointer;padding:2px 8px;margin-top:-2px}
 .cloudCode{font-size:clamp(30px,6vw,44px);font-weight:800;letter-spacing:4px;color:var(--ink);background:#fff;border:3px dashed #3ca0dc;border-radius:16px;padding:6px 18px;display:inline-block;margin:4px 0}#cloud .panel{text-align:center}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:10px 14px;margin:8px 0;text-align:left}
+.setRow b{font-size:19px}.setRow small{display:block;font-size:14px;color:#8c645a}
+.toggle{flex:none;width:64px;height:36px;border-radius:18px;border:3px solid var(--ink);background:#c8b4a0;position:relative;cursor:pointer;padding:0}
+.toggle i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .15s}
+.toggle[aria-pressed="true"]{background:#5abe6e}.toggle[aria-pressed="true"] i{left:29px}
 .tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}.tab{font:inherit;font-weight:700;font-size:17px;padding:6px 16px;border-radius:12px;border:3px solid var(--ink);background:#ffecd2;color:var(--ink);cursor:pointer}.tab.on{background:#3ca0dc;color:#fff}
 .nameRow{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}.nameRow span{font-weight:700}.nameRow input{font:inherit;font-size:17px;padding:6px 10px;border:3px solid var(--ink);border-radius:12px;width:min(240px,50vw);background:#fff}.nameRow .btn{font-size:17px;padding:6px 14px;min-height:40px}
 .lbr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 12px;border-radius:12px;background:#ffecd2;border:2px solid #d2a078;margin-bottom:5px;font-size:17px}
@@ -190,7 +195,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div class="modes"><button class="btn g mode" id="playEasy">Easy<small>No speed death</small></button><button class="btn big mode" id="play">Hard<small>2× gems</small></button></div>
     <div class="row2"><button class="btn g" id="openShop">Upgrades</button><button class="btn p" id="openSkins">Dragons</button><button class="btn y" id="openAch">Trophies</button><button class="btn" id="openLb" style="background:#3ca0dc">Ranks</button><button class="btn" id="install" style="display:none;background:#3ca0dc">Install</button></div>
     <div id="stats" class="out"></div>
-    <button class="linkBtn" id="openCloud">Cloud save</button>
+    <div><button class="linkBtn" id="openCloud">Cloud save</button><button class="linkBtn" id="openSet">Settings</button></div>
     <div class="hint out">Hold (click, tap or Space) to dive · release to soar</div>
   </div>
   <div id="shop" class="screen"><div class="panel">
@@ -231,6 +236,12 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div class="nameRow"><input id="cloudIn" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:2px"><button class="btn" id="cloudLink" style="background:#3ca0dc">Load</button></div>
     <p id="cloudWarn" style="margin:2px 0;font-size:14px;color:#c85050"></p>
     <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
+  </div></div>
+  <div id="settings" class="screen"><div class="panel">
+    <h2 class="out" style="color:#8c645a">Settings</h2>
+    <div class="setRow"><div><b>Battery saver</b><small>Still backgrounds instead of animated videos. Uses much less battery.</small></div><button class="toggle" id="setStatic" aria-pressed="false"><i></i></button></div>
+    <div class="setRow"><div><b>Sound</b><small>Music and sound effects</small></div><button class="toggle" id="setSound" aria-pressed="true"><i></i></button></div>
+    <div class="row2" style="margin-top:10px"><button class="btn r back">Back</button></div>
   </div></div>
   <div id="achPop"><div class="aIc"><img src="assets/trophy2.webp" alt=""></div><div><b></b><small></small></div></div>
   <div id="pause" class="screen"><div class="panel res">
@@ -473,7 +484,7 @@ const autopilot=()=>{const sl=T.sl(sim.x+6);return sl<-.05&&(sim.ground||sim.y-T
 function burst(type,x,y,vx,vy,size,col){parts.push({type,x,y,vx,vy,col,life:0,max:type==='wind'?.32:type==='spark'?.6:type==='flame'?.3:type==='conf'?2.2:type==='z'?1.8:.55,size:size||(type==='puff'?1.2+Math.random():1),rot:Math.random()*6})}
 // ---------------------------------------------------------------- UI
 const pops=$('pops');function pop(t,col,size){const d=document.createElement('div');d.className='pop out';d.innerHTML=ico(t);d.style.color=col;d.style.fontSize=Math.min(size,innerWidth/9)+'px';pops.appendChild(d);setTimeout(()=>d.remove(),1200)}
-const screens=['menu','shop','skins','results','pause','ach','lb','cloud'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
+const screens=['menu','shop','skins','results','pause','ach','lb','cloud','settings'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
 function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':GEM+' '+c}</button></div>`}).join('');
@@ -486,6 +497,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='snd'){setMuted(!AU.muted);return}
  if(b.id==='anyway'){portraitOK=true;$('rotate').classList.remove('need');return}
  if(b.id==='tutSkip'){tutEnd(true);return}
+ if(b.id==='openSet'){renderSettings();show('settings');return}
+ if(b.id==='setStatic'){save.staticBg=!save.staticBg;if(save.staticBg)dropVideos();else makeVideos();store();renderSettings();return}
+ if(b.id==='setSound'){$('snd').click();renderSettings();return}
  if(b.id==='openCloud'){cloudConfirm=null;$('cloudLink').textContent='Load';$('cloudWarn').textContent='';$('cloudIn').value='';renderCloud();show('cloud');cloudPush();return}
  if(b.id==='cloudCopy'){if(save.cloudCode){const t=fmtCode(save.cloudCode);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Code copied','#96ffa0')).catch(()=>toast(t,'#96ffa0'))}return}
  if(b.id==='cloudLink'){cloudLinkCode();return}
@@ -607,6 +621,7 @@ async function cloudLinkCode(){const raw=$('cloudIn').value.toUpperCase().replac
  try{const r=await rpc('cloud_link',{p_code:raw});if(!r||!r.data){$('cloudWarn').textContent='No save found for that code';$('cloudLink').textContent='Load';cloudConfirm=null;return}
   cloudAdopt(Object.assign({},r.data,{rev:Math.max(r.rev||0,r.data.rev||0)}),r.player,r.code)}
  catch(e){$('cloudWarn').textContent='Can\'t reach the cloud right now. Check your internet connection.';$('cloudLink').textContent='Load';cloudConfirm=null}}
+function renderSettings(){$('setStatic').setAttribute('aria-pressed',String(!!save.staticBg));$('setSound').setAttribute('aria-pressed',String(!save.mute))}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
@@ -685,7 +700,11 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  if(mode==='run'){hud();trackRun();if((tm=(tm+1)%20)===0)checkAch()}}
 const BG={1:['bg_meadow_day','bg_meadow_night'],2:['bg_meadow_day','bg_aurora_night'],3:['bg_canyon_day','bg_canyon_night'],4:['bg_frost_day','bg_aurora_night'],5:['bg_canyon_day','bg_canyon_night']};
 const bgState={cur:0,prev:0,fade:1};
-const VID={};for(const key of ['bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night']){const v=document.createElement('video');v.src='assets/'+key+'.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';(document.body||document.documentElement).appendChild(v);VID[key]=v}
+// animated (MP4) backgrounds; with "Battery saver" they are never loaded and the still images are used
+const VID={};
+function makeVideos(){for(const key of ['bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night']){const v=document.createElement('video');v.src='assets/'+key+'.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';(document.body||document.documentElement).appendChild(v);VID[key]=v}}
+function dropVideos(){for(const key in VID){const v=VID[key];v.pause();v.removeAttribute('src');v.load();v.remove();delete VID[key]}}
+if(!save.staticBg)makeVideos();
 const bgSrc=key=>{const v=VID[key];return v&&v.readyState>=2?v:IM[key]};
 // play only the videos on screen (current island + the one fading out), pause the rest
 function syncVideos(keys){for(const key in VID){const v=VID[key],on=keys.has(key);if(on&&v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}else if(!on&&!v.paused)v.pause()}}
