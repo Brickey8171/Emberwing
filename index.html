@@ -239,7 +239,7 @@ const AU={ctx:null,muted:!!save.mute};
 function audioInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c;try{c=AU.ctx=new C()}catch(e){return}
  AU.master=c.createGain();AU.master.gain.value=AU.muted?0:.9;const comp=c.createDynamicsCompressor();AU.master.connect(comp);comp.connect(c.destination);
- AU.mus=c.createGain();AU.mus.gain.value=.32;AU.musF=c.createBiquadFilter();AU.musF.type='lowpass';AU.musF.frequency.value=9000;AU.mus.connect(AU.musF);AU.musF.connect(AU.master);
+ AU.mus=c.createGain();AU.mus.gain.value=.36;AU.musF=c.createBiquadFilter();AU.musF.type='lowpass';AU.musF.frequency.value=9000;AU.mus.connect(AU.musF);AU.musF.connect(AU.master);
  AU.fx=c.createGain();AU.fx.gain.value=.7;AU.fx.connect(AU.master);
  const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=nb;
  const w=c.createBufferSource();w.buffer=nb;w.loop=true;AU.windF=c.createBiquadFilter();AU.windF.type='bandpass';AU.windF.Q.value=.8;AU.windG=c.createGain();AU.windG.gain.value=0;w.connect(AU.windF);AU.windF.connect(AU.windG);AU.windG.connect(AU.fx);w.start();
@@ -252,18 +252,19 @@ function noise(dur,{freq=1000,type='lowpass',vol=.3,to=null,at=0,bus='fx'}={}){c
  src.buffer=AU.noise;f.type=type;f.frequency.setValueAtTime(freq,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
  src.connect(f);f.connect(g);g.connect(bus==='mus'?AU.mus:AU.fx);src.start(t,Math.random());src.stop(t+dur+.05)}
 let gemStreak=0,gemT=0;
+let launchN=0;
 function sfx(name){if(!AU.ctx||AU.muted)return;const now=AU.ctx.currentTime;
  switch(name){
   case 'click':tone(1200,.05,{type:'triangle',vol:.15});break;
-  case 'go':[0,4,7,12].forEach((n,i)=>tone(mtof(72+n),.18,{type:'triangle',vol:.22,at:i*.07}));noise(.35,{freq:600,to:3000,type:'bandpass',vol:.18});break;
-  case 'launch':tone(320,.22,{to:760,vol:.16});noise(.25,{freq:500,to:2500,type:'bandpass',vol:.12});break;
+  case 'go':[0,4,7,12].forEach((n,i)=>tone(mtof(72+n),.18,{type:'triangle',vol:.22,at:i*.07}));noise(.35,{freq:800,to:2600,type:'bandpass',vol:.05});break;
+  case 'launch':{const n=[0,2,4,7,9,12,14][launchN++%7];tone(mtof(67+n),.16,{type:'triangle',vol:.1,to:mtof(74+n)});tone(mtof(79+n),.22,{vol:.05,at:.05});noise(.22,{freq:900,to:2200,type:'bandpass',vol:.035});break}
   case 'land':noise(.09,{freq:420,vol:.22});tone(110,.08,{to:70,vol:.12});break;
   case 'bump':tone(150,.22,{to:55,type:'square',vol:.18,q:900});noise(.18,{freq:300,vol:.35});break;
   case 'Nice':tone(880,.14,{type:'triangle',vol:.2});tone(1175,.18,{type:'triangle',vol:.18,at:.06});break;
   case 'Good!':[880,1175,1480].forEach((f,i)=>tone(f,.2,{type:'triangle',vol:.2,at:i*.06}));break;
   case 'Perfect!':[880,1109,1319,1760].forEach((f,i)=>tone(f,.26,{type:'triangle',vol:.22,at:i*.055}));tone(2637,.35,{vol:.08,at:.22});break;
   case 'gem':{if(now-gemT>.7)gemStreak=0;gemT=now;const n=Math.min(gemStreak++,10);tone(mtof(84+[0,2,4,7,9,12,14,16,19,21,24][n]),.12,{type:'triangle',vol:.16});break}
-  case 'fire':noise(.7,{freq:300,to:4000,type:'bandpass',vol:.3});tone(180,.6,{to:620,type:'sawtooth',vol:.12,q:1800});break;
+  case 'fire':noise(.6,{freq:400,to:2400,type:'bandpass',vol:.08});tone(180,.5,{to:520,type:'sawtooth',vol:.07,q:1400});[0,4,7,12].forEach((n,i)=>tone(mtof(64+n),.28,{type:'triangle',vol:.12,at:.08+i*.06}));break;
   case 'potion':[0,5,9].forEach((n,i)=>tone(mtof(76+n),.12,{vol:.2,at:i*.06,to:mtof(80+n)}));break;
   case 'island':[0,4,7,12,16].forEach((n,i)=>tone(mtof(67+n),.3,{type:'triangle',vol:.2,at:i*.09}));break;
   case 'record':[0,4,7,12,7,12,16,19].forEach((n,i)=>tone(mtof(72+n),.22,{type:'square',vol:.09,at:i*.07,q:3000}));break;
@@ -289,8 +290,8 @@ function schedule(){const c=AU.ctx;if(!c)return;const spb=60/MUS.bpm/2;
   if(musicState.fire&&beat%2===0)noise(.05,{freq:2500,type:'bandpass',vol:.08,at:t,bus:'mus'});
   AU.next+=spb;AU.step++}}
 function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,t=c.currentTime;musicState.night=night;musicState.fire=fire;
- AU.musF.frequency.setTargetAtTime(9000-night*7800,t,.4);AU.mus.gain.setTargetAtTime(.32*(1-night*.45),t,.4);
- const w=AU.muted?0:Math.min(.22,(air?.4:.15)*speed/400)*(dive?1.6:1);AU.windG.gain.setTargetAtTime(w,t,.12);AU.windF.frequency.setTargetAtTime(500+speed*9,t,.15)}
+ AU.musF.frequency.setTargetAtTime(9000-night*7800,t,.4);AU.mus.gain.setTargetAtTime(.36*(1-night*.45),t,.4);
+ const gust=.75+.25*Math.sin(t*1.3)*Math.sin(t*.47+1),w=AU.muted?0:Math.min(.07,(air?.11:.05)*speed/400)*(dive?1.4:1)*gust;AU.windG.gain.setTargetAtTime(w,t,.2);AU.windF.frequency.setTargetAtTime(450+speed*5+Math.sin(t*1.7)*160+Math.sin(t*.63)*110,t,.25)}
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
@@ -343,7 +344,7 @@ let portraitOK=/iPhone|iPod/.test(navigator.userAgent),flyers=[],T,sim,mode='men
 const up=()=>save.up;
 function genGems(){const xs=T.xs,ys=T.ys;while(T.gemDone<xs.length-2){const i=T.gemDone++,x0=xs[i],x1=xs[i+1];if(x0<RUN.startX+60)continue;const r=rng(i*3571+17+T.seed),roll=r();
  // hilltop arcs (sometimes with a potion) on about a third of the hills, otherwise a row of gems down the slope
- if(T.pk[i]&&roll<.35){const py=ys[i];if(r()<(runEasy?.6:.35))gems.push({x:x0+95,y:py+42,pot:1});for(let j=0;j<8;j++){const u=j/7;gems.push({x:x0+20+u*70,y:py+18+Math.sin(u*Math.PI)*16+r(0,6)})}}
+ if(T.pk[i]&&roll<.35){const py=ys[i];if(r()<(runEasy?.6:.35)){const px=x0+(x1-x0)*.42;gems.push({x:px,y:T.h(px)+3.6,pot:1})}for(let j=0;j<8;j++){const u=j/7;gems.push({x:x0+20+u*70,y:py+18+Math.sin(u*Math.PI)*16+r(0,6)})}}
  else if(ys[i+1]<ys[i]&&roll<.7){for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);gems.push({x,y:T.h(x)+4.5})}}}}
 function newRun(seed,demo){bgState.cur=0;bgState.prev=0;bgState.fade=1;T=new Terrain(seed);T.spd=()=>sim?Math.hypot(sim.vx,sim.vy):0;T.ctx=()=>sim?{E:sim.vx*sim.vx+sim.vy*sim.vy+2*P.g*sim.y,glide:Math.max(.2,P.glide-(mode==='run'?up().wings:0)*.04)}:{E:0,glide:P.glide};gems=[];parts=[];const y=RUN.runY;const day=RUN.day+(demo?0:up().sun*4);
  sim={x:-110,y:RUN.runY,vx:40,vy:0,s:40,ground:true,intro:true,ang:0,rot:0,foot:2.7,combo:0,slides:0,fire:0,gems:0,time:demo?999:day,maxT:day,night:0,isle:1,shake:0,bump:0,air:0,cx:null,cy:null,k:0,yMin:null,ended:false,t:0,tiers:{},sq:0,sqV:0,trail:[],glow:0,punch:0,zt:0,stall:0}}
