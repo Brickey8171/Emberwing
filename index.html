@@ -239,7 +239,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
   </div></div>
   <div id="settings" class="screen"><div class="panel">
     <h2 class="out" style="color:#8c645a">Settings</h2>
-    <div class="setRow"><div><b>Battery saver</b><small>Still backgrounds instead of animated videos. Uses much less battery.</small></div><button class="toggle" id="setStatic" aria-pressed="false"><i></i></button></div>
+    <div class="setRow"><div><b>Battery saver</b><small>Still backgrounds instead of animated videos, and no birds. Uses much less battery.</small></div><button class="toggle" id="setStatic" aria-pressed="false"><i></i></button></div>
     <div class="setRow"><div><b>Sound</b><small>Music and sound effects</small></div><button class="toggle" id="setSound" aria-pressed="true"><i></i></button></div>
     <div class="row2" style="margin-top:10px"><button class="btn r back">Back</button></div>
   </div></div>
@@ -726,7 +726,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  // parallax layers: [factor, scale, spacing]
  const lay=(f,sc,sp,fn)=>{const kk=k*sc,c0=cx*f,c1=cy*f,a=Math.floor((c0-W/2/kk)/sp)-1,b=Math.ceil((c0+W/2/kk)/sp)+1;for(let s=a;s<=b;s++)fn(s,x=>W/2+(x-c0)*kk,y=>H/2-(y-c1)*kk,kk)};
  // birds live in the world (they stay put as you fly past). Each flock has its own size, bird size, height and formation.
- if(nightF<.7){const xa=cx-W/2/k-60,xb=cx+W/2/k+60,SP=130;
+ if(nightF<.7&&!save.staticBg){const xa=cx-W/2/k-60,xb=cx+W/2/k+60,SP=130;
   for(let s=Math.floor(xa/SP);s<=Math.ceil(xb/SP);s++){if(hash(s+21)<.35)continue;
    const counts=[1,2,3,3,5,5,7,9],n=counts[Math.floor(hash(s+31)*counts.length)],form=hash(s+32)<.5?'V':hash(s+33)<.5?'line':'cluster';
    const sz=1.2+hash(s+34)*1.6,spd=3+hash(s+35)*5,gx=s*SP+hash(s+22)*60+sim.t*spd;
