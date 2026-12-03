@@ -98,6 +98,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card .btn{font-size:17px;padding:4px 10px;min-height:40px;width:100%}
 .res{text-align:center}.res .big{font-size:56px;color:var(--orange);line-height:1}
 .res p{margin:6px 0;font-size:20px}
+#tut{position:absolute;left:0;right:0;top:36%;z-index:30;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none;text-align:center}
+#tut.on{display:flex}#tut .tTxt{font-size:clamp(26px,5vw,44px);color:#fff}#tut .tSub{font-size:clamp(15px,2.6vw,21px);color:#fff3b0;max-width:80vw}
+#tut .tHand{position:relative;font-size:clamp(40px,7vw,64px);line-height:1;filter:drop-shadow(0 4px 0 rgba(70,38,42,.6))}
+#tut .tRing{position:absolute;left:50%;top:6%;width:1.1em;height:1.1em;margin-left:-.55em;border:4px solid #fff;border-radius:50%;opacity:0}
+#tut.hold .tHand{animation:tPress 1s ease-in-out infinite}#tut.hold .tRing{animation:tRing 1s ease-out infinite}
+#tut.release .tHand{animation:tLift 1s ease-in-out infinite}#tut.info .tHand{display:none}
+@keyframes tPress{0%,100%{transform:translateY(-14px)}40%,70%{transform:translateY(6px)}}@keyframes tRing{0%,35%{opacity:0;transform:scale(.3)}45%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}
+@keyframes tLift{0%,30%{transform:translateY(6px)}70%,100%{transform:translateY(-22px);opacity:.4}}
+#tutSkip{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:31;display:none;font-size:16px;padding:6px 16px;min-height:38px;background:rgba(70,38,42,.55)}
+#tutSkip.on{display:block}
 #banner{position:absolute;left:50%;top:16%;transform:translate(-50%,-160%);pointer-events:none;text-align:center;background:linear-gradient(#ffe08a,#ffb44a);color:var(--ink);border:4px solid var(--ink);border-radius:20px;padding:8px 26px 10px;box-shadow:0 6px 0 rgba(70,38,42,.35);opacity:0;white-space:nowrap}
 #banner b{display:block;font-size:clamp(26px,5vw,40px);line-height:1.05}#banner span{font-size:18px}
 #banner.go{animation:ban 2.4s cubic-bezier(.3,1.5,.5,1) forwards}
@@ -161,6 +171,8 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div id="gems" class="out"><img src="assets/gem.webp" alt=""><span id="gemN">0</span></div>
   </div>
   <div id="vig"></div><div id="pops"></div><div id="banner"><b></b><span></span></div>
+  <div id="tut"><div class="tHand"><span class="tRing"></span>👆</div><div class="tTxt out"></div><div class="tSub out"></div></div>
+  <button class="btn" id="tutSkip">Skip tutorial</button>
   <div id="menu" class="screen">
     <div class="logoWrap"><img class="logo" src="assets/logo.webp" alt="Emberwing"><div class="wingspot l"></div><div class="wingspot r"></div></div>
     <div id="endlessTag" class="out">★ Reverse mode</div>
@@ -424,7 +436,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='install'){doInstall();return}
  if(b.id==='snd'){setMuted(!AU.muted);return}
  if(b.id==='anyway'){portraitOK=true;$('rotate').classList.remove('need');return}
- if(b.id==='pauseBtn'){setPause(true);return}if(b.id==='pResume'){setPause(false);return}if(b.id==='pRestart'){startRun();return}if(b.id==='pMenu'){toMenu();return}
+ if(b.id==='tutSkip'){tutEnd(true);return}if(b.id==='pauseBtn'){setPause(true);return}if(b.id==='pResume'){setPause(false);return}if(b.id==='pRestart'){startRun();return}if(b.id==='pMenu'){toMenu();return}
  if(b.id==='play'||b.id==='playEasy'||b.id==='again'){if(canFS&&matchMedia('(pointer:coarse)').matches)enterFS();startRun(b.id==='again'?undefined:b.id==='playEasy')}else if(b.id==='openShop')show('shop');else if(b.id==='openSkins')show('skins');else if(b.id==='openAch'){renderAch();show('ach')}else if(b.classList.contains('back'))toMenu();
  else if(b.dataset.up){const u=UPG.find(x=>x.id===b.dataset.up),l=up()[u.id];if(l<MAXL&&save.gems>=cost(u,l)){save.gems-=cost(u,l);up()[u.id]++;store();refresh()}else if(l<MAXL)toast()}
  else if(b.dataset.trail){const t=TRAILS.find(x=>x.id===b.dataset.trail);if(!save.trails[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.trails[t.id]=true;sfx('unlock')}save.trail=t.id;store();refresh()}
@@ -474,13 +486,31 @@ function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').
  $('achList').innerHTML=ACH.map(a=>{const done=!!save.ach[a.id],v=Math.min(achVal(a),a.goal),pc=Math.round(100*v/a.goal),secret=a.hide&&!done;
   const fmt=x=>a.key==='spd'?'':x>=1000?x.toLocaleString('en'):x;
   return`<div class="ach ${done?'done':''}"><div class="aI">🏆</div><div><b>${secret?'???':a.name}</b><small>${secret?'A secret trophy':a.d}</small>${done||a.key==='spd'?'':`<div class="bar"><i style="width:${pc}%"></i></div><small>${fmt(Math.floor(v))} / ${fmt(a.goal)}</small>`}</div><div class="rw">${done?'✓':'◆ '+a.r}</div></div>`}).join('')}
+// ---------------------------------------------------------------- first-run tutorial
+// Like an endless-runner tutorial: the game slows down at the right moments and waits for the right input.
+// Nothing can end the run while it's on; afterwards the normal rules apply.
+let tut=null;
+function tutShow(kind,txt,sub){const e=$('tut');e.className='on '+kind;e.querySelector('.tTxt').textContent=txt;e.querySelector('.tSub').textContent=sub||''}
+function tutHide(){$('tut').className=''}
+function tutStart(){tut={step:'wait',loops:0,scale:1,t:0};$('tutSkip').classList.add('on')}
+function tutEnd(skipped){tut=null;tutHide();$('tutSkip').classList.remove('on');save.tut=1;store();if(!skipped&&mode==='run'){banner('You got it!','Now fly as far as you can');sfx('unlock')}}
+function tutFrame(dt){if(!tut||mode!=='run'||paused)return dt;const holding=holdPtr||holdKeys>0;tut.t+=dt;let want=1;
+ const air=!sim.ground&&!sim.intro,ahead=T.sl(sim.x+18),here=T.sl(sim.x);
+ switch(tut.step){
+  case 'wait': if(tut.t>1.3&&air&&sim.vy<0&&ahead<-.15){tut.step='dive';tut.t=0}break;
+  case 'dive': want=holding?1:.12;tutShow('hold','HOLD to dive',tut.loops?'Dive onto the downhill again':'Dive down onto the downhill to pick up speed');if(holding||sim.ground){tut.step='slide';tut.t=0}break;
+  case 'slide': tutShow('info','Keep holding…','Slide down the hill');if(sim.ground&&here>-.08&&sim.x>RUN.startX+40){tut.step='release';tut.t=0}break;
+  case 'release': want=holding?.12:1;tutShow('release','LET GO',"Release at the bottom so you fly off the next hilltop");if(!holding){tut.step='fly';tut.t=0}break;
+  case 'fly': tutShow('info',tut.loops?'Great!':'Nice launch!',tut.loops?'Land on downhills at a matching angle for Good and Perfect boosts':'Hold again as you start falling');if((air&&sim.vy<0&&ahead<-.15&&tut.t>.6)||tut.t>6){tut.loops++;tut.step=tut.loops>=2?'tips':'dive';tut.t=0}break;
+  case 'tips': tutShow('info','Collect gems ◆ and potions',!runEasy?'Reach new islands before the sun sets ☀ and don\'t run out of speed':REV()?'Don\'t run out of speed!':'Reach new islands before the sun sets ☀');if(tut.t>4.5){tutEnd(false);return dt}break}
+ tut.scale+=(want-tut.scale)*Math.min(1,dt*8);return dt*tut.scale}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
-function startRun(easy){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');mode='run';show(null);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
+function startRun(easy){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');mode='run';show(null);if(!save.tut)tutStart();else if(tut)tutEnd(true);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
 let paused=false;
-function setPause(on){if(on&&mode!=='run')return;if(on===paused)return;paused=on;holdPtr=false;holdKeys=0;if(on){$('pInfo').textContent=`${Math.max(0,Math.floor(sim.x/3))} m · ${sim.gems} gems`+(runEasy?' · Easy':' · Hard');show('pause');try{AU.ctx&&AU.ctx.suspend()}catch(e){}}else{show(null);last=performance.now();try{AU.ctx&&AU.ctx.resume()}catch(e){}}}
-function toMenu(){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
+function setPause(on){if(on&&mode!=='run')return;if(on===paused)return;paused=on;if(on)tutHide();holdPtr=false;holdKeys=0;if(on){$('pInfo').textContent=`${Math.max(0,Math.floor(sim.x/3))} m · ${sim.gems} gems`+(runEasy?' · Easy':' · Hard');show('pause');try{AU.ctx&&AU.ctx.suspend()}catch(e){}}else{show(null);last=performance.now();try{AU.ctx&&AU.ctx.resume()}catch(e){}}}
+function toMenu(){if(tut)tutEnd(true);if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
 function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;trackRun();save.st.runs++;save.st.distTotal+=dist;save.st.gemsTotal+=sim.gems;if(nb){if(REV())save.bestRev=dist;else if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();checkAch();
  $('rDist').textContent='0 m';$('rBest').textContent=nb?'★ New best! ★':'Best: '+BEST()+' m';$('rGems').textContent='+'+earned+' gems'+(runEasy?'':' (2× Hard)');$('rInfo').textContent=`Islands: ${sim.isle} · Perfect ${sim.tiers['Perfect!']||0} · Good ${sim.tiers['Good!']||0} · Nice ${sim.tiers['Nice']||0}`;if(reason==='stall'){pop('Out of steam!','#ff8c78',50);sim.shake=.25;sfx('steam')}else{pop('Zzz…','#c8c0ff',44);sfx('sleep')}setTimeout(()=>{if(mode!=='results')return;show('results');const t0=performance.now(),tick=n=>{const p=Math.min(1,(n-t0)/900),e=1-(1-p)**3;$('rDist').textContent=Math.round(dist*e)+' m';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1900)}
 // ---------------------------------------------------------------- input
@@ -505,13 +535,13 @@ function hash(n){const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
 const DS=2.45,FOOT=[2.9,2.7,2.8,2.0,2.6,1.85,3.2,2.8].map(v=>v*DS);
 function pose(hold){if(mode==='results')return 3;if(sim.intro)return[0,1,2,1][Math.floor(sim.t*13)%4];if(sim.bump>0)return 7;if(sim.ground)return 5;if(sim.air<.35&&sim.vy>6)return 6;if(hold)return 4;if(mode==='run'&&sim.time<=0)return 3;if((sim.vy>4&&!hold)||sim.fire>0)return[0,1,2,1][Math.floor(sim.t*(sim.fire>0?16:11))%4];return 1}
 // ---------------------------------------------------------------- frame
-function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clientHeight!==H||Math.min(devicePixelRatio||1,2)!==DPR)resize();let dt=Math.min((now-last)/1000||0,1/20);last=now;if(paused)dt=0;{const pb=$('pauseBtn'),want=mode==='run'&&!paused;if(pb.classList.contains('on')!==want)pb.classList.toggle('on',want)}if(!T)return;sim.t+=dt;
+function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clientHeight!==H||Math.min(devicePixelRatio||1,2)!==DPR)resize();let dt=Math.min((now-last)/1000||0,1/20);last=now;if(paused)dt=0;dt=tutFrame(dt);{const pb=$('pauseBtn'),want=mode==='run'&&!paused;if(pb.classList.contains('on')!==want)pb.classList.toggle('on',want)}if(!T)return;sim.t+=dt;
  const hold=sim&&sim.intro?false:mode==='run'?(holdPtr||holdKeys>0):mode==='menu'?autopilot():false;
  if(mode!=='results'||!sim.ground){acc+=dt;while(acc>=1/120){step(1/120,hold);acc-=1/120}}
  if(mode==='run'){sim.fire=Math.max(0,sim.fire-dt);const isl=T.isle(sim.x);if(isl>sim.isle){sim.isle=isl;const bn=isleBonus(isl);sim.time+=bn;sim.maxT=Math.max(sim.maxT,sim.time);sfx('island');banner(`Island ${isl}`,`${pal(isl)[0]} · +${bn}s daylight`);const fx=isleStart(isl),fh=T.h(fx)+40;for(let i=0;i<40;i++)burst('conf',fx+Math.random()*4,fh-Math.random()*6,(Math.random()-.3)*40,Math.random()*30,1,['#ff6a6a','#ffd23c','#6ee6ff','#96e650','#c88cff'][i%5])}
   if(!sim.intro&&(sim.time>0||REV())&&sim.ground&&sim.s<RUN.stallSpeed&&sim.fire<=0&&!(runEasy&&!save.endless)&&T.sl(sim.x)>.08)sim.stall+=dt;else sim.stall=0;
-  if(sim.stall>=RUN.stallTime)endRun('stall');
-  const was=sim.time>0;sim.time-=dt;if(REV()&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<24)||sim.night>RUN.nightGrace)endRun()}}
+  if(sim.stall>=RUN.stallTime&&!tut)endRun('stall');
+  const was=sim.time>0;if(!tut)sim.time-=dt;if(REV()&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<24)||sim.night>RUN.nightGrace)endRun()}}
  if(mode==='results'&&sim.time<=0)sim.night+=dt;
  if(mode==='results'&&sim.ground){sim.zt-=dt;if(sim.zt<=0){sim.zt=.55;burst('z',sim.x+3*DS,sim.y+3*DS,1,5,.8+Math.random()*.5)}}
  if(mode==='run'&&sim.bestX&&!sim.passed&&sim.x>=sim.bestX){sim.passed=true;const bestNow=BEST();$('dist').classList.add('rec');$('hudBest').textContent='New record!';sfx('record');banner('New record!',`Past your best of ${bestNow} m`);const bh=T.h(sim.bestX);for(let i=0;i<50;i++)burst('conf',sim.bestX+Math.random()*3,bh+30-Math.random()*20,(Math.random()-.3)*45,Math.random()*35,1,['#ffd23c','#ff8c1e','#fff3b0','#ff6a6a','#6ee6ff'][i%5])}
