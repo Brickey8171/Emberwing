@@ -40,7 +40,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #sunicon{position:absolute;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 #isle{position:absolute;left:50%;top:46px;transform:translateX(-50%);font-size:18px;white-space:nowrap}
 #combo{position:absolute;left:18px;top:80px;font-size:20px;color:#ffc85a}
-#pops{position:absolute;left:0;right:0;top:26%;height:0;pointer-events:none}
+#pops{position:absolute;left:0;right:0;top:calc(34% + env(safe-area-inset-top));height:0;pointer-events:none;z-index:6}
 .pop{position:absolute;left:50%;width:100%;text-align:center;font-weight:700;animation:pop 1.15s ease-out forwards}
 @keyframes pop{0%{transform:translate(-50%,40px) scale(.3);opacity:0}18%{transform:translate(-50%,0) scale(1.08);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-60px) scale(1);opacity:0}}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
@@ -471,8 +471,9 @@ function land(h,sl){const L=Math.hypot(1,sl),tx=1/L,ty=sl/L,nx=-ty,ny=tx,v=Math.
   along*=tier.boost;if(tier===TIERS[0])sim.over=RUN.overTime;sim.combo++;sim.slides++;sim.glow=tier.glow;if(tier.gems&&mode==='run'){sim.gems+=tier.gems;flyers.push({x:sim.x,y:sim.y+3,t:0})}
   sim.tiers[tier.name]=(sim.tiers[tier.name]||0)+1;
   for(let i=0;i<tier.sparks;i++)burst('spark',sim.x+Math.random()*3,sim.y+1,-Math.random()*8,Math.random()*9,.7+tier.glow*.2);
+  if(mode==='run')pop(tier.name+(tier.gems?'  +'+tier.gems+' ◆':''),tier.col,tier.size);
   if(sim.fire<=0&&sim.combo>=RUN.combo){sim.combo=0;sim.fire=RUN.fireDur+up().fire*.45;sim.punch=1;sim.fires=(sim.fires||0)+1;pop('FIRE RUSH!','#ff8c32',60);sfx('fire')}
-  else if(mode==='run'){pop(tier.name+(tier.gems?'  +'+tier.gems+' ◆':''),tier.col,tier.size);sfx(tier.name)}}
+  else if(mode==='run')sfx(tier.name)}
  else if(ratio>P.bump){along*=.4;sim.combo=0;sim.shake=.3;sim.bump=.45;sim.sqV-=4;if(mode==='run')sfx('bump');if(mode==='run')pop('Bump!','#ff786e',34);for(let i=0;i<12;i++)burst('puff',sim.x,sim.y,(Math.random()-.5)*10,Math.random()*5)}
  else{along*=.97;if(sl>.15)sim.combo=0;if(mode==='run'&&v>40)sfx('land')}
  sim.s=Math.max(along,P.min);sim.y=h;sim.ground=true}
@@ -485,7 +486,11 @@ const autopilot=()=>{const sl=T.sl(sim.x+6);return sl<-.05&&(sim.ground||sim.y-T
 // ---------------------------------------------------------------- particles
 function burst(type,x,y,vx,vy,size,col){parts.push({type,x,y,vx,vy,col,life:0,max:type==='wind'?.32:type==='spark'?.6:type==='flame'?.3:type==='conf'?2.2:type==='z'?1.8:.55,size:size||(type==='puff'?1.2+Math.random():1),rot:Math.random()*6})}
 // ---------------------------------------------------------------- UI
-const pops=$('pops');function pop(t,col,size){const d=document.createElement('div');d.className='pop out';d.innerHTML=ico(t);d.style.color=col;d.style.fontSize=Math.min(size,innerWidth/9)+'px';pops.appendChild(d);setTimeout(()=>d.remove(),1200)}
+const pops=$('pops');const popLive=[];
+function pop(t,col,size){const now=performance.now(),fs=Math.min(size,innerWidth/9);for(let i=popLive.length-1;i>=0;i--)if(now-popLive[i].t>650)popLive.splice(i,1);
+ let y=0;for(const p of popLive)y=Math.max(y,p.y+p.h);
+ const d=document.createElement('div');d.className='pop out';d.innerHTML=ico(t);d.style.color=col;d.style.fontSize=fs+'px';d.style.top=y+'px';pops.appendChild(d);
+ const me={t:now,y,h:fs*1.12};popLive.push(me);setTimeout(()=>{d.remove();const i=popLive.indexOf(me);if(i>=0)popLive.splice(i,1)},1200)}
 const screens=['menu','shop','skins','results','pause','ach','lb','cloud','settings'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
 function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
