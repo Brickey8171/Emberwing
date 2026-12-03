@@ -2,3 +2,7 @@ ios-build/node_modules/
 ios-build/www/
 ios-build/ios/
 ios-build/package-lock.json
+android-build/node_modules/
+android-build/www/
+android-build/android/
+android-build/package-lock.json

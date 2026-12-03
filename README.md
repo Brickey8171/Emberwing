@@ -85,3 +85,11 @@ The repository also builds the game as a native iOS app. A GitHub Action rebuild
 When you push a tag like `v1.0`, the workflow also creates a normal release with the `.ipa` attached.
 
 The app runs in landscape and fullscreen, and hides the iPhone home bar while you play. It works offline. The build setup lives in `ios-build/` (Capacitor) and `.github/workflows/ios-ipa.yml`.
+
+## Android app (.apk)
+A second GitHub Action builds an Android app whenever the game changes on `main`:
+
+1. On your Android phone, open **Releases → Latest Android build** and download **Emberwing.apk**.
+2. Open the file to install it. Allow "Install unknown apps" for your browser when Android asks.
+
+Every build is signed with the same key (`android-build/emberwing.keystore`), so a new version installs over the old one and keeps your progress. The app runs in landscape and fullscreen and works offline. The setup lives in `android-build/` and `.github/workflows/android-apk.yml`.

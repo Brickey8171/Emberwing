@@ -1,0 +1,11 @@
+{
+  "name": "emberwing-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Wraps the Emberwing web game in a native Android app (Capacitor). Used by .github/workflows/android-apk.yml",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
