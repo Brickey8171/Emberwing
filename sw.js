@@ -1,6 +1,6 @@
 // Emberwing service worker: cache the game for instant starts and offline play.
 // Bump VERSION whenever you upload changed files, so players get the new version.
-const VERSION='emberwing-v48';
+const VERSION='emberwing-v49';
 const CORE=[
  "./",
  "index.html",
@@ -31,7 +31,27 @@ const CORE=[
  "assets/gem.webp",
  "assets/ground_soil.webp",
  "assets/ground_top.webp",
- "assets/logo_nl.webp",
+ "assets/logo_nl2.webp",
+ "assets/menu_bg.webp",
+ "assets/ui/bar_gem.webp",
+ "assets/ui/bar_wing.webp",
+ "assets/ui/card_blue.webp",
+ "assets/ui/card_gold.webp",
+ "assets/ui/card_green.webp",
+ "assets/ui/card_orange.webp",
+ "assets/ui/card_purple.webp",
+ "assets/ui/crown.webp",
+ "assets/ui/divider.webp",
+ "assets/ui/dot_off.webp",
+ "assets/ui/dot_on.webp",
+ "assets/ui/icon_dragon.webp",
+ "assets/ui/panel.webp",
+ "assets/ui/pause.webp",
+ "assets/ui/pill_big.webp",
+ "assets/ui/pill_g.webp",
+ "assets/ui/pill_p.webp",
+ "assets/ui/ribbon.webp",
+ "assets/ui/ring.webp",
  "assets/nl_flag.webp",
  "assets/nldragon2_moss.webp",
  "assets/nldragon2_ember.webp",

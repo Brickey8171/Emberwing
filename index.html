@@ -419,6 +419,109 @@ html.nl #sunfill{position:relative;z-index:1;height:100%;border-radius:999px;bac
 html.nl #sunicon{z-index:2;width:38px;height:38px;content:url('assets/sunlight_cursor.webp');object-fit:contain}
 html.nl #isle{top:49px}
 @media (max-width:480px){html.nl #sunicon{width:32px;height:32px}}
+
+/* ============ menus built from the Emberwing UI sheet (assets/ui) ============ */
+html.nl .screen::before{background:none}
+html.nl #menu{background:#1d3b2a url(assets/menu_bg.webp) 0% 50%/cover no-repeat}
+html.nl #menu::before{background:linear-gradient(180deg,#0000 55%,#13230f55)}
+html.nl #menu.on{grid-template-columns:minmax(0,.62fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:center;gap:clamp(6px,1.6vh,14px) 0}
+html.nl #menu .logoWrap{grid-column:2;grid-row:1;position:relative;align-self:end}
+html.nl #menu img.logo{width:min(560px,100%);max-height:40vh;filter:drop-shadow(0 8px 10px #1a2a1260)}
+html.nl #menu .plaque{display:flex;position:absolute;left:27%;right:27%;top:72.5%;height:16%;align-items:center;justify-content:center;gap:.4em;color:#fff4d6;font-weight:700;font-size:clamp(13px,2.4vw,22px);line-height:1;text-shadow:0 2px 0 #1f4a14;white-space:nowrap;pointer-events:none;animation:bob 5s ease-in-out infinite}
+html.nl #menu .plaque small{font-size:.62em;font-weight:600;color:#d8efb8;text-shadow:0 1px 0 #1f4a14}
+html.nl #menu .plaque .st{color:#ffd76a}
+html.nl #bestBadge{display:none}
+html.nl #menu #stats{grid-area:auto;position:absolute;top:max(12px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));background:url(assets/ui/bar_gem.webp) center/100% 100% no-repeat;border:0;border-radius:0;min-width:150px;height:44px;padding:0 18px 0 58px;display:flex;align-items:center;justify-content:center;color:#fff4d6;font-weight:700;font-size:18px;text-shadow:0 1px 0 #2a1608}
+html.nl #menu #endlessTag{grid-area:auto;position:absolute;top:max(12px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left))}
+html.nl #menu .modes{grid-column:2;grid-row:2;max-width:560px;gap:6px;align-self:center}
+html.nl #menu>.row2{grid-column:2;grid-row:3;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(4px,1vw,10px);max-width:600px}
+html.nl #menu>div:has(>#openSet){grid-column:2;grid-row:4;max-width:420px}
+html.nl #openSet{display:none}
+html.nl .hint{display:none}
+/* pills: the sheet's buttons, stretched by their ends */
+html.nl .btn,html.nl .btn.r,html.nl .btn.y,html.nl .btn.p,html.nl .btn.off,html.nl .linkBtn,html.nl.nl .btn[style*="background:#3ca0dc"],html.nl #menu>.row2 .btn{background:none!important;border-style:solid;border-color:transparent;border-width:9px 18px 12px;border-image:url(assets/ui/pill_p.webp) 30 44 34 44 fill/9px 18px 12px stretch;border-radius:0;box-shadow:none;color:#5a3416;text-shadow:0 1px 0 #fff8e4;padding:0 6px;min-height:44px;font-weight:700}
+html.nl .btn.g,html.nl .btn.gem,html.nl #again,html.nl #pResume,html.nl .btn.big,html.nl #menu .modes .btn.big,html.nl #menu .modes .btn.g{border-width:9px 26px 12px;border-image:url(assets/ui/pill_g.webp) 34 70 40 70 fill/9px 26px 12px stretch;color:#fff6dc;text-shadow:0 2px 0 #1f4a14,0 0 6px #1f4a1488;padding:0 4px}
+html.nl #results .back{border-width:9px 18px 12px;border-image:url(assets/ui/pill_p.webp) 30 44 34 44 fill/9px 18px 12px stretch;color:#5a3416;text-shadow:0 1px 0 #fff8e4}
+html.nl .btn.off{filter:saturate(.35);opacity:.6}
+html.nl .btn:active,html.nl .btn:not(.off):active{box-shadow:none;transform:translateY(2px) scale(.98)}
+@media (hover:hover){html.nl .btn:not(.off):hover{filter:brightness(1.07)}}
+html.nl #menu .modes .btn{border-width:17px 44px 22px;border-image:url(assets/ui/pill_big.webp) 34 88 44 88 fill/17px 44px 22px stretch;min-height:96px;font-size:clamp(26px,3.6vw,40px);padding:0 6px;filter:drop-shadow(0 6px 6px #1a2a1260)}
+html.nl #menu .modes .btn small{color:#e4f6c6;text-shadow:0 1px 0 #1f4a14;opacity:1}
+html.nl .linkBtn{min-height:44px;font-size:15px;flex:0 1 auto;padding:0 14px}
+/* round buttons on the menu */
+html.nl #menu>.row2 .btn{width:clamp(72px,10.6vw,104px);height:clamp(72px,10.6vw,104px);min-height:0;flex:0 0 auto;border:0;border-image:none;background:url(assets/ui/ring.webp) center/contain no-repeat!important;position:relative;flex-direction:column;justify-content:flex-end;gap:0;padding:0 0 clamp(19px,2.8vw,29px);font-size:clamp(10px,1.25vw,13px);letter-spacing:-.02em;white-space:nowrap;filter:drop-shadow(0 5px 5px #1a2a1260)}
+html.nl #menu>.row2 .btn::before{content:'';display:block;position:absolute;left:50%;top:15%;transform:translateX(-50%);width:42%;height:38%;background:center/contain no-repeat;color:transparent}
+html.nl #openSkins::before{background-image:url(assets/ui/icon_dragon.webp)!important}
+html.nl #openShop::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%235a3416'%3E%3Cpath d='M3.5 19.1 13 9.6l1.4 1.4-9.5 9.5a1 1 0 0 1-1.4-1.4z'/%3E%3Cpath d='M11.2 3.6 15 2.2l6.4 6.4-1.6 1.6-1.4-1.4-2.6 2.6-4.3-4.3 1.6-1.6z'/%3E%3Cpath d='M20.5 19.1 11 9.6l1.4-1.4 9.5 9.5a1 1 0 0 1-1.4 1.4z' opacity='.85'/%3E%3C/g%3E%3C/svg%3E")!important}
+html.nl #openAch::before{background-image:url(assets/trophy2.webp)!important}
+html.nl #openLb::before{background-image:url(assets/star_on2.webp)!important}
+html.nl #openSet2::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%235a3416' d='M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.7c.1.6.1 1.3 0 1.9l2 1.7-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.7c-.1-.6-.1-1.3 0-1.9l-2-1.7 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z' transform='translate(0 1.2)'/%3E%3C/svg%3E")!important}
+html.nl #install::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%235a3416' d='M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z'/%3E%3C/svg%3E")!important}
+html.nl #menu>.row2 #install{grid-column:auto}
+html:not(.nl) .nlOnly{display:none!important}
+/* panels: the parchment frame, stretched between its corners */
+html.nl .panel{background:none;border-style:solid;border-color:transparent;border-width:22px 26px 30px;border-image:url(assets/ui/panel.webp) 68 145 103 148 fill/36px 74px 52px 76px stretch;border-radius:0;box-shadow:none;padding:4px 10px 8px;filter:drop-shadow(0 12px 18px #1a120a70);color:#4b3119;width:min(860px,98vw)}
+html.nl .panel h2{background:url(assets/ui/ribbon.webp) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;padding:12px 84px 26px;min-width:240px;margin:-14px auto 4px;color:#fff4d6!important;text-shadow:0 2px 0 #6a1a10,0 0 8px #6a1a1088;font-size:clamp(22px,3.2vw,32px)}
+html.nl .shopHead{color:#6b4a1e;text-align:center;letter-spacing:.08em}
+html.nl .shopHead::after{content:'';display:block;height:22px;margin:2px auto 0;width:min(320px,80%);background:url(assets/ui/divider.webp) center/contain no-repeat}
+html.nl .wallet{background:url(assets/ui/bar_gem.webp) center/100% 100% no-repeat;border:0;border-radius:0;height:42px;min-width:150px;padding:0 18px 0 56px;color:#fff4d6;text-shadow:0 1px 0 #2a1608;justify-content:center}
+html.nl .wallet img{display:none}
+html.nl #achCount{background-image:url(assets/ui/bar_wing.webp);padding-left:60px;min-width:180px}
+/* rows: the long parchment bar */
+html.nl .up,html.nl .ach,html.nl .lbr,html.nl .setRow{background:linear-gradient(180deg,#fdf6e2,#f1e3bf);border:2px solid #d3ad5c;border-radius:16px;box-shadow:inset 0 0 0 2px #fffaea,inset 0 0 14px #d9c18a55,0 2px 0 #b98d3a55}
+html.nl .ach.done{background:linear-gradient(180deg,#fff4cc,#f1da95);border-color:#c99a2e}
+html.nl .lbr.me{background:linear-gradient(180deg,#f2fadf,#dcecb6);border-color:#8fb45a}
+html.nl .lbr.g1 b{color:#c98a12}html.nl .lbr.me .n{color:#2f7a1f}
+/* upgrades: cards with a ring around the icon */
+html.nl #upList .up{padding:10px 12px;grid-template-columns:58px minmax(0,1fr);align-items:center}
+html.nl #upList .up img{width:58px;height:58px;padding:7px;background:url(assets/ui/ring.webp) center/contain no-repeat;box-sizing:border-box;filter:none}
+html.nl #upList .up .btn{grid-column:1/-1;min-height:28px;font-size:16px}
+html.nl .btn img.gi{width:20px!important;height:20px!important;margin:0 2px 0 0}
+html.nl .pips{gap:2px}
+html.nl .pips i,html.nl .pips i.on{width:13px;height:13px;border:0;border-radius:50%;background:url(assets/ui/dot_off.webp) center/contain no-repeat}
+html.nl .pips i.on{background-image:url(assets/ui/dot_on.webp)}
+/* dragons: coloured frames, crown on the one you fly */
+html.nl .cards{grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+html.nl .card{container-type:inline-size;background:url(assets/ui/card_green.webp) center top/100% auto no-repeat;border:0;border-radius:0;box-shadow:none;padding:0;gap:0;filter:drop-shadow(0 4px 6px #3a240f40)}
+html.nl .card[data-skin=ember]{background-image:url(assets/ui/card_orange.webp)}
+html.nl .card[data-skin=frost]{background-image:url(assets/ui/card_blue.webp)}
+html.nl .card[data-skin=dusk]{background-image:url(assets/ui/card_purple.webp)}
+html.nl .card[data-skin=gold]{background-image:url(assets/ui/card_gold.webp)}
+html.nl .card.eq{border:0;box-shadow:none;filter:drop-shadow(0 0 10px #ffd76a)}
+html.nl .card.eq::after{content:'';position:absolute;left:28%;width:44%;top:-9cqw;aspect-ratio:66/37;background:url(assets/ui/crown.webp) center/contain no-repeat}
+html.nl .card .por{width:76cqw;height:76cqw;margin-top:9cqw;background-size:304cqw 152cqw;border-radius:0;filter:drop-shadow(0 4px 4px #10282b80)}
+html.nl .card b{height:23cqw;line-height:23cqw;font-size:clamp(11px,10.5cqw,17px);max-width:66cqw;overflow:hidden;text-overflow:ellipsis;color:#5a3416;white-space:nowrap}
+html.nl .card .btn{margin-top:9cqw;width:100%;min-height:42px;font-size:15px}
+/* pause and results */
+html.nl .res{max-width:560px}
+html.nl .res .big{color:#5a3416;text-shadow:0 2px 0 #fff8e4}
+html.nl #rBest{background:url(assets/ui/bar_wing.webp) center/100% 100% no-repeat;color:#ffe7a8!important;text-shadow:0 1px 0 #2a1608;display:table;margin:6px auto;padding:9px 26px 9px 66px;font-weight:700;min-width:200px}
+html.nl #rGems{color:#6a3fb0!important;font-weight:700}
+html.nl #rLb{color:#2f6f9a!important}
+/* in-game HUD from the same sheet */
+html.nl #dist{background:url(assets/ui/bar_wing.webp) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;padding:6px 18px 6px 56px;min-width:140px;color:#fff4d6;backdrop-filter:none}
+html.nl #gems{background:url(assets/ui/bar_gem.webp) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;padding:6px 18px 6px 56px;min-width:120px;backdrop-filter:none}
+html.nl #gems img{visibility:hidden;width:0!important;margin:0}
+html.nl #pauseBtn{background:url(assets/ui/pause.webp) center/contain no-repeat;border:0;box-shadow:none;border-radius:50%}
+html.nl #pauseBtn svg{opacity:0}
+@media(max-width:680px) and (orientation:portrait){html.nl #menu{background-position:6% 50%}
+html.nl #menu.on{padding-top:64px}
+html.nl #menu .plaque{font-size:clamp(12px,4vw,20px)}
+html.nl #menu>.row2{max-width:380px;gap:3px}
+html.nl #menu>.row2 .btn{width:68px;height:68px;font-size:10px;padding-bottom:19px}
+html.nl .panel{border-width:18px 18px 24px;border-image-width:30px 50px 42px 52px;padding:2px 4px 6px}
+html.nl .panel h2{padding:10px 64px 22px}
+html.nl .card .btn{font-size:14px}
+}
+@media(max-height:520px) and (orientation:landscape){html.nl #menu.on{padding-top:10px;padding-bottom:12px}
+html.nl #menu img.logo{max-height:36vh}
+html.nl #menu .modes .btn{min-height:66px;border-width:13px 34px 17px;border-image-width:13px 34px 17px;font-size:24px}
+html.nl #menu>.row2 .btn{width:76px;height:76px;font-size:11px;padding:0 0 21px}
+html.nl .linkBtn{min-height:36px;font-size:13px}
+html.nl .panel{border-width:18px 22px 24px;border-image-width:28px 60px 40px 62px}
+html.nl .panel h2{padding:8px 70px 20px;margin-top:-10px}
+html.nl .btn{min-height:42px}
+}
 </style>
 </head>
 <body>
@@ -435,11 +538,11 @@ html.nl #isle{top:49px}
   <div id="tut"><div class="tHand"><img class="tRing" src="assets/tut_ring2.webp" alt=""><img class="hand" src="assets/tut_hand2.webp" alt=""></div><div class="tTxt out"></div><div class="tSub out"></div></div>
   <button class="btn" id="tutSkip">Skip tutorial</button>
   <div id="menu" class="screen">
-    <div class="logoWrap"><img class="logo" src="assets/logo_v2.webp" alt="Emberwing"><div class="wingspot l"></div><div class="wingspot r"></div></div>
+    <div class="logoWrap"><img class="logo" src="assets/logo_v2.webp" alt="Emberwing"><div class="plaque nlOnly" id="nlPlaque"></div><div class="wingspot l"></div><div class="wingspot r"></div></div>
     <div id="endlessTag" class="out">★ Reverse mode</div>
     <div id="bestBadge"><span class="star">★</span><div><small>Best distance</small><span id="bestVal">0 m</span><span class="eb" id="bestEasy"></span></div></div>
     <div class="modes"><button class="btn g mode" id="playEasy">Easy<small>No speed death</small></button><button class="btn big mode" id="play">Hard<small>2× gems</small></button></div>
-    <div class="row2"><button class="btn g" id="openShop">Upgrades</button><button class="btn p" id="openSkins">Dragons</button><button class="btn y" id="openAch">Trophies</button><button class="btn" id="openLb" style="background:#3ca0dc">Ranks</button><button class="btn" id="install" style="display:none;background:#3ca0dc">Install</button></div>
+    <div class="row2"><button class="btn g" id="openShop">Upgrades</button><button class="btn p" id="openSkins">Dragons</button><button class="btn y" id="openAch">Trophies</button><button class="btn" id="openLb" style="background:#3ca0dc">Ranks</button><button class="btn nlOnly" id="openSet2">Settings</button><button class="btn" id="install" style="display:none;background:#3ca0dc">Install</button></div>
     <div id="stats" class="out"></div>
     <div><button class="linkBtn" id="openCloud">Cloud save</button><button class="linkBtn" id="openSet">Settings</button></div>
     <div class="hint out">Hold (click, tap or Space) to dive · release to soar</div>
@@ -666,7 +769,7 @@ function nlMusicPick(night,fire){if(!NLMUS.on)return;const c=AU.ctx,t=c.currentT
  // menu and night tracks restart from the top when they come in
  if((want===0||want===3)&&NLMUS.cur!==want){const i=want,old=NLMUS.src[i],s=c.createBufferSource();s.buffer=old.buffer;s.loop=true;s.loopStart=0;s.loopEnd=old.loopEnd;s.connect(NLMUS.gain[i]);s.start(t);try{old.stop(t+.05)}catch(e){}NLMUS.src[i]=s}
  NLMUS.cur=want}
-function setLook(on,init){save.newLook=!!on;document.documentElement.classList.toggle('nl',!!on);if(!init)refresh();{const lg=document.querySelector('#menu img.logo');if(lg)lg.src=on?'assets/logo_nl.webp':'assets/logo_v2.webp'}if(!init)store();
+function setLook(on,init){save.newLook=!!on;document.documentElement.classList.toggle('nl',!!on);if(!init)refresh();{const lg=document.querySelector('#menu img.logo');if(lg)lg.src=on?'assets/logo_nl2.webp':'assets/logo_v2.webp'}if(!init)store();
  if(AU.ctx)nlPreload()}
 // ---------------------------------------------------------------- music: an original 8-bar loop in C, 8th notes at 112 bpm
 const MUS={bpm:112,
@@ -777,10 +880,10 @@ function pop(t,col,size){const now=performance.now(),fs=Math.min(size,innerWidth
  const me={t:now,y,h:fs*1.12};popLive.push(me);setTimeout(()=>{d.remove();const i=popLive.indexOf(me);if(i>=0)popLive.splice(i,1)},1200)}
 const screens=['menu','shop','skins','results','pause','ach','lb','cloud','settings'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
-function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
+function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';$('nlPlaque').innerHTML=save.best>0?'<span class="st">★</span>Best '+save.best+' m':'<small>Fly as far as you can</small>';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':GEM+' '+c}</button></div>`}).join('');
  $('trailList').innerHTML=TRAILS.map(t=>{const own=save.trails[t.id],eq=save.trail===t.id;return`<div class="up"><div class="tsw" style="background:${t.sw}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-trail="${t.id}">${eq?'Equipped':own?'Equip':GEM+' '+t.cost}</button></div>`}).join('');
- $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}"><div class="por" style="background-image:url(assets/${NL()?'nldragon2_':'dragon_'}${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
+ $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}" data-skin="${s.id}"><div class="por" style="background-image:url(assets/${NL()?'nldragon2_':'dragon_'}${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();if(b.id!=='snd')sfx('click');
  if(b.id==='fs'){if(!canFS){$('iosfs').classList.add('on');return}fsEl()?exitFS():enterFS();return}
  if(b.id==='iosfsClose'){$('iosfs').classList.remove('on');return}
@@ -788,7 +891,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='snd'){setMuted(!AU.muted);return}
  if(b.id==='anyway'){portraitOK=true;$('rotate').classList.remove('need');return}
  if(b.id==='tutSkip'){tutEnd(true);return}
- if(b.id==='openSet'){renderSettings();show('settings');return}
+ if(b.id==='openSet'||b.id==='openSet2'){renderSettings();show('settings');return}
  if(b.id==='setStatic'){save.staticBg=!save.staticBg;if(save.staticBg)dropVideos();else makeVideos();store();renderSettings();return}
  if(b.id==='setLook'){setLook(!save.newLook);renderSettings();return}
  if(b.id==='setSound'){$('snd').click();renderSettings();return}
