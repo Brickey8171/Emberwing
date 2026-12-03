@@ -75,3 +75,13 @@ Emberwing is a Progressive Web App:
 
 - **Code** (`index.html`, `sw.js`, `manifest.webmanifest`): [MIT License](LICENSE). Free to use, copy and modify, as long as the copyright notice is kept.
 - **Artwork and media** (`assets/`, `icons/`, `docs/`): © 2026 Ziegel, all rights reserved. They may not be reused in other projects without permission.
+
+## iPhone app (unsigned .ipa)
+The repository also builds the game as a native iOS app. A GitHub Action rebuilds it whenever the game changes on `main`:
+
+1. Download **Emberwing-unsigned.ipa** from **Releases → Latest iOS build**. You can also start a build by hand: open **Actions → Build unsigned iOS IPA → Run workflow**.
+2. Install it with a sideloading tool that signs it for you, such as AltStore, SideStore, Sideloadly or TrollStore.
+
+When you push a tag like `v1.0`, the workflow also creates a normal release with the `.ipa` attached.
+
+The app runs in landscape and fullscreen, and hides the iPhone home bar while you play. It works offline. The build setup lives in `ios-build/` (Capacitor) and `.github/workflows/ios-ipa.yml`.
