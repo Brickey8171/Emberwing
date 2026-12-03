@@ -1,5 +1,5 @@
 # Builds an UNSIGNED iOS app (.ipa) of Emberwing.
-# It runs by itself whenever the game changes on main, so the app is always the latest version.
+# Automatic builds are paused; start it by hand or push a v* tag.
 # You can also start it by hand: Actions tab > "Build unsigned iOS IPA" > Run workflow.
 # Download: Releases > "Emberwing (latest)" (Emberwing-unsigned.ipa), or the run's "Artifacts".
 # Pushing a tag like v1.0 also makes a normal release with the .ipa attached.
@@ -7,17 +7,11 @@
 name: Build unsigned iOS IPA
 
 on:
+  # Automatic builds on every push are paused for now; start a build by hand
+  # (Actions tab > Run workflow) or by pushing a tag like v1.0.
   workflow_dispatch:
   push:
-    branches: [main]
     tags: ["v*"]
-    paths:
-      - "index.html"
-      - "assets/**"
-      - "icons/**"
-      - "manifest.webmanifest"
-      - "ios-build/**"
-      - ".github/workflows/ios-ipa.yml"
 
 # a newer push cancels a build that is still running
 concurrency:

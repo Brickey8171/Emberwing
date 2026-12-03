@@ -1,5 +1,5 @@
 # Builds an Android app (.apk) of Emberwing that you can install directly on any Android phone.
-# It runs by itself whenever the game changes on main. You can also start it by hand:
+# Automatic builds are paused. Start it by hand:
 # Actions tab > "Build Android APK" > Run workflow.
 # Download: Releases > "Emberwing (latest)" (Emberwing.apk), or the run's "Artifacts".
 # Every build is signed with the same key (android-build/emberwing.keystore), so a new APK installs
@@ -7,17 +7,11 @@
 name: Build Android APK
 
 on:
+  # Automatic builds on every push are paused for now; start a build by hand
+  # (Actions tab > Run workflow) or by pushing a tag like v1.0.
   workflow_dispatch:
   push:
-    branches: [main]
     tags: ["v*"]
-    paths:
-      - "index.html"
-      - "assets/**"
-      - "icons/**"
-      - "manifest.webmanifest"
-      - "android-build/**"
-      - ".github/workflows/android-apk.yml"
 
 concurrency:
   group: android-apk-${{ github.ref }}
