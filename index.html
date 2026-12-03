@@ -52,7 +52,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .btn.big{font-size:40px;padding:10px 56px}
 .modes{display:flex;gap:14px;align-items:stretch}.btn.mode{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;padding:8px 34px;line-height:1.05}.btn.mode small{font-size:15px;opacity:.92;margin-top:2px}#bestBadge .eb{font-size:.55em;color:#8c5a28;display:block;margin-top:1px}
-.btn.g{background:var(--green)}.btn.p{background:var(--purple)}.btn.r{background:#f06e5a}
+.btn.g{background:var(--green)}.btn.p{background:var(--purple)}.btn.y{background:#ffc83c;color:var(--ink);text-shadow:none}
+.ach{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:6px 10px;margin-bottom:6px}
+.ach.done{background:#fff4c8;border-color:#e8b432}.ach .aI{font-size:30px;text-align:center;filter:grayscale(1) opacity(.45)}.ach.done .aI{filter:none}
+.ach small{display:block;font-size:13px;color:#8c645a}.ach .bar{height:8px;border-radius:4px;background:#e6cdb4;margin-top:4px;overflow:hidden}.ach .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9a3c,#ffd23c)}
+.ach .rw{font-weight:700;color:#1a9bbf;white-space:nowrap}.ach.done .rw{color:#5aa050}
+#achPop{position:absolute;top:calc(64px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:40;display:flex;gap:10px;align-items:center;background:#fff8e8;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 var(--ink);transform:translateX(130%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+#achPop.on{transform:none}#achPop .aIc{font-size:30px}#achPop b{display:block;color:var(--ink);font-size:17px}#achPop small{color:#1a9bbf;font-weight:700;font-size:14px}.btn.r{background:#f06e5a}
 .btn.gem{background:var(--gem);color:var(--ink);text-shadow:none;font-size:20px;padding:6px 14px;min-height:44px;white-space:nowrap}
 .btn.off{background:#c8c8d2}
 .row2{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -160,7 +166,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div id="endlessTag" class="out">★ Reverse mode</div>
     <div id="bestBadge"><span class="star">★</span><div><small>Best distance</small><span id="bestVal">0 m</span><span class="eb" id="bestEasy"></span></div></div>
     <div class="modes"><button class="btn g mode" id="playEasy">Easy<small>No nightfall</small></button><button class="btn big mode" id="play">Hard<small>2× gems</small></button></div>
-    <div class="row2"><button class="btn g" id="openShop">Upgrades</button><button class="btn p" id="openSkins">Dragons</button><button class="btn" id="install" style="display:none;background:#3ca0dc">Install</button></div>
+    <div class="row2"><button class="btn g" id="openShop">Upgrades</button><button class="btn p" id="openSkins">Dragons</button><button class="btn y" id="openAch">Trophies</button><button class="btn" id="install" style="display:none;background:#3ca0dc">Install</button></div>
     <div id="stats" class="out"></div>
     <div class="hint out">Hold (click, tap or Space) to dive · release to soar</div>
   </div>
@@ -178,6 +184,13 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div class="cards" id="skinList"></div>
     <div class="row2" style="margin-top:12px"><button class="btn r back">Back</button></div>
   </div></div>
+  <div id="ach" class="screen"><div class="panel">
+    <h2 class="out" style="color:#e8a020">Trophies</h2>
+    <div class="wallet" id="achCount"></div>
+    <div id="achList"></div>
+    <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
+  </div></div>
+  <div id="achPop"><div class="aIc">🏆</div><div><b></b><small></small></div></div>
   <div id="pause" class="screen"><div class="panel res">
     <h2 class="out" style="color:#ff8a3c">Paused</h2>
     <p id="pInfo" style="font-size:16px;color:#8c645a"></p>
@@ -225,13 +238,40 @@ const TRAILS=[{id:'classic',name:'Classic',d:"Your dragon's own colour",cost:0,s
  {id:'shadow',name:'Shadow Veil',d:'Dark smoky purple',cost:900,sw:'linear-gradient(90deg,#2a1e3c,#5a3c8c,#8c64c8)'},
  {id:'star',name:'Stardust',d:'Golden sparkles',cost:1200,sw:'linear-gradient(90deg,#c88c1e,#ffd23c,#fff3b0)'},
  {id:'rainbow',name:'Rainbow',d:'Every colour at once',cost:2000,sw:'linear-gradient(90deg,#ff5a5a,#ffd23c,#5adc8c,#5ab4ff,#b478ff)'}];
+// achievements: key = run record (best value in a single run) or lifetime stat
+const ACH=[
+ {id:'d500',name:'Takeoff',d:'Fly 500 m in one run',key:'dist',goal:500,r:25},
+ {id:'d1000',name:'Cloud Cruiser',d:'Fly 1,000 m in one run',key:'dist',goal:1000,r:50},
+ {id:'d2000',name:'Sky Marathon',d:'Fly 2,000 m in one run',key:'dist',goal:2000,r:100},
+ {id:'d3500',name:'Horizon Chaser',d:'Fly 3,500 m in one run',key:'dist',goal:3500,r:200},
+ {id:'d5000',name:'Legend of the Sky',d:'Fly 5,000 m in one run',key:'dist',goal:5000,r:400},
+ {id:'h1000',name:'Hardened Wings',d:'Fly 1,000 m on Hard',key:'hard',goal:1000,r:100},
+ {id:'h2500',name:'Dragon Master',d:'Fly 2,500 m on Hard',key:'hard',goal:2500,r:300},
+ {id:'g10',name:'Shiny!',d:'Get 10 gems in one run',key:'gems',goal:10,r:20},
+ {id:'g30',name:'Treasure Hunter',d:'Get 30 gems in one run',key:'gems',goal:30,r:60},
+ {id:'g60',name:"Dragon's Hoard",d:'Get 60 gems in one run',key:'gems',goal:60,r:150},
+ {id:'up30',name:'Up, Up!',d:'Fly 30 m above the ground',key:'height',goal:30,r:20},
+ {id:'up60',name:'Cloud Toucher',d:'Fly 60 m above the ground',key:'height',goal:60,r:60},
+ {id:'up90',name:'Stratosphere',d:'Fly 90 m above the ground',key:'height',goal:90,r:150},
+ {id:'spd',name:'Speed Demon',d:'Hit top speed during a Fire Rush',key:'spd',goal:225,r:80,hide:1},
+ {id:'p3',name:'Smooth Operator',d:'3 Perfect slides in one run',key:'perf',goal:3,r:30},
+ {id:'p10',name:'Flawless',d:'10 Perfect slides in one run',key:'perf',goal:10,r:120},
+ {id:'f3',name:'On Fire',d:'3 Fire Rushes in one run',key:'fires',goal:3,r:60},
+ {id:'pot1',name:'Fire Brew',d:'Drink a fire potion',key:'pots',goal:1,r:20},
+ {id:'pot3',name:'Potion Master',d:'Drink 3 potions in one run',key:'pots',goal:3,r:80},
+ {id:'i3',name:'Island Hopper',d:'Reach Island 3',key:'isle',goal:3,r:80},
+ {id:'i5',name:'Volcano Bound',d:'Reach Island 5',key:'isle',goal:5,r:250},
+ {id:'runs25',name:'Regular',d:'Play 25 runs',key:'runs',goal:25,r:50},
+ {id:'gt1000',name:'Collector',d:'Collect 1,000 gems in total',key:'gemsTotal',goal:1000,r:100},
+ {id:'km50',name:'Frequent Flyer',d:'Fly 50 km in total',key:'distTotal',goal:50000,r:200},
+ {id:'dragons',name:'Dragon Keeper',d:'Own all 5 dragons',key:'dragons',goal:5,r:300}];
 const PAL=[['Meadow Isle','#78d25a','#c48c5a','#aa7348','#8fb6cf','#62a878'],['Blossom Isle','#ffd2e4','#c87896','#b06482','#be9fdc','#dc78aa'],['Desert Isle','#fad778','#ebaa5a','#d28c46','#e6b496','#d7965a'],['Frost Isle','#f0faff','#8cbee6','#6ea0d2','#aac8eb','#96bee1'],['Volcano Isle','#7a6a6a','#5a3c3c','#462d2d','#966450','#783c32']];
 const pal=i=>PAL[(i-1)%PAL.length];
 // ---------------------------------------------------------------- save (this browser only)
 let runEasy=false;let save={gems:0,best:0,up:{wings:0,dive:0,fire:0,sun:0,magnet:0},skins:{moss:true},skin:'moss',trails:{classic:true},trail:'classic'};
 try{const s=JSON.parse(localStorage.getItem('emberwing')||'null');if(s)save=Object.assign(save,s,{up:Object.assign(save.up,s.up||{})})}catch(e){}
 const store=()=>{try{localStorage.setItem('emberwing',JSON.stringify(save))}catch(e){}};
-if(!save.trails)save.trails={classic:true};if(!save.trail)save.trail='classic';
+if(!save.trails)save.trails={classic:true};save.ach=save.ach||{};save.rec=Object.assign({dist:0,hard:0,gems:0,height:0,spd:0,perf:0,fires:0,pots:0,isle:1},save.rec||{});save.st=Object.assign({runs:0,gemsTotal:0,distTotal:0},save.st||{});if(!save.trail)save.trail='classic';
 if(!save.zeroGems){save.gems=0;save.zeroGems=true;store()}
 
 // ================================================================ audio (all synthesized, original)
@@ -357,7 +397,7 @@ function land(h,sl){const L=Math.hypot(1,sl),tx=1/L,ty=sl/L,nx=-ty,ny=tx,v=Math.
   along*=tier.boost;sim.combo++;sim.slides++;sim.glow=tier.glow;if(tier.gems&&mode==='run'){sim.gems+=tier.gems;flyers.push({x:sim.x,y:sim.y+3,t:0})}
   sim.tiers[tier.name]=(sim.tiers[tier.name]||0)+1;
   for(let i=0;i<tier.sparks;i++)burst('spark',sim.x+Math.random()*3,sim.y+1,-Math.random()*8,Math.random()*9,.7+tier.glow*.2);
-  if(sim.fire<=0&&sim.combo>=RUN.combo){sim.combo=0;sim.fire=RUN.fireDur+up().fire*.45;sim.punch=1;pop('FIRE RUSH!','#ff8c32',60);sfx('fire')}
+  if(sim.fire<=0&&sim.combo>=RUN.combo){sim.combo=0;sim.fire=RUN.fireDur+up().fire*.45;sim.punch=1;sim.fires=(sim.fires||0)+1;pop('FIRE RUSH!','#ff8c32',60);sfx('fire')}
   else if(mode==='run'){pop(tier.name+(tier.gems?'  +'+tier.gems+' ◆':''),tier.col,tier.size);sfx(tier.name)}}
  else if(ratio>P.bump){along*=.4;sim.combo=0;sim.shake=.3;sim.bump=.45;sim.sqV-=4;if(mode==='run')sfx('bump');if(mode==='run')pop('Bump!','#ff786e',34);for(let i=0;i<12;i++)burst('puff',sim.x,sim.y,(Math.random()-.5)*10,Math.random()*5)}
  else{along*=.97;if(sl>.15)sim.combo=0;if(mode==='run'&&v>40)sfx('land')}
@@ -372,7 +412,7 @@ const autopilot=()=>{const sl=T.sl(sim.x+6);return sl<-.05&&(sim.ground||sim.y-T
 function burst(type,x,y,vx,vy,size,col){parts.push({type,x,y,vx,vy,col,life:0,max:type==='wind'?.32:type==='spark'?.6:type==='flame'?.3:type==='conf'?2.2:type==='z'?1.8:.55,size:size||(type==='puff'?1.2+Math.random():1),rot:Math.random()*6})}
 // ---------------------------------------------------------------- UI
 const pops=$('pops');function pop(t,col,size){const d=document.createElement('div');d.className='pop out';d.textContent=t;d.style.color=col;d.style.fontSize=Math.min(size,innerWidth/9)+'px';pops.appendChild(d);setTimeout(()=>d.remove(),1200)}
-const screens=['menu','shop','skins','results','pause'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
+const screens=['menu','shop','skins','results','pause','ach'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
 function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':'◆ '+c}</button></div>`}).join('');
@@ -385,10 +425,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='snd'){setMuted(!AU.muted);return}
  if(b.id==='anyway'){portraitOK=true;$('rotate').classList.remove('need');return}
  if(b.id==='pauseBtn'){setPause(true);return}if(b.id==='pResume'){setPause(false);return}if(b.id==='pRestart'){startRun();return}if(b.id==='pMenu'){toMenu();return}
- if(b.id==='play'||b.id==='playEasy'||b.id==='again'){if(canFS&&matchMedia('(pointer:coarse)').matches)enterFS();startRun(b.id==='again'?undefined:b.id==='playEasy')}else if(b.id==='openShop')show('shop');else if(b.id==='openSkins')show('skins');else if(b.classList.contains('back'))toMenu();
+ if(b.id==='play'||b.id==='playEasy'||b.id==='again'){if(canFS&&matchMedia('(pointer:coarse)').matches)enterFS();startRun(b.id==='again'?undefined:b.id==='playEasy')}else if(b.id==='openShop')show('shop');else if(b.id==='openSkins')show('skins');else if(b.id==='openAch'){renderAch();show('ach')}else if(b.classList.contains('back'))toMenu();
  else if(b.dataset.up){const u=UPG.find(x=>x.id===b.dataset.up),l=up()[u.id];if(l<MAXL&&save.gems>=cost(u,l)){save.gems-=cost(u,l);up()[u.id]++;store();refresh()}else if(l<MAXL)toast()}
  else if(b.dataset.trail){const t=TRAILS.find(x=>x.id===b.dataset.trail);if(!save.trails[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.trails[t.id]=true;sfx('unlock')}save.trail=t.id;store();refresh()}
- else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh()}});
+ else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh();checkAch()}});
 setInterval(()=>{const f=[0,1,2,1][Math.floor(Date.now()/120)%4];document.querySelectorAll('.por').forEach(p=>p.style.backgroundPosition=`${-f*96}px 0`)},120);
 // fullscreen: only from a tap/click; also tries to lock landscape where the browser allows it
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -423,6 +463,17 @@ addEventListener('appinstalled',()=>{installEvt=null;$('install').style.display=
 if(isIOS&&!standalone&&!window.Capacitor&&window.top===window.self)$('install').style.display='';
 function doInstall(){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;$('install').style.display='none'})}
  else if(isIOS)toast('Tap Share, then "Add to Home Screen"','#ffd23c')}
+function achVal(a){return a.key==='dragons'?SKINS.filter(x=>save.skins[x.id]).length:(a.key in save.st?save.st[a.key]:save.rec[a.key])||0}
+const achQ=[];let achBusy=false;
+function achShow(){if(achBusy||!achQ.length)return;achBusy=true;const a=achQ.shift(),e=$('achPop');e.querySelector('b').textContent=a.name;e.querySelector('small').textContent=`Trophy unlocked · +${a.r} gems`;e.classList.add('on');sfx('unlock');setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{achBusy=false;achShow()},400)},2300)}
+function checkAch(){let got=false;for(const a of ACH){if(save.ach[a.id]||achVal(a)<a.goal)continue;save.ach[a.id]=1;save.gems+=a.r;achQ.push(a);got=true}if(got){store();refresh();achShow()}}
+// best values reached in this run (only ever go up)
+function trackRun(){const r=save.rec,d=Math.max(0,Math.floor(sim.x/3));r.dist=Math.max(r.dist,d);if(!runEasy)r.hard=Math.max(r.hard,d);r.gems=Math.max(r.gems,sim.gems);
+ if(!sim.intro&&!sim.ground)r.height=Math.max(r.height,Math.floor((sim.y-T.h(sim.x))/3));r.spd=Math.max(r.spd,Math.hypot(sim.vx,sim.vy));r.perf=Math.max(r.perf,sim.tiers['Perfect!']||0);r.fires=Math.max(r.fires,sim.fires||0);r.pots=Math.max(r.pots,sim.pots||0);r.isle=Math.max(r.isle,sim.isle)}
+function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').textContent=`${n} / ${ACH.length} unlocked`;
+ $('achList').innerHTML=ACH.map(a=>{const done=!!save.ach[a.id],v=Math.min(achVal(a),a.goal),pc=Math.round(100*v/a.goal),secret=a.hide&&!done;
+  const fmt=x=>a.key==='spd'?'':x>=1000?x.toLocaleString('en'):x;
+  return`<div class="ach ${done?'done':''}"><div class="aI">🏆</div><div><b>${secret?'???':a.name}</b><small>${secret?'A secret trophy':a.d}</small>${done||a.key==='spd'?'':`<div class="bar"><i style="width:${pc}%"></i></div><small>${fmt(Math.floor(v))} / ${fmt(a.goal)}</small>`}</div><div class="rw">${done?'✓':'◆ '+a.r}</div></div>`}).join('')}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
@@ -430,7 +481,7 @@ function startRun(easy){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catc
 let paused=false;
 function setPause(on){if(on&&mode!=='run')return;if(on===paused)return;paused=on;holdPtr=false;holdKeys=0;if(on){$('pInfo').textContent=`${Math.max(0,Math.floor(sim.x/3))} m · ${sim.gems} gems`+(runEasy?' · Easy':' · Hard');show('pause');try{AU.ctx&&AU.ctx.suspend()}catch(e){}}else{show(null);last=performance.now();try{AU.ctx&&AU.ctx.resume()}catch(e){}}}
 function toMenu(){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
-function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;if(nb){if(REV())save.bestRev=dist;else if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();
+function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;trackRun();save.st.runs++;save.st.distTotal+=dist;save.st.gemsTotal+=sim.gems;if(nb){if(REV())save.bestRev=dist;else if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();checkAch();
  $('rDist').textContent='0 m';$('rBest').textContent=nb?'★ New best! ★':'Best: '+BEST()+' m';$('rGems').textContent='+'+earned+' gems'+(runEasy?'':' (2× Hard)');$('rInfo').textContent=`Islands: ${sim.isle} · Perfect ${sim.tiers['Perfect!']||0} · Good ${sim.tiers['Good!']||0} · Nice ${sim.tiers['Nice']||0}`;if(reason==='stall'){pop('Out of steam!','#ff8c78',50);sim.shake=.25;sfx('steam')}else{pop('Zzz…','#c8c0ff',44);sfx('sleep')}setTimeout(()=>{if(mode!=='results')return;show('results');const t0=performance.now(),tick=n=>{const p=Math.min(1,(n-t0)/900),e=1-(1-p)**3;$('rDist').textContent=Math.round(dist*e)+' m';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1900)}
 // ---------------------------------------------------------------- input
 const game=$('game');
@@ -467,7 +518,7 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  genGems();
  // pickups
  const R=7.8+(mode==='run'?up().magnet*1.3:0),px=sim.x,py=sim.y+1.5;
- for(const g of gems){if(g.taken)continue;const d=Math.hypot(g.x-px,g.y-py);if(d<(g.pot?Math.max(R,5):R)){g.taken=1;if(mode==='run'){if(g.pot){sim.fire=Math.max(sim.fire,RUN.fireDur+up().fire*.45+1);sim.combo=0;const dl=runEasy?5:2;sim.time=Math.max(sim.time,0)+dl;sim.night=0;sim.maxT=Math.max(sim.maxT,sim.time);pop('FIRE POTION!','#ff5a5a',56);setTimeout(()=>pop(`+${dl}s daylight ☀`,'#ffd23c',30),420);sfx('potion')}else{sim.gems+=sim.fire>0?2:1;if(sim.time>0){sim.time+=.15;sim.maxT=Math.max(sim.maxT,sim.time)}sfx('gem');flyers.push({x:g.x,y:g.y,t:0})}}for(let i=0;i<(g.pot?12:5);i++)burst('spark',g.x,g.y,(Math.random()-.5)*16,(Math.random()-.5)*16,.7+Math.random()*.6)}
+ for(const g of gems){if(g.taken)continue;const d=Math.hypot(g.x-px,g.y-py);if(d<(g.pot?Math.max(R,5):R)){g.taken=1;if(mode==='run'){if(g.pot){sim.fire=Math.max(sim.fire,RUN.fireDur+up().fire*.45+1);sim.combo=0;const dl=runEasy?5:2;sim.time=Math.max(sim.time,0)+dl;sim.night=0;sim.maxT=Math.max(sim.maxT,sim.time);sim.pots=(sim.pots||0)+1;pop('FIRE POTION!','#ff5a5a',56);setTimeout(()=>pop(`+${dl}s daylight ☀`,'#ffd23c',30),420);sfx('potion')}else{sim.gems+=sim.fire>0?2:1;if(sim.time>0){sim.time+=.15;sim.maxT=Math.max(sim.maxT,sim.time)}sfx('gem');flyers.push({x:g.x,y:g.y,t:0})}}for(let i=0;i<(g.pot?12:5);i++)burst('spark',g.x,g.y,(Math.random()-.5)*16,(Math.random()-.5)*16,.7+Math.random()*.6)}
   else if(!g.pot&&R>6&&d<R*2.5){g.x+=(px-g.x)*.12;g.y+=(py-g.y)*.12}}
  gems=gems.filter(g=>!g.taken&&g.x>sim.x-200);
  // effects emitters
@@ -498,7 +549,7 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  const SX=x=>W/2+(x-cx)*k,SY=y=>H/2-(y-cy)*k;
  draw(k,cx,cy,SX,SY,hold);
  audioFrame(mode==='results'?0:Math.hypot(sim.vx,sim.vy),!sim.ground,hold&&!sim.ground,(mode==='run'||mode==='results')?cl(sim.night/2.5,0,1):0,sim.fire>0);
- if(mode==='run')hud()}
+ if(mode==='run'){hud();trackRun();if((tm=(tm+1)%20)===0)checkAch()}}
 const BG={1:['bg_meadow_day','bg_meadow_night'],2:['bg_meadow_day','bg_aurora_night'],3:['bg_canyon_day','bg_canyon_night'],4:['bg_frost_day','bg_aurora_night'],5:['bg_canyon_day','bg_canyon_night']};
 const bgState={cur:0,prev:0,fade:1};
 const VID={};for(const key of ['bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night']){const v=document.createElement('video');v.src='assets/'+key+'.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';(document.body||document.documentElement).appendChild(v);VID[key]=v}
