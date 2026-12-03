@@ -59,9 +59,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ach.done{background:#fff4c8;border-color:#e8b432}.ach .aI{font-size:30px;text-align:center;filter:grayscale(1) opacity(.45)}.ach.done .aI,.ach.some .aI{filter:none}
 .ach small{display:block;font-size:13px;color:#8c645a}.ach .bar{height:8px;border-radius:4px;background:#e6cdb4;margin-top:4px;overflow:hidden}.ach .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9a3c,#ffd23c)}
 .ach .rw{font-weight:700;color:#1a9bbf;white-space:nowrap}.ach.done .rw{color:#5aa050}
-#achPop{position:absolute;top:calc(64px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:40;display:flex;gap:10px;align-items:center;background:#fff8e8;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 var(--ink);transform:translateX(130%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
-#achPop.on{transform:none}#achPop .aIc{width:38px;height:38px}.ach .stars{white-space:nowrap}.ach .st{width:15px;height:15px;vertical-align:-2px;fill:#e0cdb8;stroke:#a88468;stroke-width:1.5}.ach .st.on{fill:#ffc83c;stroke:#46262a}
-#achPop .aIc svg,.ach .aI svg{width:100%;height:100%;display:block}.ach .aI{width:40px;height:40px}#achPop b{display:block;color:var(--ink);font-size:17px}#achPop small{color:#1a9bbf;font-weight:700;font-size:14px}.btn.r{background:#f06e5a}
+#achPop{position:absolute;top:calc(64px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:40;display:flex;gap:10px;align-items:center;background:#fff8e8;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 var(--ink);transform:translateX(130%);opacity:0;visibility:hidden;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s,visibility 0s .35s;pointer-events:none}
+#achPop.on{transform:none;opacity:1;visibility:visible;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s}#achPop .aIc{width:38px;height:38px}.ach .stars{white-space:nowrap}.ach .st{width:17px;height:16px;vertical-align:-2px}
+#achPop .aIc img,.ach .aI img{width:100%;height:100%;object-fit:contain;display:block}.ach .aI{width:40px;height:40px}#achPop b{display:block;color:var(--ink);font-size:17px}#achPop small{color:#1a9bbf;font-weight:700;font-size:14px}.btn.r{background:#f06e5a}
 .btn.gem{background:var(--gem);color:var(--ink);text-shadow:none;font-size:20px;padding:6px 14px;min-height:44px;white-space:nowrap}
 .btn.off{background:#c8c8d2}
 .row2{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -104,7 +104,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tut{position:absolute;left:0;right:0;top:36%;z-index:30;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none;text-align:center}
 #tut.on{display:flex}#tut .tTxt{font-size:clamp(26px,5vw,44px);color:#fff}#tut .tSub{font-size:clamp(15px,2.6vw,21px);color:#fff3b0;max-width:80vw}
 #tut .tHand{position:relative;width:clamp(44px,7vw,64px);height:clamp(58px,9.2vw,84px);filter:drop-shadow(0 4px 0 rgba(70,38,42,.6))}
-#tut .hand{width:100%;height:100%;display:block}#tut .tRing{position:absolute;left:46%;top:-4%;width:48px;height:48px;margin-left:-24px;margin-top:-14px;border:4px solid #fff;border-radius:50%;opacity:0}
+#tut .hand{width:100%;height:100%;display:block}#tut .tRing{position:absolute;left:28%;top:-6%;width:56px;height:56px;margin-left:-28px;margin-top:-14px;opacity:0}
 #tut.hold .tHand{animation:tPress 1s ease-in-out infinite}#tut.hold .tRing{animation:tRing 1s ease-out infinite}
 #tut.release .tHand{animation:tLift 1s ease-in-out infinite}#tut.info .tHand{display:none}
 @keyframes tPress{0%,100%{transform:translateY(-14px)}40%,70%{transform:translateY(6px)}}@keyframes tRing{0%,35%{opacity:0;transform:scale(.3)}45%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}
@@ -174,7 +174,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div id="gems" class="out"><img src="assets/gem.webp" alt=""><span id="gemN">0</span></div>
   </div>
   <div id="vig"></div><div id="pops"></div><div id="banner"><b></b><span></span></div>
-  <div id="tut"><div class="tHand"><span class="tRing"></span><svg class="hand" viewBox="0 0 64 84" aria-hidden="true"><g fill="#fff3e0" stroke="#46262a" stroke-width="3.5" stroke-linejoin="round"><rect x="11" y="44" width="16" height="13" rx="6.5" transform="rotate(-28 19 50)"/><rect x="16" y="38" width="38" height="38" rx="14"/><rect x="22" y="4" width="15" height="46" rx="7.5"/><path d="M38 40a6.5 6.5 0 0 1 13 0v6" fill="none"/><path d="M46 44a6 6 0 0 1 9 1v6" fill="none"/></g><path d="M25 12h9" stroke="#e8cdb4" stroke-width="3" stroke-linecap="round"/></svg></div><div class="tTxt out"></div><div class="tSub out"></div></div>
+  <div id="tut"><div class="tHand"><img class="tRing" src="assets/tut_ring.webp" alt=""><img class="hand" src="assets/tut_hand.webp" alt=""></div><div class="tTxt out"></div><div class="tSub out"></div></div>
   <button class="btn" id="tutSkip">Skip tutorial</button>
   <div id="menu" class="screen">
     <div class="logoWrap"><img class="logo" src="assets/logo.webp" alt="Emberwing"><div class="wingspot l"></div><div class="wingspot r"></div></div>
@@ -205,7 +205,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div id="achList"></div>
     <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
   </div></div>
-  <div id="achPop"><div class="aIc"><svg class="trophy" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f0a020"/></linearGradient></defs><g stroke="#46262a" stroke-width="3.5" stroke-linejoin="round"><path d="M18 12c-9 0-11 4-11 8 0 7 7 12 14 12" fill="none"/><path d="M46 12c9 0 11 4 11 8 0 7-7 12-14 12" fill="none"/><path d="M16 6h32v14c0 10-7 17-16 17s-16-7-16-17z" fill="url(#tg)"/><rect x="28" y="37" width="8" height="9" fill="#f0a020"/><rect x="18" y="46" width="28" height="10" rx="3" fill="#c87828"/></g><path d="M22 11v9c0 4 2 8 5 10" stroke="#fff6c8" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><div><b></b><small></small></div></div>
+  <div id="achPop"><div class="aIc"><img src="assets/trophy.webp" alt=""></div><div><b></b><small></small></div></div>
   <div id="pause" class="screen"><div class="panel res">
     <h2 class="out" style="color:#ff8a3c">Paused</h2>
     <p id="pInfo" style="font-size:16px;color:#8c645a"></p>
@@ -500,8 +500,8 @@ function checkAch(){let got=false;for(const a of ACH){if(save.ach[a.id]||achVal(
 // best values reached in this run (only ever go up)
 function trackRun(){const r=save.rec,d=Math.max(0,Math.floor(sim.x/3));r.dist=Math.max(r.dist,d);if(!runEasy)r.hard=Math.max(r.hard,d);r.gems=Math.max(r.gems,sim.gems);
  if(!sim.intro&&!sim.ground)r.height=Math.max(r.height,Math.floor((sim.y-T.h(sim.x))/3));r.spd=Math.max(r.spd,Math.hypot(sim.vx,sim.vy));r.perf=Math.max(r.perf,sim.tiers['Perfect!']||0);r.fires=Math.max(r.fires,sim.fires||0);r.pots=Math.max(r.pots,sim.pots||0);r.isle=Math.max(r.isle,sim.isle)}
-const TROPHY_SVG=id=>`<svg class="trophy" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f0a020"/></linearGradient></defs><g stroke="#46262a" stroke-width="3.5" stroke-linejoin="round"><path d="M18 12c-9 0-11 4-11 8 0 7 7 12 14 12" fill="none"/><path d="M46 12c9 0 11 4 11 8 0 7-7 12-14 12" fill="none"/><path d="M16 6h32v14c0 10-7 17-16 17s-16-7-16-17z" fill="url(#tg${id})"/><rect x="28" y="37" width="8" height="9" fill="#f0a020"/><rect x="18" y="46" width="28" height="10" rx="3" fill="#c87828"/></g><path d="M22 11v9c0 4 2 8 5 10" stroke="#fff6c8" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-const STAR=on=>`<svg class="st ${on?'on':''}" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>`;
+const TROPHY_SVG=()=>`<img src="assets/trophy.webp" alt="">`;
+const STAR=on=>`<img class="st" src="assets/${on?'star_on':'star_off'}.webp" alt="${on?'earned':'not yet'}">`;
 function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').textContent=`${n} / ${ACH.length} levels done`;
  const groups=[...new Set(ACH.map(a=>a.g))];
  $('achList').innerHTML=groups.map(g=>{const tiers=ACH.filter(a=>a.g===g),done=tiers.filter(a=>save.ach[a.id]).length,next=tiers.find(a=>!save.ach[a.id]),all=!next,secret=tiers[0].hide&&!done;
