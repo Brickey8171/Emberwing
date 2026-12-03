@@ -485,7 +485,7 @@ html.nl #isle{top:49px}
   </div></div>
   <div id="settings" class="screen"><div class="panel">
     <h2 class="out" style="color:#8c645a">Settings</h2>
-    <div class="setRow"><div><b>New look</b><small>Painted ground, new menus, new sound effects and soundtrack</small></div><button class="toggle" id="setLook" aria-pressed="false"><i></i></button></div>
+    <div class="setRow"><div><b>New look</b><small>New menus, dragons and sound effects</small></div><button class="toggle" id="setLook" aria-pressed="false"><i></i></button></div>
     <div class="setRow"><div><b>Trail size</b><small>How thick your dragon's trail is</small></div><div class="rng"><input type="range" id="setTrailW" min="0.4" max="3" step="0.1" value="1" aria-label="Trail size"><span id="setTrailWv">100%</span></div></div>
     <div class="setRow"><div><b>Trail length</b><small>How far the trail reaches behind your dragon</small></div><div class="rng"><input type="range" id="setTrailL" min="0.4" max="4" step="0.1" value="1" aria-label="Trail length"><span id="setTrailLv">100%</span></div></div>
     <div class="setRow"><div><b>Battery saver</b><small>Still backgrounds instead of animated videos, and no birds. Uses much less battery.</small></div><button class="toggle" id="setStatic" aria-pressed="false"><i></i></button></div>
@@ -646,7 +646,7 @@ const NLVOL={launch:.35,land:.5,click:.5,bump:.55};
 const nlBuf=new Map(),nlLoading=new Set();let nlGemT=-9,nlGemN=0,nlLaunch=0;
 function nlLoad(key,dir){const id=dir+'/'+key;if(!AU.ctx||nlBuf.has(id)||nlLoading.has(id))return;nlLoading.add(id);
  fetch('assets/'+dir+'/'+key+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AU.ctx.decodeAudioData(b,ok,no))).then(b=>{nlBuf.set(id,b);if(dir==='music')nlMusicReady()}).catch(()=>{}).finally(()=>nlLoading.delete(id))}
-function nlPreload(){if(!AU.ctx||!NL())return;for(const k of [...new Set(Object.values(NLSFX)),'launch_2','launch_3'])nlLoad(k,'sfx');for(const t of NLMUS.files)nlLoad(t,'music')}
+function nlPreload(){if(!AU.ctx)return;for(const t of NLMUS.files)nlLoad(t,'music');if(NL())for(const k of [...new Set(Object.values(NLSFX)),'launch_2','launch_3'])nlLoad(k,'sfx')}
 function sfx(name){if(!AU.ctx||AU.muted)return;if(!NL())return legacySfx(name);
  let key=NLSFX[name];if(!key)return legacySfx(name);
  if(name==='launch')key=['launch','launch_2','launch_3'][nlLaunch++%3];
@@ -656,7 +656,7 @@ function sfx(name){if(!AU.ctx||AU.muted)return;if(!NL())return legacySfx(name);
  src.connect(g);g.connect(AU.fx);src.onended=()=>{src.disconnect();g.disconnect()};src.start()}
 // four looping tracks: menu, flight, Fire Rush, night. Flight and Fire Rush share tempo and length, so they start together and crossfade on the beat
 const NLMUS={files:['01_first_light','02_over_the_hills','03_fire_rush','04_under_the_moon'],len:[43.636375,32.542375,32.542375,53.33334375],src:[],gain:[],on:false,cur:-1};
-function nlMusicReady(){const c=AU.ctx;if(NLMUS.on||!NL()||!NLMUS.files.every(f=>nlBuf.has('music/'+f)))return;NLMUS.on=true;const t=c.currentTime+.05;
+function nlMusicReady(){const c=AU.ctx;if(NLMUS.on||!NLMUS.files.every(f=>nlBuf.has('music/'+f)))return;NLMUS.on=true;const t=c.currentTime+.05;
  NLMUS.files.forEach((f,i)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=nlBuf.get('music/'+f);s.loop=true;s.loopStart=0;s.loopEnd=Math.min(NLMUS.len[i],s.buffer.duration);g.gain.value=0;s.connect(g);g.connect(AU.mus);s.start(t);NLMUS.src[i]=s;NLMUS.gain[i]=g});NLMUS.cur=-1}
 function nlMusicStop(){NLMUS.src.forEach(s=>{try{s.stop()}catch(e){}s.disconnect()});NLMUS.gain.forEach(g=>g.disconnect());NLMUS.src=[];NLMUS.gain=[];NLMUS.on=false;NLMUS.cur=-1}
 function nlMusicPick(night,fire){if(!NLMUS.on)return;const c=AU.ctx,t=c.currentTime;
@@ -667,7 +667,7 @@ function nlMusicPick(night,fire){if(!NLMUS.on)return;const c=AU.ctx,t=c.currentT
  if((want===0||want===3)&&NLMUS.cur!==want){const i=want,old=NLMUS.src[i],s=c.createBufferSource();s.buffer=old.buffer;s.loop=true;s.loopStart=0;s.loopEnd=old.loopEnd;s.connect(NLMUS.gain[i]);s.start(t);try{old.stop(t+.05)}catch(e){}NLMUS.src[i]=s}
  NLMUS.cur=want}
 function setLook(on,init){save.newLook=!!on;document.documentElement.classList.toggle('nl',!!on);if(!init)refresh();{const lg=document.querySelector('#menu img.logo');if(lg)lg.src=on?'assets/logo_nl.webp':'assets/logo_v2.webp'}if(!init)store();
- if(AU.ctx){if(on)nlPreload();else nlMusicStop()}}
+ if(AU.ctx)nlPreload()}
 // ---------------------------------------------------------------- music: an original 8-bar loop in C, 8th notes at 112 bpm
 const MUS={bpm:112,
  chords:[[48,52,55],[45,48,52],[41,45,48],[43,47,50]],
@@ -675,7 +675,7 @@ const MUS={bpm:112,
        [79,null,76,79,81,null,79,76],[76,74,72,69,72,null,74,76],[77,81,84,81,79,77,null,74],[74,79,83,86,84,null,79,null]]};
 let musicState={night:0,fire:false};
 function schedule(){const c=AU.ctx;if(!c)return;const spb=60/MUS.bpm/2;
- if(AU.muted||document.hidden||NL()){AU.next=Math.max(AU.next,c.currentTime+.1);return}
+ if(true){AU.next=Math.max(AU.next,c.currentTime+.1);return}
  while(AU.next<c.currentTime+.12){const st=AU.step,bar=Math.floor(st/8)%8,beat=st%8,ch=MUS.chords[bar%4],t=AU.next-c.currentTime;
   if(beat%4===0)tone(mtof(ch[0]-12),spb*3.6,{type:'triangle',vol:.32,at:t,bus:'mus'});
   if(beat%2===1)tone(mtof(ch[(beat>>1)%3]+12),spb*1.5,{vol:.12,at:t,bus:'mus'});
@@ -685,12 +685,12 @@ function schedule(){const c=AU.ctx;if(!c)return;const spb=60/MUS.bpm/2;
   if(musicState.fire&&beat%2===0)noise(.05,{freq:2500,type:'bandpass',vol:.08,at:t,bus:'mus'});
   AU.next+=spb;AU.step++}}
 function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,t=c.currentTime;musicState.night=night;musicState.fire=fire;
- if(NL()){nlPreload();nlMusicPick(night,fire);AU.musF.frequency.setTargetAtTime(12000,t,.4);AU.mus.gain.setTargetAtTime(.3,t,.4)}else{AU.musF.frequency.setTargetAtTime(9000-night*7800,t,.4);AU.mus.gain.setTargetAtTime(.36*(1-night*.45),t,.4)}
+ nlPreload();nlMusicPick(night,fire);AU.musF.frequency.setTargetAtTime(12000,t,.4);AU.mus.gain.setTargetAtTime(.3,t,.4);
  const gust=.75+.25*Math.sin(t*1.3)*Math.sin(t*.47+1),w=AU.muted?0:Math.min(.07,(air?.11:.05)*speed/400)*(dive?1.4:1)*gust;AU.windG.gain.setTargetAtTime(w,t,.2);AU.windF.frequency.setTargetAtTime(450+speed*5+Math.sin(t*1.7)*160+Math.sin(t*.63)*110,t,.25)}
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_ground_top2','nl_ground_soil3','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.includes('dragon_')?1024:256;c.height=n.includes('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};
@@ -1052,7 +1052,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  const lobe=(i,d)=>{const ph=hash(i*3.3)*6.28,f=.055+hash(i*7.1)*.02;return 6.5*Math.sin(d*f+ph)+2.2*Math.sin(d*f*2.1+ph*1.7)};
  const seamAt=(i,d)=>[T.xs[i]+lobe(i,d),T.h(T.xs[i])-d];
  const dStep=Math.max(2,4/k),seam=(i)=>{const pts=[];for(let d=0;d<=deep+dStep;d+=dStep)pts.push(seamAt(i,d));return pts};
- if(!NL()){
+ {
  const hillCol=i=>{const pp=pal(T.isle(Math.max(0,T.xs[i]))),c=i%2?pp[2]:pp[3];return c};
  const i0b=T.seg(x0),i1b=T.seg(x1),seams={};for(let i=i0b;i<=i1b+1;i++)seams[i]=seam(i);
  for(let i=i0b;i<=i1b;i++){const L=seams[i],R=seams[i+1];ctx.fillStyle=hillCol(i);ctx.beginPath();
@@ -1083,17 +1083,6 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  // flowers swaying on the hilltops
  for(let n=Math.floor(x0/6);n<x1/6;n++){if(hash(n*3.1)>.22)continue;const fx=n*6+hash(n)*4,fyw=T.h(fx),sw=Math.sin(sim.t*2.2+fx*.3)*.25,X=SX(fx),Y=SY(fyw)+.6*k,L=1.6*k,tx=X+Math.sin(sw)*L,ty=Y-Math.cos(sw)*L;
   ctx.strokeStyle='#3c7a3a';ctx.lineWidth=Math.max(1,k*.18);ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(tx,ty);ctx.stroke();ctx.fillStyle=['#ff7aa0','#ffd23c','#ffffff','#b48cff'][n&3];for(let j=0;j<5;j++){const a=j*1.257+sw;ctx.beginPath();ctx.arc(tx+Math.cos(a)*.32*k,ty+Math.sin(a)*.32*k,.26*k,0,7);ctx.fill()}ctx.fillStyle='#ffb43c';ctx.beginPath();ctx.arc(tx,ty,.2*k,0,7);ctx.fill()}
- }else{
- // new look: painted soil filling the hills, the grass strip running along the surface
- const surf=()=>{ctx.beginPath();for(let q=0;q<xs.length;q++){const X=SX(xs[q]),Y=SY(ys[q]);q?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.lineTo(sxR,H+5);ctx.lineTo(sxL,H+5);ctx.closePath()};
- const GW=52,sb=nlScaled('nl_ground_soil3',GW*k*DPR,true),sp=sb.pat||(sb.pat=ctx.createPattern(sb.c,'repeat')),sc=GW*k/sb.c.width;sp.setTransform(new DOMMatrix([sc,0,0,sc,SX(0),SY(0)]));
- ctx.fillStyle=sp;surf();ctx.fill();
- {const gy0=SY(Math.max(...ys)),gy1=SY(Math.min(...ys)-120),gr=ctx.createLinearGradient(0,gy0,0,gy1);gr.addColorStop(0,'rgba(40,14,6,0)');gr.addColorStop(1,'rgba(40,14,6,.45)');ctx.save();ctx.fillStyle=gr;surf();ctx.fill();ctx.restore()}
- const im0=IM.nl_ground_top2,tw=GW,th=tw*im0.height/im0.width,sfc=0.386,im=nlScaled('nl_ground_top2',th*k*DPR,false).c,thp=im.width/tw,cw=Math.max(.35,8/k);
- // each slice is sheared to the slope between its two ends, so the strip follows the hill without stair steps
- for(let x=Math.floor(x0/cw)*cw;x<x1;){const u=((x%tw)+tw)%tw,w=Math.min(cw,tw-u),X0=SX(x),Y0=SY(T.h(x)),Y1=SY(T.h(x+w)),pw=w*k;
-  ctx.setTransform(DPR,DPR*(Y1-Y0)/pw,0,DPR,DPR*X0,DPR*Y0);ctx.drawImage(im,u*thp,0,w*thp,im.height,0,-sfc*th*k,pw+.6,th*k);x+=w}
- ctx.setTransform(DPR,0,0,DPR,0,0);
  }
  // island flags
  for(let n=T.isle(x0);n<=T.isle(x1);n++){const x=isleStart(n+1);if(x<x0-20||x>x1+20)continue;const h=T.h(x),nx=SX(x);
