@@ -1,0 +1,11 @@
+{
+  "name": "emberwing-ios",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Wraps the Emberwing web game in a native iOS app (Capacitor). Used by .github/workflows/ios-ipa.yml",
+  "dependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0"
+  }
+}

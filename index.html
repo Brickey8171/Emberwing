@@ -394,7 +394,7 @@ function exitFS(){const ex=document.exitFullscreen||document.webkitExitFullscree
 function sndIcon(){const el=$('sndIcon');if(!el)return;el.innerHTML='<path d="M4 9h4l5-4v14l-5-4H4z" fill="#46262a"/>'+(AU.muted?'<path d="M16 9l5 6M21 9l-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>');$('snd').setAttribute('aria-label',AU.muted?'Unmute':'Mute')}
 function fsIcon(){$('fsIcon').innerHTML=fsEl()?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';$('fs').setAttribute('aria-label',fsEl()?'Exit fullscreen':'Fullscreen')}
 document.addEventListener('fullscreenchange',()=>{fsIcon();resize()});document.addEventListener('webkitfullscreenchange',()=>{fsIcon();resize()});
-const iosLike=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),homeScreen=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+const iosLike=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),homeScreen=!!window.Capacitor||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 if(!canFS&&!(iosLike&&!homeScreen)){$('fs').classList.add('hide');$('snd').style.right='calc(12px + env(safe-area-inset-right))';$('pauseBtn').style.right='calc(66px + env(safe-area-inset-right))'}
 sndIcon();
 // secret: hold a logo wing for 2 s to toggle Reverse mode (Easy swaps its death: nightfall instead of speed)

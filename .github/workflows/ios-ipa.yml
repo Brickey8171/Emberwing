@@ -1,0 +1,106 @@
+# Builds an UNSIGNED iOS app (.ipa) of Emberwing.
+# Run it from GitHub: Actions tab > "Build unsigned iOS IPA" > Run workflow.
+# The .ipa appears under the run's "Artifacts" (and on a release when you push a tag like v1.0).
+# Unsigned means you sign it yourself when installing (e.g. AltStore, SideStore, Sideloadly, TrollStore).
+name: Build unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios-build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Copy the game into the app
+        run: |
+          rm -rf www && mkdir www
+          cp -R ../index.html ../manifest.webmanifest ../favicon.ico ../assets ../icons www/
+          # the service worker is only for the website, the app ships every file already
+          ls www
+
+      - name: Create the iOS project (Capacitor)
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add ios
+          npx cap sync ios
+
+      - name: App settings (landscape, full screen, name, version, icon, launch screen)
+        run: |
+          PL=ios/App/App/Info.plist
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Set :CFBundleDisplayName Emberwing" $PL || $PB -c "Add :CFBundleDisplayName string Emberwing" $PL
+          $PB -c "Set :CFBundleShortVersionString 1.0.${{ github.run_number }}" $PL || true
+          $PB -c "Set :CFBundleVersion ${{ github.run_number }}" $PL || true
+          for KEY in UISupportedInterfaceOrientations "UISupportedInterfaceOrientations~ipad"; do
+            $PB -c "Delete :$KEY" $PL || true
+            $PB -c "Add :$KEY array" $PL
+            $PB -c "Add :$KEY:0 string UIInterfaceOrientationLandscapeRight" $PL
+            $PB -c "Add :$KEY:1 string UIInterfaceOrientationLandscapeLeft" $PL
+          done
+          $PB -c "Delete :UIStatusBarHidden" $PL || true
+          $PB -c "Add :UIStatusBarHidden bool true" $PL
+          $PB -c "Delete :UIViewControllerBasedStatusBarAppearance" $PL || true
+          $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $PL
+          $PB -c "Delete :UIRequiresFullScreen" $PL || true
+          $PB -c "Add :UIRequiresFullScreen bool true" $PL
+          # icon (single 1024 px icon) and launch screen
+          ICONSET=ios/App/App/Assets.xcassets/AppIcon.appiconset
+          for f in $ICONSET/*.png; do cp AppIcon-1024.png "$f"; done
+          for f in ios/App/App/Assets.xcassets/Splash.imageset/*.png; do cp splash.png "$f"; done
+          # hide the iPhone home bar while playing
+          VC=ios/App/App/AppDelegate.swift
+          if ! grep -q prefersHomeIndicatorAutoHidden $VC; then
+            printf '%s\n' '' \
+              'class EmberwingViewController: CAPBridgeViewController {' \
+              '    override var prefersHomeIndicatorAutoHidden: Bool { true }' \
+              '    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .bottom }' \
+              '}' >> $VC
+            # point the storyboard at the subclass
+            sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="EmberwingViewController" customModule="App" customModuleProvider="target"/' ios/App/App/Base.lproj/Main.storyboard
+          fi
+
+      - name: Build (no code signing)
+        working-directory: ios-build/ios/App
+        run: |
+          set -o pipefail
+          if [ -d App.xcworkspace ]; then TARGET=(-workspace App.xcworkspace); else TARGET=(-project App.xcodeproj); fi
+          xcodebuild "${TARGET[@]}" -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 40
+
+      - name: Package .ipa
+        working-directory: ios-build/ios/App
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Built $APP"
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry "$GITHUB_WORKSPACE/Emberwing-unsigned.ipa" Payload
+          ls -la "$GITHUB_WORKSPACE/Emberwing-unsigned.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Emberwing-unsigned-ipa
+          path: Emberwing-unsigned.ipa
+
+      - name: Attach to a release (only for tags like v1.0)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Emberwing-unsigned.ipa

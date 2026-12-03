@@ -1,0 +1,4 @@
+ios-build/node_modules/
+ios-build/www/
+ios-build/ios/
+ios-build/package-lock.json

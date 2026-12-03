@@ -1,0 +1,11 @@
+{
+  "appId": "com.brickey8171.emberwing",
+  "appName": "Emberwing",
+  "webDir": "www",
+  "backgroundColor": "#7cc0ef",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#7cc0ef"
+  }
+}
