@@ -285,10 +285,10 @@ const cv=$('c'),ctx=cv.getContext('2d');
 // ---------------------------------------------------------------- config (same as the Roblox build)
 const P={g:85,dive:2.4,glide:.6,drag:.004,fric:.02,min:18,max:190,start:55,good:.44,bump:.72};
 const TIERS=[{name:'Perfect!',boost:1.11,gems:2,glow:1.8,sparks:14,col:'#ffe066',size:50},{name:'Good!',boost:1.075,gems:1,glow:1.4,sparks:9,col:'#96ffa0',size:42},{name:'Nice',boost:1.04,gems:0,glow:1,sparks:5,col:'#c8f0ff',size:34}];
-const RUN={day:44,IL0:2300,ILg:1,combo:3,fireDur:3.2,fireBoost:1.22,nightGrace:4,startX:40,stallSpeed:26,stallTime:.25,runY:100,HW:1.0,HH:1.8,gap:1.1,maxAsp:2.1};
+const RUN={day:44,IL0:2300,ILg:1.25,ILmax:5,combo:3,fireDur:3.2,fireBoost:1.22,nightGrace:4,startX:40,stallSpeed:26,stallTime:.25,runY:100,HW:1.0,HH:1.8,gap:1.1,maxAsp:2.1};
 // islands get longer each time and give less extra daylight, so the sun always wins eventually
-const isleStart=n=>{let s=0,L=RUN.IL0;for(let i=1;i<n;i++){s+=L;L*=RUN.ILg}return s};
-const isleOf=x=>{let n=1,s=0,L=RUN.IL0;while(x>=s+L){s+=L;L*=RUN.ILg;n++}return n};
+const isleStart=n=>{let s=0,L=RUN.IL0;for(let i=1;i<n;i++){s+=L;if(i<RUN.ILmax)L*=RUN.ILg}return s};
+const isleOf=x=>{let n=1,s=0,L=RUN.IL0;while(x>=s+L){s+=L;if(n<RUN.ILmax)L*=RUN.ILg;n++}return n};
 const isleBonus=n=>Math.max(5,13-n);
 const UPG=[{id:'wings',name:'Wider Wings',d:'Glide longer when falling',b:40,gr:1.7},{id:'dive',name:'Dive Power',d:'Dive harder, faster slides',b:50,gr:1.7},{id:'fire',name:'Fire Heart',d:'Fire Rush lasts longer',b:60,gr:1.75},{id:'sun',name:'Long Day',d:'+4s daylight per level',b:75,gr:1.8},{id:'magnet',name:'Gem Pull',d:'Grab gems from further away',b:45,gr:1.65}];
 const cost=(u,l)=>Math.round(u.b*u.gr**l), MAXL=8;
