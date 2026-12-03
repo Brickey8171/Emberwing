@@ -680,7 +680,7 @@ function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_ground_top','nl_ground_soil2','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_ground_top','nl_ground_soil2','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.startsWith('dragon_')?1024:256;c.height=n.startsWith('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};
@@ -1086,7 +1086,9 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  ctx.setTransform(DPR,0,0,DPR,0,0);
  }
  // island flags
- for(let n=T.isle(x0);n<=T.isle(x1);n++){const x=isleStart(n+1);if(x<x0||x>x1)continue;const h=T.h(x),nx=SX(x);ctx.fillStyle='#fff6e8';ctx.strokeStyle='#46262a';ctx.lineWidth=2;ctx.fillRect(nx-.6*k,SY(h+40),1.2*k,40*k);ctx.strokeRect(nx-.6*k,SY(h+40),1.2*k,40*k);ctx.fillStyle=pal(n+1)[5];ctx.beginPath();ctx.moveTo(nx+.6*k,SY(h+40));for(let j=1;j<=6;j++){const u=j/6;ctx.lineTo(nx+(.6+u*10)*k,SY(h+40-u*3+Math.sin(sim.t*6-u*4)*u*1.2))}for(let j=6;j>=0;j--){const u=j/6;ctx.lineTo(nx+(.6+u*10)*k,SY(h+34+u*3+Math.sin(sim.t*6-u*4)*u*1.2))}ctx.closePath();ctx.fill();ctx.stroke()}
+ for(let n=T.isle(x0);n<=T.isle(x1);n++){const x=isleStart(n+1);if(x<x0-20||x>x1+20)continue;const h=T.h(x),nx=SX(x);
+  if(NL()){const fi=IM.nl_flag,fh=44*k,fw=fh*fi.width/fi.height;ctx.drawImage(fi,nx-.3785*fw,SY(h)-fh+.4*k,fw,fh);continue}
+  if(x<x0||x>x1)continue;ctx.fillStyle='#fff6e8';ctx.strokeStyle='#46262a';ctx.lineWidth=2;ctx.fillRect(nx-.6*k,SY(h+40),1.2*k,40*k);ctx.strokeRect(nx-.6*k,SY(h+40),1.2*k,40*k);ctx.fillStyle=pal(n+1)[5];ctx.beginPath();ctx.moveTo(nx+.6*k,SY(h+40));for(let j=1;j<=6;j++){const u=j/6;ctx.lineTo(nx+(.6+u*10)*k,SY(h+40-u*3+Math.sin(sim.t*6-u*4)*u*1.2))}for(let j=6;j>=0;j--){const u=j/6;ctx.lineTo(nx+(.6+u*10)*k,SY(h+34+u*3+Math.sin(sim.t*6-u*4)*u*1.2))}ctx.closePath();ctx.fill();ctx.stroke()}
  // previous best marker: dashed line + golden sign
  if(mode==='run'&&sim.bestX&&sim.bestX>x0-20&&sim.bestX<x1+20){const bx=sim.bestX,bh=T.h(bx),X=SX(bx),wave=Math.sin(sim.t*5)*.6;
   ctx.save();ctx.setLineDash([.9*k,.7*k]);ctx.strokeStyle=sim.passed?'rgba(255,210,60,.45)':'rgba(255,210,60,.95)';ctx.lineWidth=Math.max(2,.45*k);ctx.beginPath();ctx.moveTo(X,SY(bh));ctx.lineTo(X,0);ctx.stroke();ctx.restore();
