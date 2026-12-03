@@ -165,7 +165,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div class="logoWrap"><img class="logo" src="assets/logo.webp" alt="Emberwing"><div class="wingspot l"></div><div class="wingspot r"></div></div>
     <div id="endlessTag" class="out">★ Reverse mode</div>
     <div id="bestBadge"><span class="star">★</span><div><small>Best distance</small><span id="bestVal">0 m</span><span class="eb" id="bestEasy"></span></div></div>
-    <div class="modes"><button class="btn g mode" id="playEasy">Easy<small>No nightfall</small></button><button class="btn big mode" id="play">Hard<small>2× gems</small></button></div>
+    <div class="modes"><button class="btn g mode" id="playEasy">Easy<small>No speed death</small></button><button class="btn big mode" id="play">Hard<small>2× gems</small></button></div>
     <div class="row2"><button class="btn g" id="openShop">Upgrades</button><button class="btn p" id="openSkins">Dragons</button><button class="btn y" id="openAch">Trophies</button><button class="btn" id="install" style="display:none;background:#3ca0dc">Install</button></div>
     <div id="stats" class="out"></div>
     <div class="hint out">Hold (click, tap or Space) to dive · release to soar</div>
@@ -271,7 +271,7 @@ const pal=i=>PAL[(i-1)%PAL.length];
 let runEasy=false;let save={gems:0,best:0,up:{wings:0,dive:0,fire:0,sun:0,magnet:0},skins:{moss:true},skin:'moss',trails:{classic:true},trail:'classic'};
 try{const s=JSON.parse(localStorage.getItem('emberwing')||'null');if(s)save=Object.assign(save,s,{up:Object.assign(save.up,s.up||{})})}catch(e){}
 const store=()=>{try{localStorage.setItem('emberwing',JSON.stringify(save))}catch(e){}};
-if(!save.trails)save.trails={classic:true};save.ach=save.ach||{};save.rec=Object.assign({dist:0,hard:0,gems:0,height:0,spd:0,perf:0,fires:0,pots:0,isle:1},save.rec||{});save.st=Object.assign({runs:0,gemsTotal:0,distTotal:0},save.st||{});if(!save.trail)save.trail='classic';
+if(!save.trails)save.trails={classic:true};save.ach=save.ach||{};if(!save.easySwap){const a=save.bestEasy||0;save.bestEasy=save.bestRev||0;save.bestRev=a;save.easySwap=1}save.rec=Object.assign({dist:0,hard:0,gems:0,height:0,spd:0,perf:0,fires:0,pots:0,isle:1},save.rec||{});save.st=Object.assign({runs:0,gemsTotal:0,distTotal:0},save.st||{});if(!save.trail)save.trail='classic';
 if(!save.zeroGems){save.gems=0;save.zeroGems=true;store()}
 
 // ================================================================ audio (all synthesized, original)
@@ -442,12 +442,12 @@ document.addEventListener('fullscreenchange',()=>{fsIcon();resize()});document.a
 const iosLike=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),homeScreen=!!window.Capacitor||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 if(window.Capacitor||(!canFS&&!(iosLike&&!homeScreen))){$('fs').classList.add('hide');$('snd').style.right='calc(12px + env(safe-area-inset-right))';$('pauseBtn').style.right='calc(66px + env(safe-area-inset-right))'}
 sndIcon();
-// secret: hold a logo wing for 2 s to toggle Reverse mode (Easy swaps its death: nightfall instead of speed)
-function endlessUI(){const on=!!save.endless;document.querySelector('.logoWrap').classList.toggle('endless',on);$('endlessTag').classList.toggle('on',on);$('hudEndless').classList.toggle('on',on&&runEasy&&mode==='run');const sm=$('playEasy').querySelector('small');if(sm)sm.textContent=on?'No speed death':'No nightfall';refresh()}
+// secret: hold a logo wing for 2 s to toggle Reverse mode (Easy swaps its death: speed instead of nightfall)
+function endlessUI(){const on=!!save.endless;document.querySelector('.logoWrap').classList.toggle('endless',on);$('endlessTag').classList.toggle('on',on);$('hudEndless').classList.toggle('on',on&&runEasy&&mode==='run');const sm=$('playEasy').querySelector('small');if(sm)sm.textContent=on?'No nightfall':'No speed death';refresh()}
 function burstWing(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const d=document.createElement('div');d.textContent='✦';d.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;color:#ffd23c;font-size:${14+Math.random()*16}px;pointer-events:none;transition:transform .8s ease-out,opacity .8s;z-index:9`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${(Math.random()-.5)*160}px,${(Math.random()-.5)*120}px)`;d.style.opacity=0}));setTimeout(()=>d.remove(),900)}}
 document.querySelectorAll('.wingspot').forEach(el=>{let h=null;const stop=()=>{clearTimeout(h);h=null;el.classList.remove('hold')};
  el.addEventListener('pointerdown',e=>{e.preventDefault();audioInit();el.classList.add('hold');h=setTimeout(()=>{stop();save.endless=!save.endless;store();endlessUI();sfx('unlock');
-  toast(save.endless?'Reverse mode ON: in Easy, only nightfall ends a run':'Reverse mode OFF','#ffd23c');burstWing(el)},2000)});
+  toast(save.endless?'Reverse mode ON: in Easy, only running out of speed ends a run':'Reverse mode OFF','#ffd23c');burstWing(el)},2000)});
  ['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,stop));el.addEventListener('contextmenu',e=>e.preventDefault())});
 endlessUI();
 // PWA: offline cache + install button
@@ -509,9 +509,9 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  const hold=sim&&sim.intro?false:mode==='run'?(holdPtr||holdKeys>0):mode==='menu'?autopilot():false;
  if(mode!=='results'||!sim.ground){acc+=dt;while(acc>=1/120){step(1/120,hold);acc-=1/120}}
  if(mode==='run'){sim.fire=Math.max(0,sim.fire-dt);const isl=T.isle(sim.x);if(isl>sim.isle){sim.isle=isl;const bn=isleBonus(isl);sim.time+=bn;sim.maxT=Math.max(sim.maxT,sim.time);sfx('island');banner(`Island ${isl}`,`${pal(isl)[0]} · +${bn}s daylight`);const fx=isleStart(isl),fh=T.h(fx)+40;for(let i=0;i<40;i++)burst('conf',fx+Math.random()*4,fh-Math.random()*6,(Math.random()-.3)*40,Math.random()*30,1,['#ff6a6a','#ffd23c','#6ee6ff','#96e650','#c88cff'][i%5])}
-  if(!sim.intro&&(sim.time>0||runEasy)&&sim.ground&&sim.s<RUN.stallSpeed&&sim.fire<=0&&!REV()&&T.sl(sim.x)>.08)sim.stall+=dt;else sim.stall=0;
+  if(!sim.intro&&(sim.time>0||REV())&&sim.ground&&sim.s<RUN.stallSpeed&&sim.fire<=0&&!(runEasy&&!save.endless)&&T.sl(sim.x)>.08)sim.stall+=dt;else sim.stall=0;
   if(sim.stall>=RUN.stallTime)endRun('stall');
-  const was=sim.time>0;sim.time-=dt;if(runEasy&&!save.endless&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<24)||sim.night>RUN.nightGrace)endRun()}}
+  const was=sim.time>0;sim.time-=dt;if(REV()&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<24)||sim.night>RUN.nightGrace)endRun()}}
  if(mode==='results'&&sim.time<=0)sim.night+=dt;
  if(mode==='results'&&sim.ground){sim.zt-=dt;if(sim.zt<=0){sim.zt=.55;burst('z',sim.x+3*DS,sim.y+3*DS,1,5,.8+Math.random()*.5)}}
  if(mode==='run'&&sim.bestX&&!sim.passed&&sim.x>=sim.bestX){sim.passed=true;const bestNow=BEST();$('dist').classList.add('rec');$('hudBest').textContent='New record!';sfx('record');banner('New record!',`Past your best of ${bestNow} m`);const bh=T.h(sim.bestX);for(let i=0;i<50;i++)burst('conf',sim.bestX+Math.random()*3,bh+30-Math.random()*20,(Math.random()-.3)*45,Math.random()*35,1,['#ffd23c','#ff8c1e','#fff3b0','#ff6a6a','#6ee6ff'][i%5])}
