@@ -52,13 +52,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .btn.big{font-size:40px;padding:10px 56px}
 .modes{display:flex;gap:14px;align-items:stretch}.btn.mode{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;padding:8px 34px;line-height:1.05}.btn.mode small{font-size:15px;opacity:.92;margin-top:2px}#bestBadge .eb{font-size:.55em;color:#8c5a28;display:block;margin-top:1px}
-.btn.g{background:var(--green)}.btn.p{background:var(--purple)}.btn.y{background:#ffc83c;color:var(--ink);text-shadow:none}
+.btn.g{background:var(--green)}.btn.p{background:var(--purple)}
+.up img.gi,.ach img.gi{width:auto!important;filter:none!important}
+.gi{height:.95em;width:auto;vertical-align:-.16em;margin:0 .08em}.si{height:1.05em;width:auto;vertical-align:-.2em;margin-left:.1em}.btn.y{background:#ffc83c;color:var(--ink);text-shadow:none}
 .ach{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:6px 10px;margin-bottom:6px}
-.ach.done{background:#fff4c8;border-color:#e8b432}.ach .aI{font-size:30px;text-align:center;filter:grayscale(1) opacity(.45)}.ach.done .aI{filter:none}
+.ach.done{background:#fff4c8;border-color:#e8b432}.ach .aI{font-size:30px;text-align:center;filter:grayscale(1) opacity(.45)}.ach.done .aI,.ach.some .aI{filter:none}
 .ach small{display:block;font-size:13px;color:#8c645a}.ach .bar{height:8px;border-radius:4px;background:#e6cdb4;margin-top:4px;overflow:hidden}.ach .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9a3c,#ffd23c)}
 .ach .rw{font-weight:700;color:#1a9bbf;white-space:nowrap}.ach.done .rw{color:#5aa050}
 #achPop{position:absolute;top:calc(64px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:40;display:flex;gap:10px;align-items:center;background:#fff8e8;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 var(--ink);transform:translateX(130%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
-#achPop.on{transform:none}#achPop .aIc{font-size:30px}#achPop b{display:block;color:var(--ink);font-size:17px}#achPop small{color:#1a9bbf;font-weight:700;font-size:14px}.btn.r{background:#f06e5a}
+#achPop.on{transform:none}#achPop .aIc{width:38px;height:38px}.ach .stars{white-space:nowrap}.ach .st{width:15px;height:15px;vertical-align:-2px;fill:#e0cdb8;stroke:#a88468;stroke-width:1.5}.ach .st.on{fill:#ffc83c;stroke:#46262a}
+#achPop .aIc svg,.ach .aI svg{width:100%;height:100%;display:block}.ach .aI{width:40px;height:40px}#achPop b{display:block;color:var(--ink);font-size:17px}#achPop small{color:#1a9bbf;font-weight:700;font-size:14px}.btn.r{background:#f06e5a}
 .btn.gem{background:var(--gem);color:var(--ink);text-shadow:none;font-size:20px;padding:6px 14px;min-height:44px;white-space:nowrap}
 .btn.off{background:#c8c8d2}
 .row2{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
@@ -100,8 +103,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .res p{margin:6px 0;font-size:20px}
 #tut{position:absolute;left:0;right:0;top:36%;z-index:30;display:none;flex-direction:column;align-items:center;gap:6px;pointer-events:none;text-align:center}
 #tut.on{display:flex}#tut .tTxt{font-size:clamp(26px,5vw,44px);color:#fff}#tut .tSub{font-size:clamp(15px,2.6vw,21px);color:#fff3b0;max-width:80vw}
-#tut .tHand{position:relative;font-size:clamp(40px,7vw,64px);line-height:1;filter:drop-shadow(0 4px 0 rgba(70,38,42,.6))}
-#tut .tRing{position:absolute;left:50%;top:6%;width:1.1em;height:1.1em;margin-left:-.55em;border:4px solid #fff;border-radius:50%;opacity:0}
+#tut .tHand{position:relative;width:clamp(44px,7vw,64px);height:clamp(58px,9.2vw,84px);filter:drop-shadow(0 4px 0 rgba(70,38,42,.6))}
+#tut .hand{width:100%;height:100%;display:block}#tut .tRing{position:absolute;left:46%;top:-4%;width:48px;height:48px;margin-left:-24px;margin-top:-14px;border:4px solid #fff;border-radius:50%;opacity:0}
 #tut.hold .tHand{animation:tPress 1s ease-in-out infinite}#tut.hold .tRing{animation:tRing 1s ease-out infinite}
 #tut.release .tHand{animation:tLift 1s ease-in-out infinite}#tut.info .tHand{display:none}
 @keyframes tPress{0%,100%{transform:translateY(-14px)}40%,70%{transform:translateY(6px)}}@keyframes tRing{0%,35%{opacity:0;transform:scale(.3)}45%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}
@@ -171,7 +174,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div id="gems" class="out"><img src="assets/gem.webp" alt=""><span id="gemN">0</span></div>
   </div>
   <div id="vig"></div><div id="pops"></div><div id="banner"><b></b><span></span></div>
-  <div id="tut"><div class="tHand"><span class="tRing"></span>👆</div><div class="tTxt out"></div><div class="tSub out"></div></div>
+  <div id="tut"><div class="tHand"><span class="tRing"></span><svg class="hand" viewBox="0 0 64 84" aria-hidden="true"><g fill="#fff3e0" stroke="#46262a" stroke-width="3.5" stroke-linejoin="round"><rect x="11" y="44" width="16" height="13" rx="6.5" transform="rotate(-28 19 50)"/><rect x="16" y="38" width="38" height="38" rx="14"/><rect x="22" y="4" width="15" height="46" rx="7.5"/><path d="M38 40a6.5 6.5 0 0 1 13 0v6" fill="none"/><path d="M46 44a6 6 0 0 1 9 1v6" fill="none"/></g><path d="M25 12h9" stroke="#e8cdb4" stroke-width="3" stroke-linecap="round"/></svg></div><div class="tTxt out"></div><div class="tSub out"></div></div>
   <button class="btn" id="tutSkip">Skip tutorial</button>
   <div id="menu" class="screen">
     <div class="logoWrap"><img class="logo" src="assets/logo.webp" alt="Emberwing"><div class="wingspot l"></div><div class="wingspot r"></div></div>
@@ -202,7 +205,7 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
     <div id="achList"></div>
     <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
   </div></div>
-  <div id="achPop"><div class="aIc">🏆</div><div><b></b><small></small></div></div>
+  <div id="achPop"><div class="aIc"><svg class="trophy" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f0a020"/></linearGradient></defs><g stroke="#46262a" stroke-width="3.5" stroke-linejoin="round"><path d="M18 12c-9 0-11 4-11 8 0 7 7 12 14 12" fill="none"/><path d="M46 12c9 0 11 4 11 8 0 7-7 12-14 12" fill="none"/><path d="M16 6h32v14c0 10-7 17-16 17s-16-7-16-17z" fill="url(#tg)"/><rect x="28" y="37" width="8" height="9" fill="#f0a020"/><rect x="18" y="46" width="28" height="10" rx="3" fill="#c87828"/></g><path d="M22 11v9c0 4 2 8 5 10" stroke="#fff6c8" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div><div><b></b><small></small></div></div>
   <div id="pause" class="screen"><div class="panel res">
     <h2 class="out" style="color:#ff8a3c">Paused</h2>
     <p id="pInfo" style="font-size:16px;color:#8c645a"></p>
@@ -232,6 +235,11 @@ html.native #install,html.native #fs,html.native #iosfs{display:none!important}
 <script>
 {
 const $=id=>document.getElementById(id);
+let tutS=null; // tutorial state (null when not running)
+// text with the gem / sun pictures in place of the ◆ and ☀ markers
+const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GEM='<img class="gi" src="assets/gem.webp" alt="gems">',SUN='<img class="si" src="assets/icon_sun.webp" alt="">';
+const ico=t=>escH(t).replace(/◆/g,GEM).replace(/☀/g,SUN);
 const cv=$('c'),ctx=cv.getContext('2d');
 // ---------------------------------------------------------------- config (same as the Roblox build)
 const P={g:85,dive:2.4,glide:.6,drag:.004,fric:.02,min:18,max:190,start:55,good:.44,bump:.72};
@@ -252,31 +260,41 @@ const TRAILS=[{id:'classic',name:'Classic',d:"Your dragon's own colour",cost:0,s
  {id:'rainbow',name:'Rainbow',d:'Every colour at once',cost:2000,sw:'linear-gradient(90deg,#ff5a5a,#ffd23c,#5adc8c,#5ab4ff,#b478ff)'}];
 // achievements: key = run record (best value in a single run) or lifetime stat
 const ACH=[
- {id:'d500',name:'Takeoff',d:'Fly 500 m in one run',key:'dist',goal:500,r:25},
- {id:'d1000',name:'Cloud Cruiser',d:'Fly 1,000 m in one run',key:'dist',goal:1000,r:50},
- {id:'d2000',name:'Sky Marathon',d:'Fly 2,000 m in one run',key:'dist',goal:2000,r:100},
- {id:'d3500',name:'Horizon Chaser',d:'Fly 3,500 m in one run',key:'dist',goal:3500,r:200},
- {id:'d5000',name:'Legend of the Sky',d:'Fly 5,000 m in one run',key:'dist',goal:5000,r:400},
- {id:'h1000',name:'Hardened Wings',d:'Fly 1,000 m on Hard',key:'hard',goal:1000,r:100},
- {id:'h2500',name:'Dragon Master',d:'Fly 2,500 m on Hard',key:'hard',goal:2500,r:300},
- {id:'g10',name:'Shiny!',d:'Get 10 gems in one run',key:'gems',goal:10,r:20},
- {id:'g30',name:'Treasure Hunter',d:'Get 30 gems in one run',key:'gems',goal:30,r:60},
- {id:'g60',name:"Dragon's Hoard",d:'Get 60 gems in one run',key:'gems',goal:60,r:150},
- {id:'up30',name:'Up, Up!',d:'Fly 30 m above the ground',key:'height',goal:30,r:20},
- {id:'up60',name:'Cloud Toucher',d:'Fly 60 m above the ground',key:'height',goal:60,r:60},
- {id:'up90',name:'Stratosphere',d:'Fly 90 m above the ground',key:'height',goal:90,r:150},
- {id:'spd',name:'Speed Demon',d:'Hit top speed during a Fire Rush',key:'spd',goal:225,r:80,hide:1},
- {id:'p3',name:'Smooth Operator',d:'3 Perfect slides in one run',key:'perf',goal:3,r:30},
- {id:'p10',name:'Flawless',d:'10 Perfect slides in one run',key:'perf',goal:10,r:120},
- {id:'f3',name:'On Fire',d:'3 Fire Rushes in one run',key:'fires',goal:3,r:60},
- {id:'pot1',name:'Fire Brew',d:'Drink a fire potion',key:'pots',goal:1,r:20},
- {id:'pot3',name:'Potion Master',d:'Drink 3 potions in one run',key:'pots',goal:3,r:80},
- {id:'i3',name:'Island Hopper',d:'Reach Island 3',key:'isle',goal:3,r:80},
- {id:'i5',name:'Volcano Bound',d:'Reach Island 5',key:'isle',goal:5,r:250},
- {id:'runs25',name:'Regular',d:'Play 25 runs',key:'runs',goal:25,r:50},
- {id:'gt1000',name:'Collector',d:'Collect 1,000 gems in total',key:'gemsTotal',goal:1000,r:100},
- {id:'km50',name:'Frequent Flyer',d:'Fly 50 km in total',key:'distTotal',goal:50000,r:200},
- {id:'dragons',name:'Dragon Keeper',d:'Own all 5 dragons',key:'dragons',goal:5,r:300}];
+ {id:'d500',g:'dist',name:'Takeoff',d:'Fly 500 m in one run',key:'dist',goal:500,r:25},
+ {id:'d1000',g:'dist',name:'Cloud Cruiser',d:'Fly 1,000 m in one run',key:'dist',goal:1000,r:50},
+ {id:'d2000',g:'dist',name:'Sky Marathon',d:'Fly 2,000 m in one run',key:'dist',goal:2000,r:100},
+ {id:'d3500',g:'dist',name:'Horizon Chaser',d:'Fly 3,500 m in one run',key:'dist',goal:3500,r:200},
+ {id:'d5000',g:'dist',name:'Legend of the Sky',d:'Fly 5,000 m in one run',key:'dist',goal:5000,r:400},
+ {id:'h1000',g:'hard',name:'Hardened Wings',d:'Fly 1,000 m on Hard',key:'hard',goal:1000,r:100},
+ {id:'h2500',g:'hard',name:'Dragon Master',d:'Fly 2,500 m on Hard',key:'hard',goal:2500,r:300},
+ {id:'g10',g:'gems',name:'Shiny!',d:'Get 10 gems in one run',key:'gems',goal:10,r:20},
+ {id:'g30',g:'gems',name:'Treasure Hunter',d:'Get 30 gems in one run',key:'gems',goal:30,r:60},
+ {id:'g60',g:'gems',name:"Dragon's Hoard",d:'Get 60 gems in one run',key:'gems',goal:60,r:150},
+ {id:'up30',g:'height',name:'Up, Up!',d:'Fly 30 m above the ground',key:'height',goal:30,r:20},
+ {id:'up60',g:'height',name:'Cloud Toucher',d:'Fly 60 m above the ground',key:'height',goal:60,r:60},
+ {id:'up90',g:'height',name:'Stratosphere',d:'Fly 90 m above the ground',key:'height',goal:90,r:150},
+ {id:'p3',g:'perf',name:'Smooth Operator',d:'3 Perfect slides in one run',key:'perf',goal:3,r:30},
+ {id:'p10',g:'perf',name:'Flawless',d:'10 Perfect slides in one run',key:'perf',goal:10,r:120},
+ {id:'f3',g:'fires',name:'On Fire',d:'3 Fire Rushes in one run',key:'fires',goal:3,r:60},
+ {id:'f6',g:'fires',name:'Inferno',d:'6 Fire Rushes in one run',key:'fires',goal:6,r:150},
+ {id:'pot1',g:'pots',name:'Fire Brew',d:'Drink a fire potion',key:'pots',goal:1,r:20},
+ {id:'pot3',g:'pots',name:'Potion Master',d:'Drink 3 potions in one run',key:'pots',goal:3,r:80},
+ {id:'i3',g:'isle',name:'Island Hopper',d:'Reach Island 3',key:'isle',goal:3,r:80},
+ {id:'i5',g:'isle',name:'Volcano Bound',d:'Reach Island 5',key:'isle',goal:5,r:250},
+ {id:'runs10',g:'runs',name:'Getting Started',d:'Play 10 runs',key:'runs',goal:10,r:20},
+ {id:'runs25',g:'runs',name:'Regular',d:'Play 25 runs',key:'runs',goal:25,r:50},
+ {id:'runs100',g:'runs',name:'Sky Veteran',d:'Play 100 runs',key:'runs',goal:100,r:200},
+ {id:'gt500',g:'gemsTotal',name:'Pocket Change',d:'Collect 500 gems in total',key:'gemsTotal',goal:500,r:50},
+ {id:'gt1000',g:'gemsTotal',name:'Collector',d:'Collect 1,000 gems in total',key:'gemsTotal',goal:1000,r:100},
+ {id:'gt5000',g:'gemsTotal',name:'Treasure Vault',d:'Collect 5,000 gems in total',key:'gemsTotal',goal:5000,r:300},
+ {id:'km10',g:'distTotal',name:'Weekend Flyer',d:'Fly 10 km in total',key:'distTotal',goal:10000,r:50},
+ {id:'km50',g:'distTotal',name:'Frequent Flyer',d:'Fly 50 km in total',key:'distTotal',goal:50000,r:200},
+ {id:'km200',g:'distTotal',name:'Globetrotter',d:'Fly 200 km in total',key:'distTotal',goal:200000,r:500},
+ {id:'dr3',g:'dragons',name:'Dragon Friend',d:'Own 3 dragons',key:'dragons',goal:3,r:100},
+ {id:'dragons',g:'dragons',name:'Dragon Keeper',d:'Own all 5 dragons',key:'dragons',goal:5,r:300},
+ {id:'spd',g:'spd',name:'Speed Demon',d:'Hit top speed during a Fire Rush',key:'spd',goal:225,r:80,hide:1}];
+// one card per group, like a trophy that levels up (stars = tiers done)
+const ACHG={dist:'Long Flight',hard:'Hard as Scales',gems:'Gem Hunter',height:'High Flyer',perf:'Perfectionist',fires:'Fire Starter',pots:'Alchemist',isle:'Explorer',runs:'Dedication',gemsTotal:'Collector',distTotal:'Frequent Flyer',dragons:'Dragon Keeper',spd:'Speed Demon'};
 const PAL=[['Meadow Isle','#78d25a','#c48c5a','#aa7348','#8fb6cf','#62a878'],['Blossom Isle','#ffd2e4','#c87896','#b06482','#be9fdc','#dc78aa'],['Desert Isle','#fad778','#ebaa5a','#d28c46','#e6b496','#d7965a'],['Frost Isle','#f0faff','#8cbee6','#6ea0d2','#aac8eb','#96bee1'],['Volcano Isle','#7a6a6a','#5a3c3c','#462d2d','#966450','#783c32']];
 const pal=i=>PAL[(i-1)%PAL.length];
 // ---------------------------------------------------------------- save (this browser only)
@@ -423,13 +441,13 @@ const autopilot=()=>{const sl=T.sl(sim.x+6);return sl<-.05&&(sim.ground||sim.y-T
 // ---------------------------------------------------------------- particles
 function burst(type,x,y,vx,vy,size,col){parts.push({type,x,y,vx,vy,col,life:0,max:type==='wind'?.32:type==='spark'?.6:type==='flame'?.3:type==='conf'?2.2:type==='z'?1.8:.55,size:size||(type==='puff'?1.2+Math.random():1),rot:Math.random()*6})}
 // ---------------------------------------------------------------- UI
-const pops=$('pops');function pop(t,col,size){const d=document.createElement('div');d.className='pop out';d.textContent=t;d.style.color=col;d.style.fontSize=Math.min(size,innerWidth/9)+'px';pops.appendChild(d);setTimeout(()=>d.remove(),1200)}
+const pops=$('pops');function pop(t,col,size){const d=document.createElement('div');d.className='pop out';d.innerHTML=ico(t);d.style.color=col;d.style.fontSize=Math.min(size,innerWidth/9)+'px';pops.appendChild(d);setTimeout(()=>d.remove(),1200)}
 const screens=['menu','shop','skins','results','pause','ach'];function show(id){screens.forEach(s=>$(s).classList.toggle('on',s===id));$('hud').style.display=id?'none':'block'}
 function toast(msg,col){const t=$('toast');t.textContent=msg||'Not enough gems!';t.style.color=col||'#ff7864';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1300)}
 function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textContent=save.best>0?save.best+' m':'No record yet';{const eb=save.endless?save.bestRev:save.bestEasy;$('bestEasy').textContent=eb>0?(save.endless?'Easy (Reverse): ':'Easy: ')+eb+' m':''}document.querySelectorAll('.wal').forEach(e=>e.textContent=save.gems);
- $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':'◆ '+c}</button></div>`}).join('');
- $('trailList').innerHTML=TRAILS.map(t=>{const own=save.trails[t.id],eq=save.trail===t.id;return`<div class="up"><div class="tsw" style="background:${t.sw}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-trail="${t.id}">${eq?'Equipped':own?'Equip':'◆ '+t.cost}</button></div>`}).join('');
- $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}"><div class="por" style="background-image:url(assets/dragon_${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':'◆ '+s.cost}</button></div>`}).join('')}
+ $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':GEM+' '+c}</button></div>`}).join('');
+ $('trailList').innerHTML=TRAILS.map(t=>{const own=save.trails[t.id],eq=save.trail===t.id;return`<div class="up"><div class="tsw" style="background:${t.sw}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-trail="${t.id}">${eq?'Equipped':own?'Equip':GEM+' '+t.cost}</button></div>`}).join('');
+ $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}"><div class="por" style="background-image:url(assets/dragon_${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();if(b.id!=='snd')sfx('click');
  if(b.id==='fs'){if(!canFS){$('iosfs').classList.add('on');return}fsEl()?exitFS():enterFS();return}
  if(b.id==='iosfsClose'){$('iosfs').classList.remove('on');return}
@@ -477,40 +495,41 @@ function doInstall(){if(installEvt){installEvt.prompt();installEvt.userChoice.fi
  else if(isIOS)toast('Tap Share, then "Add to Home Screen"','#ffd23c')}
 function achVal(a){return a.key==='dragons'?SKINS.filter(x=>save.skins[x.id]).length:(a.key in save.st?save.st[a.key]:save.rec[a.key])||0}
 const achQ=[];let achBusy=false;
-function achShow(){if(achBusy||!achQ.length)return;achBusy=true;const a=achQ.shift(),e=$('achPop');e.querySelector('b').textContent=a.name;e.querySelector('small').textContent=`Trophy unlocked · +${a.r} gems`;e.classList.add('on');sfx('unlock');setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{achBusy=false;achShow()},400)},2300)}
+function achShow(){if(achBusy||!achQ.length)return;achBusy=true;const a=achQ.shift(),e=$('achPop');const tiers=ACH.filter(x=>x.g===a.g),n=tiers.indexOf(a)+1;e.querySelector('b').textContent=`${ACHG[a.g]}${tiers.length>1?' · Level '+n:''}`;e.querySelector('small').innerHTML=`${escH(a.name)} · +${a.r} ${GEM}`;e.classList.add('on');sfx('unlock');setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{achBusy=false;achShow()},400)},2300)}
 function checkAch(){let got=false;for(const a of ACH){if(save.ach[a.id]||achVal(a)<a.goal)continue;save.ach[a.id]=1;save.gems+=a.r;achQ.push(a);got=true}if(got){store();refresh();achShow()}}
 // best values reached in this run (only ever go up)
 function trackRun(){const r=save.rec,d=Math.max(0,Math.floor(sim.x/3));r.dist=Math.max(r.dist,d);if(!runEasy)r.hard=Math.max(r.hard,d);r.gems=Math.max(r.gems,sim.gems);
  if(!sim.intro&&!sim.ground)r.height=Math.max(r.height,Math.floor((sim.y-T.h(sim.x))/3));r.spd=Math.max(r.spd,Math.hypot(sim.vx,sim.vy));r.perf=Math.max(r.perf,sim.tiers['Perfect!']||0);r.fires=Math.max(r.fires,sim.fires||0);r.pots=Math.max(r.pots,sim.pots||0);r.isle=Math.max(r.isle,sim.isle)}
-function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').textContent=`${n} / ${ACH.length} unlocked`;
- $('achList').innerHTML=ACH.map(a=>{const done=!!save.ach[a.id],v=Math.min(achVal(a),a.goal),pc=Math.round(100*v/a.goal),secret=a.hide&&!done;
-  const fmt=x=>a.key==='spd'?'':x>=1000?x.toLocaleString('en'):x;
-  return`<div class="ach ${done?'done':''}"><div class="aI">🏆</div><div><b>${secret?'???':a.name}</b><small>${secret?'A secret trophy':a.d}</small>${done||a.key==='spd'?'':`<div class="bar"><i style="width:${pc}%"></i></div><small>${fmt(Math.floor(v))} / ${fmt(a.goal)}</small>`}</div><div class="rw">${done?'✓':'◆ '+a.r}</div></div>`}).join('')}
-// ---------------------------------------------------------------- first-run tutorial
-// Like an endless-runner tutorial: the game slows down at the right moments and waits for the right input.
-// Nothing can end the run while it's on; afterwards the normal rules apply.
-let tut=null;
-function tutShow(kind,txt,sub){const e=$('tut');e.className='on '+kind;e.querySelector('.tTxt').textContent=txt;e.querySelector('.tSub').textContent=sub||''}
+const TROPHY_SVG=id=>`<svg class="trophy" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f0a020"/></linearGradient></defs><g stroke="#46262a" stroke-width="3.5" stroke-linejoin="round"><path d="M18 12c-9 0-11 4-11 8 0 7 7 12 14 12" fill="none"/><path d="M46 12c9 0 11 4 11 8 0 7-7 12-14 12" fill="none"/><path d="M16 6h32v14c0 10-7 17-16 17s-16-7-16-17z" fill="url(#tg${id})"/><rect x="28" y="37" width="8" height="9" fill="#f0a020"/><rect x="18" y="46" width="28" height="10" rx="3" fill="#c87828"/></g><path d="M22 11v9c0 4 2 8 5 10" stroke="#fff6c8" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const STAR=on=>`<svg class="st ${on?'on':''}" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>`;
+function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').textContent=`${n} / ${ACH.length} levels done`;
+ const groups=[...new Set(ACH.map(a=>a.g))];
+ $('achList').innerHTML=groups.map(g=>{const tiers=ACH.filter(a=>a.g===g),done=tiers.filter(a=>save.ach[a.id]).length,next=tiers.find(a=>!save.ach[a.id]),all=!next,secret=tiers[0].hide&&!done;
+  const a=next||tiers[tiers.length-1],v=Math.min(achVal(a),a.goal),pc=Math.round(100*v/a.goal),fmt=x=>x>=1000?x.toLocaleString('en'):x;
+  const stars=tiers.map((_,i)=>STAR(i<done)).join('');
+  return`<div class="ach ${all?'done':''} ${done?'some':''}"><div class="aI">${TROPHY_SVG(g)}</div><div><b>${secret?'???':ACHG[g]}</b> <span class="stars">${stars}</span><small>${secret?'A secret trophy':all?'Completed: '+escH(a.d):escH(a.d)}</small>${all||a.key==='spd'?'':`<div class="bar"><i style="width:${pc}%"></i></div><small>${fmt(Math.floor(v))} / ${fmt(a.goal)}</small>`}</div><div class="rw">${all?'✓':GEM+' '+a.r}</div></div>`}).join('')}
+
+function tutShow(kind,txt,sub){const e=$('tut');e.className='on '+kind;e.querySelector('.tTxt').innerHTML=ico(txt);e.querySelector('.tSub').innerHTML=ico(sub||'')}
 function tutHide(){$('tut').className=''}
-function tutStart(){tut={step:'wait',loops:0,scale:1,t:0};$('tutSkip').classList.add('on')}
-function tutEnd(skipped){tut=null;tutHide();$('tutSkip').classList.remove('on');save.tut=1;store();if(!skipped&&mode==='run'){banner('You got it!','Now fly as far as you can');sfx('unlock')}}
-function tutFrame(dt){if(!tut||mode!=='run'||paused)return dt;const holding=holdPtr||holdKeys>0;tut.t+=dt;let want=1;
+function tutStart(){tutS={step:'wait',loops:0,scale:1,t:0};$('tutSkip').classList.add('on')}
+function tutEnd(skipped){tutS=null;tutHide();$('tutSkip').classList.remove('on');save.tut=1;store();if(!skipped&&mode==='run'){banner('You got it!','Now fly as far as you can');sfx('unlock')}}
+function tutFrame(dt){if(!tutS||mode!=='run'||paused)return dt;const holding=holdPtr||holdKeys>0;tutS.t+=dt;let want=1;
  const air=!sim.ground&&!sim.intro,ahead=T.sl(sim.x+18),here=T.sl(sim.x);
- switch(tut.step){
-  case 'wait': if(tut.t>1.3&&air&&sim.vy<0&&ahead<-.15){tut.step='dive';tut.t=0}break;
-  case 'dive': want=holding?1:.12;tutShow('hold','HOLD to dive',tut.loops?'Dive onto the downhill again':'Dive down onto the downhill to pick up speed');if(holding||sim.ground){tut.step='slide';tut.t=0}break;
-  case 'slide': tutShow('info','Keep holding…','Slide down the hill');if(sim.ground&&here>-.08&&sim.x>RUN.startX+40){tut.step='release';tut.t=0}break;
-  case 'release': want=holding?.12:1;tutShow('release','LET GO',"Release at the bottom so you fly off the next hilltop");if(!holding){tut.step='fly';tut.t=0}break;
-  case 'fly': tutShow('info',tut.loops?'Great!':'Nice launch!',tut.loops?'Land on downhills at a matching angle for Good and Perfect boosts':'Hold again as you start falling');if((air&&sim.vy<0&&ahead<-.15&&tut.t>.6)||tut.t>6){tut.loops++;tut.step=tut.loops>=2?'tips':'dive';tut.t=0}break;
-  case 'tips': tutShow('info','Collect gems ◆ and potions',!runEasy?'Reach new islands before the sun sets ☀ and don\'t run out of speed':REV()?'Don\'t run out of speed!':'Reach new islands before the sun sets ☀');if(tut.t>4.5){tutEnd(false);return dt}break}
- tut.scale+=(want-tut.scale)*Math.min(1,dt*8);return dt*tut.scale}
+ switch(tutS.step){
+  case 'wait': if(tutS.t>1.3&&air&&sim.vy<0&&ahead<-.15){tutS.step='dive';tutS.t=0}break;
+  case 'dive': want=holding?1:.12;tutShow('hold','HOLD to dive',tutS.loops?'Dive onto the downhill again':'Dive down onto the downhill to pick up speed');if(holding||sim.ground){tutS.step='slide';tutS.t=0}break;
+  case 'slide': tutShow('info','Keep holding…','Slide down the hill');if(sim.ground&&here>-.08&&sim.x>RUN.startX+40){tutS.step='release';tutS.t=0}break;
+  case 'release': want=holding?.12:1;tutShow('release','LET GO',"Release at the bottom so you fly off the next hilltop");if(!holding){tutS.step='fly';tutS.t=0}break;
+  case 'fly': tutShow('info',tutS.loops?'Great!':'Nice launch!',tutS.loops?'Land on downhills at a matching angle for Good and Perfect boosts':'Hold again as you start falling');if((air&&sim.vy<0&&ahead<-.15&&tutS.t>.6)||tutS.t>6){tutS.loops++;tutS.step=tutS.loops>=2?'tips':'dive';tutS.t=0}break;
+  case 'tips': tutShow('info','Collect gems ◆ and potions ',!runEasy?'Reach new islands before the sun sets ☀ and don\'t run out of speed':REV()?'Don\'t run out of speed!':'Reach new islands before the sun sets ☀');if(tutS.t>4.5){tutEnd(false);return dt}break}
+ tutS.scale+=(want-tutS.scale)*Math.min(1,dt*8);return dt*tutS.scale}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
-function startRun(easy){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');mode='run';show(null);if(!save.tut)tutStart();else if(tut)tutEnd(true);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
+function startRun(easy){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');mode='run';show(null);if(!save.tut)tutStart();else if(tutS)tutEnd(true);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
 let paused=false;
 function setPause(on){if(on&&mode!=='run')return;if(on===paused)return;paused=on;if(on)tutHide();holdPtr=false;holdKeys=0;if(on){$('pInfo').textContent=`${Math.max(0,Math.floor(sim.x/3))} m · ${sim.gems} gems`+(runEasy?' · Easy':' · Hard');show('pause');try{AU.ctx&&AU.ctx.suspend()}catch(e){}}else{show(null);last=performance.now();try{AU.ctx&&AU.ctx.resume()}catch(e){}}}
-function toMenu(){if(tut)tutEnd(true);if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
+function toMenu(){if(tutS)tutEnd(true);if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
 function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;trackRun();save.st.runs++;save.st.distTotal+=dist;save.st.gemsTotal+=sim.gems;if(nb){if(REV())save.bestRev=dist;else if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();checkAch();
  $('rDist').textContent='0 m';$('rBest').textContent=nb?'★ New best! ★':'Best: '+BEST()+' m';$('rGems').textContent='+'+earned+' gems'+(runEasy?'':' (2× Hard)');$('rInfo').textContent=`Islands: ${sim.isle} · Perfect ${sim.tiers['Perfect!']||0} · Good ${sim.tiers['Good!']||0} · Nice ${sim.tiers['Nice']||0}`;if(reason==='stall'){pop('Out of steam!','#ff8c78',50);sim.shake=.25;sfx('steam')}else{pop('Zzz…','#c8c0ff',44);sfx('sleep')}setTimeout(()=>{if(mode!=='results')return;show('results');const t0=performance.now(),tick=n=>{const p=Math.min(1,(n-t0)/900),e=1-(1-p)**3;$('rDist').textContent=Math.round(dist*e)+' m';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1900)}
 // ---------------------------------------------------------------- input
@@ -540,8 +559,8 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  if(mode!=='results'||!sim.ground){acc+=dt;while(acc>=1/120){step(1/120,hold);acc-=1/120}}
  if(mode==='run'){sim.fire=Math.max(0,sim.fire-dt);const isl=T.isle(sim.x);if(isl>sim.isle){sim.isle=isl;const bn=isleBonus(isl);sim.time+=bn;sim.maxT=Math.max(sim.maxT,sim.time);sfx('island');banner(`Island ${isl}`,`${pal(isl)[0]} · +${bn}s daylight`);const fx=isleStart(isl),fh=T.h(fx)+40;for(let i=0;i<40;i++)burst('conf',fx+Math.random()*4,fh-Math.random()*6,(Math.random()-.3)*40,Math.random()*30,1,['#ff6a6a','#ffd23c','#6ee6ff','#96e650','#c88cff'][i%5])}
   if(!sim.intro&&(sim.time>0||REV())&&sim.ground&&sim.s<RUN.stallSpeed&&sim.fire<=0&&!(runEasy&&!save.endless)&&T.sl(sim.x)>.08)sim.stall+=dt;else sim.stall=0;
-  if(sim.stall>=RUN.stallTime&&!tut)endRun('stall');
-  const was=sim.time>0;if(!tut)sim.time-=dt;if(REV()&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<24)||sim.night>RUN.nightGrace)endRun()}}
+  if(sim.stall>=RUN.stallTime&&!tutS)endRun('stall');
+  const was=sim.time>0;if(!tutS)sim.time-=dt;if(REV()&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<24)||sim.night>RUN.nightGrace)endRun()}}
  if(mode==='results'&&sim.time<=0)sim.night+=dt;
  if(mode==='results'&&sim.ground){sim.zt-=dt;if(sim.zt<=0){sim.zt=.55;burst('z',sim.x+3*DS,sim.y+3*DS,1,5,.8+Math.random()*.5)}}
  if(mode==='run'&&sim.bestX&&!sim.passed&&sim.x>=sim.bestX){sim.passed=true;const bestNow=BEST();$('dist').classList.add('rec');$('hudBest').textContent='New record!';sfx('record');banner('New record!',`Past your best of ${bestNow} m`);const bh=T.h(sim.bestX);for(let i=0;i<50;i++)burst('conf',sim.bestX+Math.random()*3,bh+30-Math.random()*20,(Math.random()-.3)*45,Math.random()*35,1,['#ffd23c','#ff8c1e','#fff3b0','#ff6a6a','#6ee6ff'][i%5])}
