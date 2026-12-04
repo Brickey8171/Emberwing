@@ -475,6 +475,7 @@ html.nl .lbr.g1 b{color:#c98a12}html.nl .lbr.me .n{color:#2f7a1f}
 /* upgrades: cards with a ring around the icon */
 html.nl #upList .up{padding:10px 12px;grid-template-columns:58px minmax(0,1fr);align-items:center}
 html.nl #upList .up img{width:58px;height:58px;padding:7px;background:url(assets/ui/ring.webp) center/contain no-repeat;box-sizing:border-box;filter:none}
+#achList small.tot{font-weight:700;color:#2f7a1f}
 html.nl #upList .up .btn{grid-column:1/-1;min-height:28px;font-size:16px}
 html.nl .btn img.gi{width:20px!important;height:20px!important;margin:0 2px 0 0}
 html.nl .pips{gap:2px}
@@ -946,6 +947,9 @@ function checkAch(){let got=false;for(const a of ACH){if(save.ach[a.id]||achVal(
 // best values reached in this run (only ever go up)
 function trackRun(){const r=save.rec,d=Math.max(0,Math.floor(sim.x/3));r.dist=Math.max(r.dist,d);if(!runEasy)r.hard=Math.max(r.hard,d);r.gems=Math.max(r.gems,sim.gems);
  if(!sim.intro&&!sim.ground)r.height=Math.max(r.height,Math.floor((sim.y-T.h(sim.x))/3));r.spd=Math.max(r.spd,Math.hypot(sim.vx,sim.vy));r.perf=Math.max(r.perf,sim.tiers['Perfect!']||0);r.fires=Math.max(r.fires,sim.fires||0);r.pots=Math.max(r.pots,sim.pots||0);r.isle=Math.max(r.isle,sim.isle)}
+// after the last level, a trophy keeps showing your running total or best, like Clash of Clans
+const ACHT={dist:v=>`Best: ${fx(v)} m`,hard:v=>`Best on Hard: ${fx(v)} m`,gems:v=>`Best: ${fx(v)} gems in one run`,height:v=>`Best: ${fx(v)} m high`,perf:v=>`Best: ${fx(v)} Perfect slides in one run`,fires:v=>`Best: ${fx(v)} Fire Rushes in one run`,pots:v=>`Best: ${fx(v)} potions in one run`,isle:v=>`Furthest: Island ${fx(v)}`,runs:v=>`Total: ${fx(v)} runs played`,gemsTotal:v=>`Total: ${fx(v)} gems collected`,distTotal:v=>`Total: ${(v/1000).toLocaleString('en',{maximumFractionDigits:1})} km flown`,dragons:v=>`${v} dragons owned`};
+const fx=x=>Math.floor(x).toLocaleString('en');
 const TROPHY_SVG=()=>`<img src="assets/trophy2.webp" alt="">`;
 const STAR=on=>`<img class="st" src="assets/${on?'star_on2':'star_off2'}.webp" alt="${on?'earned':'not yet'}">`;
 function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').textContent=`${n} / ${ACH.length} levels done`;
@@ -953,7 +957,7 @@ function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').
  $('achList').innerHTML=groups.map(g=>{const tiers=ACH.filter(a=>a.g===g),done=tiers.filter(a=>save.ach[a.id]).length,next=tiers.find(a=>!save.ach[a.id]),all=!next,secret=tiers[0].hide&&!done;
   const a=next||tiers[tiers.length-1],v=Math.min(achVal(a),a.goal),pc=Math.round(100*v/a.goal),fmt=x=>x>=1000?x.toLocaleString('en'):x;
   const stars=tiers.map((_,i)=>STAR(i<done)).join('');
-  return`<div class="ach ${all?'done':''} ${done?'some':''}"><div class="aI">${TROPHY_SVG(g)}</div><div><b>${secret?'???':ACHG[g]}</b> <span class="stars">${stars}</span><small>${secret?'A secret trophy':all?'Completed: '+escH(a.d):escH(a.d)}</small>${all||a.key==='spd'?'':`<div class="bar"><i style="width:${pc}%"></i></div><small>${fmt(Math.floor(v))} / ${fmt(a.goal)}</small>`}</div><div class="rw">${all?'✓':GEM+' '+a.r}</div></div>`}).join('')}
+  return`<div class="ach ${all?'done':''} ${done?'some':''}"><div class="aI">${TROPHY_SVG(g)}</div><div><b>${secret?'???':ACHG[g]}</b> <span class="stars">${stars}</span><small>${secret?'A secret trophy':all?'Completed: '+escH(a.d):escH(a.d)}</small>${all||a.key==='spd'?'':`<div class="bar"><i style="width:${pc}%"></i></div><small>${fmt(Math.floor(v))} / ${fmt(a.goal)}</small>`}${all&&ACHT[a.key]?`<small class="tot">${ACHT[a.key](achVal(a))}</small>`:''}</div><div class="rw">${all?'✓':GEM+' '+a.r}</div></div>`}).join('')}
 
 function tutShow(kind,txt,sub){const e=$('tut');e.className='on '+kind;e.querySelector('.tTxt').innerHTML=ico(txt);e.querySelector('.tSub').innerHTML=ico(sub||'')}
 function tutHide(){$('tut').className=''}
