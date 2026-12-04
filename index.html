@@ -647,7 +647,7 @@ const isleOf=x=>{let n=1,s=0,L=RUN.IL0;while(x>=s+L){s+=L;if(n<RUN.ILmax)L*=RUN.
 const isleBonus=n=>Math.max(5,13-n);
 const UPG=[{id:'wings',name:'Wider Wings',d:'Glide longer when falling',b:40,gr:1.7},{id:'dive',name:'Dive Power',d:'Dive harder, faster slides',b:50,gr:1.7},{id:'fire',name:'Fire Heart',d:'Fire Rush lasts longer',b:60,gr:1.75},{id:'sun',name:'Long Day',d:'+4s daylight per level',b:75,gr:1.8},{id:'magnet',name:'Gem Pull',d:'Grab gems from further away',b:45,gr:1.65}];
 const cost=(u,l)=>Math.round(u.b*u.gr**l), MAXL=8;
-const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'ember',name:'Ember',cost:300,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:600,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:1200,trail:'#a078ff'},{id:'gold',name:'Sunscale',cost:2500,trail:'#ffc83c'}];
+const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'}];
 const TRAILS=[{id:'classic',name:'Classic',d:"Your dragon's own colour",cost:0,sw:'linear-gradient(90deg,#9be05a,#ff7a3c,#5ab4ff,#a078ff)'},
  {id:'fire',name:'Ember Wake',d:'Flickering flames',cost:400,sw:'linear-gradient(90deg,#ff3c1e,#ff9628,#ffe066)'},
  {id:'frost',name:'Frost Ribbon',d:'Icy blue with glitter',cost:700,sw:'linear-gradient(90deg,#5ab4ff,#bfe8ff,#ffffff)'},
