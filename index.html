@@ -105,6 +105,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .asw.prism{animation:aPulse 2s ease-in-out infinite,aHue 3s linear infinite}
 @keyframes aPulse{50%{transform:scale(1.12);filter:brightness(1.15)}}@keyframes aHue{to{filter:hue-rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.asw,.asw.prism{animation:none}}
+#shop[data-tab=up] .sTab:not([data-s=up]),#shop[data-tab=trail] .sTab:not([data-s=trail]),#shop[data-tab=aura] .sTab:not([data-s=aura]){display:none!important}
+#shop .sTab{margin-top:4px}#shop .up{margin-bottom:10px}html.nl #shop .up{margin-bottom:0}
+#shop .tabs{margin:8px 0 12px}
 .shopHead{margin:12px 0 6px;font-size:20px;color:#8c5a3c;text-align:center}.tsw{width:64px;height:22px;border-radius:11px;border:2px solid var(--ink);justify-self:center}
 .up{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:22px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .up img{width:64px;filter:drop-shadow(0 2px 0 rgba(70,38,42,.25))}
@@ -233,7 +236,7 @@ html.nl .panel h2::after{content:'';display:block;width:60px;height:2px;margin:9
 html.nl .wallet{color:#9fe9df;font-size:18px;margin:0 auto 15px;width:max-content;max-width:100%;border:1px solid #6a9c92;border-radius:30px;background:#10292e85;padding:5px 14px;gap:8px}
 html.nl .wallet img{width:24px}
 html.nl .shopHead{color:#f1d6a5;font-size:18px;text-transform:uppercase;letter-spacing:.11em;font-weight:600;margin:18px 0 10px;text-align:left}
-html.nl #upList,html.nl #trailList,html.nl #auraList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+html.nl #upList,html.nl #trailList,html.nl #auraList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 html.nl .up,html.nl .ach,html.nl .lbr,html.nl .setRow,html.nl .card{background:linear-gradient(150deg,#36534d,#294347);border:1px solid #749084;border-radius:15px;box-shadow:inset 0 1px #ffffff0f;color:var(--ui-text);margin:0 0 8px}
 html.nl .up{grid-template-columns:48px minmax(0,1fr);gap:6px 10px;padding:11px;align-items:center;margin:0}
 html.nl .up img{width:48px;filter:drop-shadow(0 3px 4px #11252b70)}
@@ -553,14 +556,13 @@ html.nl .btn{min-height:42px}
     <div><button class="linkBtn" id="openCloud">Cloud save</button><button class="linkBtn" id="openSet">Settings</button></div>
     <div class="hint out">Hold (click, tap or Space) to dive · release to soar</div>
   </div>
-  <div id="shop" class="screen"><div class="panel">
-    <h2 class="out" style="color:var(--orange)">Upgrades</h2>
+  <div id="shop" class="screen" data-tab="up"><div class="panel">
+    <h2 class="out" style="color:var(--orange)">Shop</h2>
     <div class="wallet"><img src="assets/gem.webp" alt=""><span class="wal"></span></div>
-    <div id="upList"></div>
-    <h3 class="shopHead">Trails</h3>
-    <div id="trailList"></div>
-    <h3 class="shopHead">Auras</h3>
-    <div id="auraList"></div>
+    <div class="tabs" id="shopTabs"><button class="tab on" data-shop="up">Upgrades</button><button class="tab" data-shop="trail">Trails</button><button class="tab" data-shop="aura">Auras</button></div>
+    <div id="upList" class="sTab" data-s="up"></div>
+    <div id="trailList" class="sTab" data-s="trail"></div>
+    <div id="auraList" class="sTab" data-s="aura"></div>
     <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
   </div></div>
   <div id="skins" class="screen"><div class="panel">
@@ -919,6 +921,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='rNameOk'){if(setName($('rNameIn').value)){$('rName').style.display='none';$('rLb').textContent='Sending to the leaderboard…';lbFlush().then(()=>rpc('my_rank',{p_player:playerId(),p_mode:modeKey()})).then(r=>{const me=r&&r[0];$('rLb').textContent=me?`#${me.rank} of ${me.total} on the leaderboard`:''}).catch(()=>{$('rLb').textContent='Leaderboard offline · your run will be sent later'})}return}if(b.id==='pauseBtn'){setPause(true);return}if(b.id==='pResume'){setPause(false);return}if(b.id==='pRestart'){startRun();return}if(b.id==='pMenu'){toMenu();return}
  if(b.id==='play'||b.id==='playEasy'||b.id==='again'){if(canFS&&matchMedia('(pointer:coarse)').matches)enterFS();startRun(b.id==='again'?undefined:b.id==='playEasy')}else if(b.id==='openShop')show('shop');else if(b.id==='openSkins')show('skins');else if(b.id==='openAch'){renderAch();show('ach')}else if(b.id==='openLb'){lbMode=save.lastMode||'hard';renderLb();show('lb')}else if(b.classList.contains('back'))toMenu();
  else if(b.dataset.up){const u=UPG.find(x=>x.id===b.dataset.up),l=up()[u.id];if(l<MAXL&&save.gems>=cost(u,l)){save.gems-=cost(u,l);up()[u.id]++;store();refresh()}else if(l<MAXL)toast()}
+ else if(b.dataset.shop){$('shop').dataset.tab=b.dataset.shop;$('shopTabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('shop').querySelector('.panel').scrollTop=0}
  else if(b.dataset.aura){const t=AURAS.find(x=>x.id===b.dataset.aura);if(!save.auras[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.auras[t.id]=true;sfx('unlock')}save.aura=t.id;store();refresh()}
  else if(b.dataset.trail){const t=TRAILS.find(x=>x.id===b.dataset.trail);if(!save.trails[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.trails[t.id]=true;sfx('unlock')}save.trail=t.id;store();refresh()}
  else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh();checkAch()}});
