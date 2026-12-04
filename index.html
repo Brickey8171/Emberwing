@@ -906,6 +906,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.up){const u=UPG.find(x=>x.id===b.dataset.up),l=up()[u.id];if(l<MAXL&&save.gems>=cost(u,l)){save.gems-=cost(u,l);up()[u.id]++;store();refresh()}else if(l<MAXL)toast()}
  else if(b.dataset.trail){const t=TRAILS.find(x=>x.id===b.dataset.trail);if(!save.trails[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.trails[t.id]=true;sfx('unlock')}save.trail=t.id;store();refresh()}
  else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh();checkAch()}});
+// tapping outside a menu panel (on the screen behind it) closes it, like its Back button
+document.addEventListener('click',e=>{const t=e.target;if(t.classList&&t.classList.contains('screen')&&t.classList.contains('on')&&['shop','skins','ach','lb','cloud','settings'].includes(t.id))toMenu()});
 setInterval(()=>{const f=[0,1,2,1][Math.floor(Date.now()/120)%4];document.querySelectorAll('.por').forEach(p=>p.style.backgroundPosition=`${-f*96}px 0`)},120);
 // fullscreen: only from a tap/click; also tries to lock landscape where the browser allows it
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
