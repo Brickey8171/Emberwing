@@ -108,6 +108,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #shop[data-tab=up] .sTab:not([data-s=up]),#shop[data-tab=trail] .sTab:not([data-s=trail]),#shop[data-tab=aura] .sTab:not([data-s=aura]){display:none!important}
 #shop .sTab{margin-top:4px}#shop .up{margin-bottom:10px}html.nl #shop .up{margin-bottom:0}
 #shop .tabs{margin:8px 0 12px}
+.card.secret .por{filter:brightness(0) opacity(.55)!important}.card.secret b{letter-spacing:.15em}
 .shopHead{margin:12px 0 6px;font-size:20px;color:#8c5a3c;text-align:center}.tsw{width:64px;height:22px;border-radius:11px;border:2px solid var(--ink);justify-self:center}
 .up{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:22px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .up img{width:64px;filter:drop-shadow(0 2px 0 rgba(70,38,42,.25))}
@@ -496,6 +497,7 @@ html.nl .card[data-skin=ember]{background-image:url(assets/ui/card_orange.webp)}
 html.nl .card[data-skin=frost]{background-image:url(assets/ui/card_blue.webp)}
 html.nl .card[data-skin=dusk]{background-image:url(assets/ui/card_purple.webp)}
 html.nl .card[data-skin=gold]{background-image:url(assets/ui/card_gold.webp)}
+html.nl .card[data-skin=mort]{background-image:url(assets/ui/card_orange.webp)}
 html.nl .card.eq{border:0;box-shadow:none;filter:drop-shadow(0 0 10px #ffd76a)}
 html.nl .card.eq::after{content:'';position:absolute;left:28%;width:44%;top:-9cqw;aspect-ratio:66/37;background:url(assets/ui/crown.webp) center/contain no-repeat}
 html.nl .card .por{width:76cqw;height:76cqw;margin-top:9cqw;background-size:304cqw 152cqw;border-radius:0;filter:drop-shadow(0 4px 4px #10282b80)}
@@ -656,7 +658,10 @@ const isleOf=x=>{let n=1,s=0,L=RUN.IL0;while(x>=s+L){s+=L;if(n<RUN.ILmax)L*=RUN.
 const isleBonus=n=>Math.max(5,13-n);
 const UPG=[{id:'wings',name:'Wider Wings',d:'Glide longer when falling',b:40,gr:1.7},{id:'dive',name:'Dive Power',d:'Dive harder, faster slides',b:50,gr:1.7},{id:'fire',name:'Fire Heart',d:'Fire Rush lasts longer',b:60,gr:1.75},{id:'sun',name:'Long Day',d:'+4s daylight per level',b:75,gr:1.8},{id:'magnet',name:'Gem Pull',d:'Grab gems from further away',b:45,gr:1.65}];
 const cost=(u,l)=>Math.round(u.b*u.gr**l), MAXL=8;
-const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'}];
+const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'},{id:'mort',name:'Mort',cost:0,trail:'#d89a4a',secret:1}];
+// Mort: hidden character, unlocked by the golden acorn that shows up in about 1 run in 50
+const ACORN_CHANCE=1/50;let acornAt=0;
+const SPR=id=>id==='mort'?'mort':(NL()?'nldragon2_':'dragon_')+id;
 const TRAILS=[{id:'classic',name:'Classic',d:"Your dragon's own colour",cost:0,sw:'linear-gradient(90deg,#9be05a,#ff7a3c,#5ab4ff,#a078ff)'},
  {id:'fire',name:'Ember Wake',d:'Flickering flames',cost:400,sw:'linear-gradient(90deg,#ff3c1e,#ff9628,#ffe066)'},
  {id:'frost',name:'Frost Ribbon',d:'Icy blue with glitter',cost:700,sw:'linear-gradient(90deg,#5ab4ff,#bfe8ff,#ffffff)'},
@@ -810,7 +815,7 @@ function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['mort','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.includes('dragon_')?1024:256;c.height=n.includes('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};
@@ -864,6 +869,7 @@ let portraitOK=/iPhone|iPod/.test(navigator.userAgent),flyers=[],T,sim,mode='men
 const up=()=>save.up;
 function genGems(){const xs=T.xs,ys=T.ys;while(T.gemDone<xs.length-2){const i=T.gemDone++,x0=xs[i],x1=xs[i+1];if(x0<RUN.startX+60)continue;const r=rng(i*3571+17+T.seed),roll=r();
  // a row of gems down most slopes; sometimes a fire potion sits in the row
+ if(acornAt&&x0>=acornAt&&ys[i+1]<ys[i]&&!gems.some(g=>g.acorn)){const x=(x0+x1)/2;gems.push({x,y:T.h(x)+7,acorn:1});continue}
  if(ys[i+1]<ys[i]&&roll<.3){const pot=r()<(runEasy?.56:.31);for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);if(pot&&j===2)gems.push({x,y:T.h(x)+3.6,pot:1});else gems.push({x,y:T.h(x)+4.5})}}}}
 function newRun(seed,demo){bgState.cur=0;bgState.prev=0;bgState.fade=1;T=new Terrain(seed);T.spd=()=>sim?Math.hypot(sim.vx,sim.vy):0;T.ctx=()=>sim?{E:sim.vx*sim.vx+sim.vy*sim.vy+2*P.g*sim.y,glide:Math.max(.2,P.glide-(mode==='run'?up().wings:0)*.04)}:{E:0,glide:P.glide};gems=[];parts=[];const y=RUN.runY;const day=RUN.day+(demo?0:up().sun*4);
  sim={x:-110,y:RUN.runY,vx:40,vy:0,s:40,ground:true,intro:true,ang:0,rot:0,foot:2.7,combo:0,slides:0,fire:0,gems:0,time:demo?999:day,maxT:day,night:0,isle:1,shake:0,bump:0,air:0,cx:null,cy:null,k:0,yMin:null,ended:false,t:0,tiers:{},sq:0,sqV:0,trail:[],glow:0,punch:0,zt:0,stall:0}}
@@ -901,7 +907,7 @@ function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textC
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':GEM+' '+c}</button></div>`}).join('');
  $('auraList').innerHTML=AURAS.map(t=>{const own=save.auras[t.id],eq=save.aura===t.id;return`<div class="up"><div class="asw ${t.id}" style="--ac:${t.c}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-aura="${t.id}">${eq?'Equipped':own?'Equip':GEM+' '+t.cost}</button></div>`}).join('');
  $('trailList').innerHTML=TRAILS.map(t=>{const own=save.trails[t.id],eq=save.trail===t.id;return`<div class="up"><div class="tsw" style="background:${t.sw}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-trail="${t.id}">${eq?'Equipped':own?'Equip':GEM+' '+t.cost}</button></div>`}).join('');
- $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;return`<div class="card ${eq?'eq':''}" data-skin="${s.id}"><div class="por" style="background-image:url(assets/${NL()?'nldragon2_':'dragon_'}${s.id}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
+ $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;if(s.secret&&!own)return`<div class="card secret" data-skin="${s.id}"><div class="por" style="background-image:url(assets/mort.webp)"></div><b>??</b><button class="btn off" data-secret="1">Hidden</button></div>`;return`<div class="card ${eq?'eq':''}" data-skin="${s.id}"><div class="por" style="background-image:url(assets/${SPR(s.id)}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();if(b.id!=='snd')sfx('click');
  if(b.id==='fs'){if(!canFS){$('iosfs').classList.add('on');return}fsEl()?exitFS():enterFS();return}
  if(b.id==='iosfsClose'){$('iosfs').classList.remove('on');return}
@@ -924,7 +930,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.shop){$('shop').dataset.tab=b.dataset.shop;$('shopTabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('shop').querySelector('.panel').scrollTop=0}
  else if(b.dataset.aura){const t=AURAS.find(x=>x.id===b.dataset.aura);if(!save.auras[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.auras[t.id]=true;sfx('unlock')}save.aura=t.id;store();refresh()}
  else if(b.dataset.trail){const t=TRAILS.find(x=>x.id===b.dataset.trail);if(!save.trails[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.trails[t.id]=true;sfx('unlock')}save.trail=t.id;store();refresh()}
- else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh();checkAch()}});
+ else if(b.dataset.secret){toast('Somewhere out there is a golden acorn…','#ffd23c')}
+ else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(s.secret&&!save.skins[s.id])return;if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh();checkAch()}});
 // tapping outside a menu panel (on the screen behind it) closes it, like its Back button
 document.addEventListener('click',e=>{const t=e.target;if(t.classList&&t.classList.contains('screen')&&t.classList.contains('on')&&['shop','skins','ach','lb','cloud','settings'].includes(t.id))toMenu()});
 setInterval(()=>{const f=[0,1,2,1][Math.floor(Date.now()/120)%4];document.querySelectorAll('.por').forEach(p=>p.style.backgroundPosition=`${-f*96}px 0`)},120);
@@ -961,7 +968,7 @@ addEventListener('appinstalled',()=>{installEvt=null;$('install').style.display=
 if(isIOS&&!standalone&&!window.Capacitor&&window.top===window.self)$('install').style.display='';
 function doInstall(){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;$('install').style.display='none'})}
  else if(isIOS)toast('Tap Share, then "Add to Home Screen"','#ffd23c')}
-function achVal(a){return a.key==='dragons'?SKINS.filter(x=>save.skins[x.id]).length:(a.key in save.st?save.st[a.key]:save.rec[a.key])||0}
+function achVal(a){return a.key==='dragons'?SKINS.filter(x=>!x.secret&&save.skins[x.id]).length:(a.key in save.st?save.st[a.key]:save.rec[a.key])||0}
 const achQ=[];let achBusy=false;
 function achShow(){if(achBusy||!achQ.length)return;achBusy=true;const a=achQ.shift(),e=$('achPop');const tiers=ACH.filter(x=>x.g===a.g),n=tiers.indexOf(a)+1;e.querySelector('b').textContent=`${ACHG[a.g]}${tiers.length>1?' · Level '+n:''}`;e.querySelector('small').innerHTML=`${escH(a.name)} · +${a.r} ${GEM}`;e.classList.add('on');sfx('unlock');setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{achBusy=false;achShow()},400)},2300)}
 function checkAch(){let got=false;for(const a of ACH){if(save.ach[a.id]||achVal(a)<a.goal)continue;save.ach[a.id]=1;save.gems+=a.r;achQ.push(a);got=true}if(got){store();refresh();achShow()}}
@@ -1045,7 +1052,7 @@ function renderSettings(){for(const [id,key] of [['setTrailW','trailW'],['setTra
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
-function startRun(easy){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');save.lastMode=modeKey();mode='run';show(null);if(!save.tut)tutStart();else if(tutS)tutEnd(true);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
+function startRun(easy){if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;acornAt=!save.skins.mort&&(Math.random()<ACORN_CHANCE)?(500+Math.random()*1000)*3:0;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');save.lastMode=modeKey();mode='run';show(null);if(!save.tut)tutStart();else if(tutS)tutEnd(true);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
 let paused=false;
 function setPause(on){if(on&&mode!=='run')return;if(on===paused)return;paused=on;if(on)tutHide();holdPtr=false;holdKeys=0;if(on){$('pInfo').textContent=`${Math.max(0,Math.floor(sim.x/3))} m · ${sim.gems} gems`+(runEasy?' · Easy':' · Hard');show('pause');try{AU.ctx&&AU.ctx.suspend()}catch(e){}}else{show(null);last=performance.now();try{AU.ctx&&AU.ctx.resume()}catch(e){}}}
 function toMenu(){if(cloudPending){const d=cloudPending;cloudPending=null;try{localStorage.setItem('emberwing',JSON.stringify(d))}catch(e){}location.reload();return}if(tutS)tutEnd(true);if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
@@ -1087,8 +1094,9 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
  genGems();
  // pickups
  const R=7.8+(mode==='run'?up().magnet*1.3:0),px=sim.x,py=sim.y+1.5;
- for(const g of gems){if(g.taken)continue;const d=Math.hypot(g.x-px,g.y-py);if(d<(g.pot?Math.max(R,5):R)){g.taken=1;if(mode==='run'){if(g.pot){sim.fire=Math.max(sim.fire,RUN.fireDur+up().fire*.45+1);sim.combo=0;const dl=runEasy?5:2;sim.time=Math.max(sim.time,0)+dl;sim.night=0;sim.maxT=Math.max(sim.maxT,sim.time);sim.pots=(sim.pots||0)+1;pop('FIRE POTION!','#ff5a5a',56);setTimeout(()=>pop(`+${dl}s daylight ☀`,'#ffd23c',30),420);sfx('potion')}else{sim.gems+=sim.fire>0?2:1;if(sim.time>0){sim.time+=.25;sim.maxT=Math.max(sim.maxT,sim.time)}sfx('gem');flyers.push({x:g.x,y:g.y,t:0})}}for(let i=0;i<(g.pot?12:5);i++)burst('spark',g.x,g.y,(Math.random()-.5)*16,(Math.random()-.5)*16,.7+Math.random()*.6)}
-  else if(!g.pot&&R>6&&d<R*2.5){g.x+=(px-g.x)*.12;g.y+=(py-g.y)*.12}}
+ for(const g of gems){if(g.taken)continue;const d=Math.hypot(g.x-px,g.y-py);if(d<(g.pot||g.acorn?Math.max(R,6):R)){g.taken=1;if(mode==='run'&&g.acorn){acornAt=0;save.skins.mort=true;store();sim.punch=1;sfx('unlock');pop('GOLDEN ACORN!','#ffd23c',56);setTimeout(()=>pop('Mort unlocked! 🐿','#ffb35a',34),520);for(let i=0;i<30;i++)burst('spark',g.x,g.y,(Math.random()-.5)*26,(Math.random()-.5)*26,.8+Math.random()*.8);try{checkAch()}catch(e){}continue}if(mode==='run'){if(g.pot){sim.fire=Math.max(sim.fire,RUN.fireDur+up().fire*.45+1);sim.combo=0;const dl=runEasy?5:2;sim.time=Math.max(sim.time,0)+dl;sim.night=0;sim.maxT=Math.max(sim.maxT,sim.time);sim.pots=(sim.pots||0)+1;pop('FIRE POTION!','#ff5a5a',56);setTimeout(()=>pop(`+${dl}s daylight ☀`,'#ffd23c',30),420);sfx('potion')}else{sim.gems+=sim.fire>0?2:1;if(sim.time>0){sim.time+=.25;sim.maxT=Math.max(sim.maxT,sim.time)}sfx('gem');flyers.push({x:g.x,y:g.y,t:0})}}for(let i=0;i<(g.pot?12:5);i++)burst('spark',g.x,g.y,(Math.random()-.5)*16,(Math.random()-.5)*16,.7+Math.random()*.6)}
+  else if(!g.pot&&!g.acorn&&R>6&&d<R*2.5){g.x+=(px-g.x)*.12;g.y+=(py-g.y)*.12}}
+ if(mode==='run')for(const g of gems)if(g.acorn&&!g.taken&&!g.missed&&g.x<sim.x-25){g.missed=1;acornAt=0;pop('The golden acorn got away…','#ffd23c',30)}
  gems=gems.filter(g=>!g.taken&&g.x>sim.x-200);
  // effects emitters
  sim.bump=Math.max(0,sim.bump-dt);sim.glow=Math.max(0,sim.glow-dt);sim.punch=Math.max(0,sim.punch-dt*1.5);
@@ -1223,7 +1231,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
   const sw=17*k,sh=6.5*k,sx=X-sw/2,sy=SY(bh+20+wave);ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.roundRect(sx,sy,sw,sh,1.4*k);ctx.fill();ctx.lineWidth=Math.max(2,.35*k);ctx.stroke();
   ctx.fillStyle='#46262a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${Math.round(2.1*k)}px Fredoka,sans-serif`;ctx.fillText('BEST',X,sy+sh*.32);ctx.font=`700 ${Math.round(2.4*k)}px Fredoka,sans-serif`;ctx.fillText(BEST()+' m',X,sy+sh*.7);ctx.textAlign='start';ctx.textBaseline='alphabetic'}
  // pickups
- for(const g of gems){if(g.x<x0-5||g.x>x1+5)continue;const im=g.pot?IM.potion:IM.gem,sz=(g.pot?5.4:4.6)*k,bob=Math.sin(sim.t*3+g.x*.1)*.4;ctx.save();ctx.translate(SX(g.x),SY(g.y+bob));ctx.rotate(g.pot?Math.sin(sim.t*2)*.15:Math.sin(sim.t*4+g.x)*.08);ctx.drawImage(im,-sz/2,-sz/2,sz,sz);ctx.restore()}
+ for(const g of gems){if(g.x<x0-5||g.x>x1+5)continue;if(g.acorn){if(!g.taken)drawAcorn(SX(g.x),SY(g.y+Math.sin(sim.t*3)*.5),k);continue}const im=g.pot?IM.potion:IM.gem,sz=(g.pot?5.4:4.6)*k,bob=Math.sin(sim.t*3+g.x*.1)*.4;ctx.save();ctx.translate(SX(g.x),SY(g.y+bob));ctx.rotate(g.pot?Math.sin(sim.t*2)*.15:Math.sin(sim.t*4+g.x)*.08);ctx.drawImage(im,-sz/2,-sz/2,sz,sz);ctx.restore()}
  // particles behind dragon
  for(const p of parts){const t=p.life/p.max,X=SX(p.x),Y=SY(p.y);ctx.globalAlpha=1-t;
   if(p.type==='wind'){const s=3.6*k;ctx.drawImage(IM.wind,X-s/2,Y-s/2,s,s)}
@@ -1242,7 +1250,7 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
   if(ts==='shadow'&&mode==='run'&&Math.random()<1/60*10)burst('smoke',last.x-2,last.y,-sim.vx*.15,Math.random()*2,1);
   for(let pass=0;pass<(sim.glow>0?2:1);pass++){for(let i=1;i<n;i++){const a=sim.trail[i-1],b=sim.trail[i],u=i/n;ctx.strokeStyle=pass?'#ffffff':segCol(u,i);ctx.globalAlpha=u*(pass?.8:.55)*(sim.glow>0?1:.8);ctx.lineWidth=(save.trailW||1)*(pass?.35:1)*u*k*(sim.glow>0?2.2:1.3);ctx.beginPath();ctx.moveTo(SX(a.x),SY(a.y));ctx.lineTo(SX(b.x),SY(b.y));ctx.stroke()}}ctx.globalAlpha=1}
  // dragon
- const ps=pose(hold),atlas=IM[(NL()?'nldragon2_':'dragon_')+save.skin]||IM.dragon_moss;let rot;
+ const ps=pose(hold),atlas=IM[SPR(save.skin)]||IM.dragon_moss;let rot;
  if(ps===4)rot=cl(sim.ang+.6,-.5,.5);else if(ps===6)rot=cl(sim.ang-.5,-.4,.4);else if(ps===7)rot=Math.sin(sim.t*25)*.15;else if(ps===5||(ps===3&&sim.ground))rot=sim.ang;else rot=cl(sim.ang*.8,-.7,.7);
  const ta=cl(sim.ground?Math.atan(T.sl(sim.x)):Math.atan2(sim.vy,sim.vx),-1.2,1.2),dt2=1/60;sim.ang+=(ta-sim.ang)*.2;sim.rot+=(rot-sim.rot)*.22;sim.foot+=(FOOT[ps]-sim.foot)*.3;
  const sz=10*DS*k,bob=sim.ground||mode==='results'?0:Math.sin(sim.t*5)*.25;ctx.save();ctx.translate(SX(sim.x),SY(sim.y));ctx.rotate(-sim.rot);ctx.scale(1-sim.sq*.7,1+sim.sq);ctx.translate(0,-(sim.foot-.15+bob)*k);
@@ -1255,6 +1263,18 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  if(flyers.length){const r=$('gems').querySelector('img').getBoundingClientRect(),gx=r.left+r.width/2,gy=r.top+r.height/2,gs=1.2*k*3.6;
   for(const f of flyers){if(f.sx===undefined){f.sx=SX(f.x);f.sy=SY(f.y)}f.t+=1/60;const p=Math.min(1,f.t/.5),e=p*p*(3-2*p),x=f.sx+(gx-f.sx)*e,y=f.sy+(gy-f.sy)*e-Math.sin(p*Math.PI)*60,sz=gs*(1-p*.55);ctx.drawImage(IM.gem,x-sz/2,y-sz/2,sz,sz);if(p>=1&&!f.done){f.done=1;bumpEl('gems')}}
   flyers=flyers.filter(f=>!f.done)}}
+// the golden acorn: drawn with shapes, glowing so it stands out
+function drawAcorn(x,y,k){const s=9*k,t=sim.t;ctx.save();ctx.translate(x,y);
+ const R=s*(1.25+.12*Math.sin(t*5)),g=ctx.createRadialGradient(0,0,s*.1,0,0,R);g.addColorStop(0,'rgba(255,230,120,.75)');g.addColorStop(1,'rgba(255,200,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
+ ctx.rotate(Math.sin(t*2.2)*.18);ctx.lineWidth=Math.max(1,s*.06);ctx.strokeStyle='#5a3410';
+ const n=ctx.createLinearGradient(-s*.4,0,s*.4,0);n.addColorStop(0,'#c98a12');n.addColorStop(.45,'#ffe27a');n.addColorStop(1,'#d8961a');ctx.fillStyle=n;
+ ctx.beginPath();ctx.moveTo(-s*.36,-s*.05);ctx.bezierCurveTo(-s*.4,s*.38,-s*.12,s*.55,0,s*.62);ctx.bezierCurveTo(s*.12,s*.55,s*.4,s*.38,s*.36,-s*.05);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#8a5a1c';ctx.beginPath();ctx.ellipse(0,-s*.1,s*.46,s*.22,0,0,7);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#6a4214';ctx.lineWidth=Math.max(1,s*.035);for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*s*.14-s*.08,-s*.26);ctx.lineTo(i*s*.14+s*.08,s*.08);ctx.stroke()}
+ ctx.strokeStyle='#5a3410';ctx.lineWidth=Math.max(1,s*.08);ctx.beginPath();ctx.moveTo(0,-s*.3);ctx.quadraticCurveTo(s*.04,-s*.48,s*.14,-s*.52);ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(-s*.14,s*.16,s*.06,s*.13,-.3,0,7);ctx.fill();
+ const tw=(Math.sin(t*6)+1)/2;ctx.globalAlpha=tw;ctx.fillStyle='#fff';const sp=(a,b,r)=>{ctx.beginPath();ctx.moveTo(a,b-r);ctx.lineTo(a+r*.25,b);ctx.lineTo(a,b+r);ctx.lineTo(a-r*.25,b);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(a-r,b);ctx.lineTo(a,b+r*.25);ctx.lineTo(a+r,b);ctx.lineTo(a,b-r*.25);ctx.closePath();ctx.fill()};
+ sp(s*.5,-s*.45,s*.2);ctx.globalAlpha=1-tw;sp(-s*.55,s*.3,s*.16);ctx.restore()}
 // aura behind the dragon (drawn in the dragon's own space, centred on it)
 const AUC={sun:[255,205,70],frost:[110,200,255],spirit:[100,255,170],void:[170,100,255]};
 function drawAura(id,sz,t){const pr=id==='prism',hue=(t*90)%360,rgb=pr?null:AUC[id];if(!pr&&!rgb)return;
