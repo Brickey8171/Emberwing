@@ -665,8 +665,8 @@ const isleOf=x=>{let n=1,s=0,L=RUN.IL0;while(x>=s+L){s+=L;if(n<RUN.ILmax)L*=RUN.
 const isleBonus=n=>Math.max(5,13-n);
 const UPG=[{id:'wings',name:'Wider Wings',d:'Glide longer when falling',b:40,gr:1.7},{id:'dive',name:'Dive Power',d:'Dive harder, faster slides',b:50,gr:1.7},{id:'fire',name:'Fire Heart',d:'Fire Rush lasts longer',b:60,gr:1.75},{id:'sun',name:'Long Day',d:'+4s daylight per level',b:75,gr:1.8},{id:'magnet',name:'Gem Pull',d:'Grab gems from further away',b:45,gr:1.65}];
 const cost=(u,l)=>Math.round(u.b*u.gr**l), MAXL=8;
-const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'},{id:'mort',name:'Mort',cost:0,trail:'#d89a4a',secret:1},{id:'hamlet',name:'Hamlet',cost:0,trail:'#ff9eb0',exclusive:1}];
-// Hamlet: given to one player only (danieruyas) through his cloud save; never shown to anyone who doesn't own him
+const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'},{id:'mort',name:'Mort',cost:0,trail:'#d89a4a',secret:1},{id:'hamlet',name:'Längett',cost:0,trail:'#ff9eb0',exclusive:1}];
+// Längett (id hamlet): given to one player only (danieruyas) through his cloud save; never shown to anyone who doesn't own him
 // Mort: hidden character, unlocked by the golden acorn that shows up in about 1 run in 50
 const ACORN_CHANCE=1/50;let acornAt=0;
 const SPR=id=>id==='mort'||id==='hamlet'?id:(NL()?'nldragon2_':'dragon_')+id;
