@@ -108,7 +108,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #shop[data-tab=up] .sTab:not([data-s=up]),#shop[data-tab=trail] .sTab:not([data-s=trail]),#shop[data-tab=aura] .sTab:not([data-s=aura]){display:none!important}
 #shop .sTab{margin-top:4px}#shop .up{margin-bottom:10px}html.nl #shop .up{margin-bottom:0}
 #shop .tabs{margin:8px 0 12px}
-.card.secret .por{filter:brightness(0) opacity(.55)!important}.card.secret b{letter-spacing:.15em}
+.card.secret .por.glitch{background:url(assets/ui/glitch.webp) 0 0/64px 64px;border-radius:10px;position:relative;overflow:hidden;filter:none!important;animation:gStatic .4s steps(1) infinite,gFlick 3.1s steps(1) infinite;box-shadow:inset 0 0 18px #000a}
+.card.secret .por.glitch::before,.card.secret .por.glitch::after{content:'';position:absolute;left:0;right:0;height:18%;background:inherit;background-size:64px 64px;mix-blend-mode:screen;opacity:.9;animation:gSlice 1.7s steps(1) infinite}
+.card.secret .por.glitch::before{top:22%;filter:hue-rotate(250deg) saturate(4)}.card.secret .por.glitch::after{top:61%;filter:hue-rotate(120deg) saturate(4);animation-duration:2.3s;animation-direction:reverse}
+.card.secret .btn{pointer-events:none}.card.secret b.gtxt{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-shadow:-2px 0 #ff3cc8,2px 0 #3ce6ff}
+@keyframes gStatic{0%{background-position:0 0}25%{background-position:-23px 11px}50%{background-position:13px -29px}75%{background-position:-41px -7px}}
+@keyframes gFlick{0%,100%{opacity:1;transform:none}12%{opacity:.55;transform:translateX(3px) skewX(-6deg)}14%{opacity:1;transform:none}63%{transform:translateX(-4px)}65%{transform:none}}
+@keyframes gSlice{0%{transform:translateX(0)}20%{transform:translateX(-12%)}40%{transform:translateX(9%);top:40%}60%{transform:translateX(-4%)}80%{transform:translateX(15%);top:10%}}
+@media (prefers-reduced-motion:reduce){.card.secret .por.glitch,.card.secret .por.glitch::before,.card.secret .por.glitch::after{animation:none}}
 .shopHead{margin:12px 0 6px;font-size:20px;color:#8c5a3c;text-align:center}.tsw{width:64px;height:22px;border-radius:11px;border:2px solid var(--ink);justify-self:center}
 .up{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:22px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .up img{width:64px;filter:drop-shadow(0 2px 0 rgba(70,38,42,.25))}
@@ -907,7 +914,7 @@ function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textC
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':GEM+' '+c}</button></div>`}).join('');
  $('auraList').innerHTML=AURAS.map(t=>{const own=save.auras[t.id],eq=save.aura===t.id;return`<div class="up"><div class="asw ${t.id}" style="--ac:${t.c}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-aura="${t.id}">${eq?'Equipped':own?'Equip':GEM+' '+t.cost}</button></div>`}).join('');
  $('trailList').innerHTML=TRAILS.map(t=>{const own=save.trails[t.id],eq=save.trail===t.id;return`<div class="up"><div class="tsw" style="background:${t.sw}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-trail="${t.id}">${eq?'Equipped':own?'Equip':GEM+' '+t.cost}</button></div>`}).join('');
- $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;if(s.secret&&!own)return`<div class="card secret" data-skin="${s.id}"><div class="por" style="background-image:url(assets/mort.webp)"></div><b>??</b><button class="btn off" data-secret="1">Hidden</button></div>`;return`<div class="card ${eq?'eq':''}" data-skin="${s.id}"><div class="por" style="background-image:url(assets/${SPR(s.id)}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
+ $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;if(s.secret&&!own)return`<div class="card secret" data-skin="${s.id}"><div class="por glitch"></div><b class="gtxt">??</b><button class="btn off" disabled>???</button></div>`;return`<div class="card ${eq?'eq':''}" data-skin="${s.id}"><div class="por" style="background-image:url(assets/${SPR(s.id)}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();if(b.id!=='snd')sfx('click');
  if(b.id==='fs'){if(!canFS){$('iosfs').classList.add('on');return}fsEl()?exitFS():enterFS();return}
  if(b.id==='iosfsClose'){$('iosfs').classList.remove('on');return}
@@ -930,7 +937,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.shop){$('shop').dataset.tab=b.dataset.shop;$('shopTabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('shop').querySelector('.panel').scrollTop=0}
  else if(b.dataset.aura){const t=AURAS.find(x=>x.id===b.dataset.aura);if(!save.auras[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.auras[t.id]=true;sfx('unlock')}save.aura=t.id;store();refresh()}
  else if(b.dataset.trail){const t=TRAILS.find(x=>x.id===b.dataset.trail);if(!save.trails[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.trails[t.id]=true;sfx('unlock')}save.trail=t.id;store();refresh()}
- else if(b.dataset.secret){toast('Somewhere out there is a golden acorn…','#ffd23c')}
  else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(s.secret&&!save.skins[s.id])return;if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh();checkAch()}});
 // tapping outside a menu panel (on the screen behind it) closes it, like its Back button
 document.addEventListener('click',e=>{const t=e.target;if(t.classList&&t.classList.contains('screen')&&t.classList.contains('on')&&['shop','skins','ach','lb','cloud','settings'].includes(t.id))toMenu()});
@@ -1263,6 +1269,8 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
  if(flyers.length){const r=$('gems').querySelector('img').getBoundingClientRect(),gx=r.left+r.width/2,gy=r.top+r.height/2,gs=1.2*k*3.6;
   for(const f of flyers){if(f.sx===undefined){f.sx=SX(f.x);f.sy=SY(f.y)}f.t+=1/60;const p=Math.min(1,f.t/.5),e=p*p*(3-2*p),x=f.sx+(gx-f.sx)*e,y=f.sy+(gy-f.sy)*e-Math.sin(p*Math.PI)*60,sz=gs*(1-p*.55);ctx.drawImage(IM.gem,x-sz/2,y-sz/2,sz,sz);if(p>=1&&!f.done){f.done=1;bumpEl('gems')}}
   flyers=flyers.filter(f=>!f.done)}}
+// the hidden card's name keeps scrambling
+setInterval(()=>{const e=document.querySelector('#skins.on .gtxt');if(!e)return;const g='?#%@&!*▓▒░<>/\\=';e.textContent=Math.random()<.45?'??':Array.from({length:2+Math.floor(Math.random()*3)},()=>g[Math.floor(Math.random()*g.length)]).join('')},140);
 // the golden acorn: drawn with shapes, glowing so it stands out
 function drawAcorn(x,y,k){const s=9*k,t=sim.t;ctx.save();ctx.translate(x,y);
  const R=s*(1.25+.12*Math.sin(t*5)),g=ctx.createRadialGradient(0,0,s*.1,0,0,R);g.addColorStop(0,'rgba(255,230,120,.75)');g.addColorStop(1,'rgba(255,200,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
