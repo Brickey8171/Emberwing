@@ -504,7 +504,7 @@ html.nl .card[data-skin=ember]{background-image:url(assets/ui/card_orange.webp)}
 html.nl .card[data-skin=frost]{background-image:url(assets/ui/card_blue.webp)}
 html.nl .card[data-skin=dusk]{background-image:url(assets/ui/card_purple.webp)}
 html.nl .card[data-skin=gold]{background-image:url(assets/ui/card_gold.webp)}
-html.nl .card[data-skin=mort],html.nl .card[data-skin=hamlet]{background-image:url(assets/ui/card_orange.webp)}
+html.nl .card[data-skin=mort],html.nl .card[data-skin=hamlet],html.nl .card[data-skin=bunny]{background-image:url(assets/ui/card_orange.webp)}
 html.nl .card.eq{border:0;box-shadow:none;filter:drop-shadow(0 0 10px #ffd76a)}
 html.nl .card.eq::after{content:'';position:absolute;left:28%;width:44%;top:-9cqw;aspect-ratio:66/37;background:url(assets/ui/crown.webp) center/contain no-repeat}
 html.nl .card .por{width:76cqw;height:76cqw;margin-top:9cqw;background-size:304cqw 152cqw;border-radius:0;filter:drop-shadow(0 4px 4px #10282b80)}
@@ -665,11 +665,12 @@ const isleOf=x=>{let n=1,s=0,L=RUN.IL0;while(x>=s+L){s+=L;if(n<RUN.ILmax)L*=RUN.
 const isleBonus=n=>Math.max(5,13-n);
 const UPG=[{id:'wings',name:'Wider Wings',d:'Glide longer when falling',b:40,gr:1.7},{id:'dive',name:'Dive Power',d:'Dive harder, faster slides',b:50,gr:1.7},{id:'fire',name:'Fire Heart',d:'Fire Rush lasts longer',b:60,gr:1.75},{id:'sun',name:'Long Day',d:'+4s daylight per level',b:75,gr:1.8},{id:'magnet',name:'Gem Pull',d:'Grab gems from further away',b:45,gr:1.65}];
 const cost=(u,l)=>Math.round(u.b*u.gr**l), MAXL=8;
-const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'},{id:'mort',name:'Mort',cost:0,trail:'#d89a4a',secret:1},{id:'hamlet',name:'Längett',cost:0,trail:'#ff9eb0',exclusive:1}];
+const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'},{id:'mort',name:'Mort',cost:0,trail:'#d89a4a',secret:1},{id:'hamlet',name:'Längett',cost:0,trail:'#ff9eb0',exclusive:1},{id:'bunny',name:'Hoppel',cost:0,trail:'#f3c9a0',exclusive:1}];
+// Hoppel (id bunny): given to one player only (Bimbo) through his cloud save
 // Längett (id hamlet): given to one player only (danieruyas) through his cloud save; never shown to anyone who doesn't own him
 // Mort: hidden character, unlocked by the golden acorn that shows up in about 1 run in 50
 const ACORN_CHANCE=1/50;let acornAt=0;
-const SPR=id=>id==='mort'||id==='hamlet'?id:(NL()?'nldragon2_':'dragon_')+id;
+const SPR=id=>id==='mort'||id==='hamlet'||id==='bunny'?id:(NL()?'nldragon2_':'dragon_')+id;
 const TRAILS=[{id:'classic',name:'Classic',d:"Your dragon's own colour",cost:0,sw:'linear-gradient(90deg,#9be05a,#ff7a3c,#5ab4ff,#a078ff)'},
  {id:'fire',name:'Ember Wake',d:'Flickering flames',cost:400,sw:'linear-gradient(90deg,#ff3c1e,#ff9628,#ffe066)'},
  {id:'frost',name:'Frost Ribbon',d:'Icy blue with glitter',cost:700,sw:'linear-gradient(90deg,#5ab4ff,#bfe8ff,#ffffff)'},
@@ -823,7 +824,7 @@ function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['mort','hamlet','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['mort','hamlet','bunny','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.includes('dragon_')?1024:256;c.height=n.includes('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};

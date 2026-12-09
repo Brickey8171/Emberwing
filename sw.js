@@ -1,6 +1,6 @@
 // Emberwing service worker: cache the game for instant starts and offline play.
 // Bump VERSION whenever you upload changed files, so players get the new version.
-const VERSION='emberwing-v59';
+const VERSION='emberwing-v60';
 const CORE=[
  "./",
  "index.html",
@@ -29,6 +29,7 @@ const CORE=[
  "assets/dragon_gold.webp",
  "assets/mort.webp",
  "assets/hamlet.webp",
+ "assets/bunny.webp",
  "assets/ui/glitch.webp",
  "assets/dragon_moss.webp",
  "assets/gem.webp",
