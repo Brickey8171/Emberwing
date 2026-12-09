@@ -1086,7 +1086,9 @@ const mix=(a,b,t)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 function hash(n){const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
 const DS=2.45,FOOT=[2.9,2.7,2.8,2.0,2.6,1.85,3.2,2.8].map(v=>v*DS);
-function pose(hold){if(mode==='results')return 3;if(sim.intro)return[0,1,2,1][Math.floor(sim.t*13)%4];if(sim.bump>0)return 7;if(sim.ground)return 5;if(sim.air<.35&&sim.vy>6)return 6;if(hold)return 4;if(mode==='run'&&sim.time<=0)return 3;if((sim.vy>4&&!hold)||sim.fire>0)return[0,1,2,1][Math.floor(sim.t*(sim.fire>0?16:11))%4];return 1}
+// Mort has no wing-flap frames: he holds his glide pose instead of cycling through them
+const FLAP=()=>save.skin==='mort'?[1,1,1,1]:[0,1,2,1];
+function pose(hold){if(mode==='results')return 3;if(sim.intro)return FLAP()[Math.floor(sim.t*13)%4];if(sim.bump>0)return 7;if(sim.ground)return 5;if(sim.air<.35&&sim.vy>6)return 6;if(hold)return 4;if(mode==='run'&&sim.time<=0)return 3;if((sim.vy>4&&!hold)||sim.fire>0)return FLAP()[Math.floor(sim.t*(sim.fire>0?16:11))%4];return 1}
 // ---------------------------------------------------------------- frame
 function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clientHeight!==H||Math.min(devicePixelRatio||1,2)!==DPR)resize();let dt=Math.min((now-last)/1000||0,1/20);last=now;if(paused)dt=0;dt=tutFrame(dt);{const pb=$('pauseBtn'),want=mode==='run'&&!paused;if(pb.classList.contains('on')!==want)pb.classList.toggle('on',want)}if(!T)return;sim.t+=dt;
  const hold=sim&&sim.intro?false:mode==='run'?(holdPtr||holdKeys>0):mode==='menu'?autopilot():false;
