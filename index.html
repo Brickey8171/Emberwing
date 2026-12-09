@@ -504,7 +504,7 @@ html.nl .card[data-skin=ember]{background-image:url(assets/ui/card_orange.webp)}
 html.nl .card[data-skin=frost]{background-image:url(assets/ui/card_blue.webp)}
 html.nl .card[data-skin=dusk]{background-image:url(assets/ui/card_purple.webp)}
 html.nl .card[data-skin=gold]{background-image:url(assets/ui/card_gold.webp)}
-html.nl .card[data-skin=mort]{background-image:url(assets/ui/card_orange.webp)}
+html.nl .card[data-skin=mort],html.nl .card[data-skin=hamlet]{background-image:url(assets/ui/card_orange.webp)}
 html.nl .card.eq{border:0;box-shadow:none;filter:drop-shadow(0 0 10px #ffd76a)}
 html.nl .card.eq::after{content:'';position:absolute;left:28%;width:44%;top:-9cqw;aspect-ratio:66/37;background:url(assets/ui/crown.webp) center/contain no-repeat}
 html.nl .card .por{width:76cqw;height:76cqw;margin-top:9cqw;background-size:304cqw 152cqw;border-radius:0;filter:drop-shadow(0 4px 4px #10282b80)}
@@ -665,10 +665,11 @@ const isleOf=x=>{let n=1,s=0,L=RUN.IL0;while(x>=s+L){s+=L;if(n<RUN.ILmax)L*=RUN.
 const isleBonus=n=>Math.max(5,13-n);
 const UPG=[{id:'wings',name:'Wider Wings',d:'Glide longer when falling',b:40,gr:1.7},{id:'dive',name:'Dive Power',d:'Dive harder, faster slides',b:50,gr:1.7},{id:'fire',name:'Fire Heart',d:'Fire Rush lasts longer',b:60,gr:1.75},{id:'sun',name:'Long Day',d:'+4s daylight per level',b:75,gr:1.8},{id:'magnet',name:'Gem Pull',d:'Grab gems from further away',b:45,gr:1.65}];
 const cost=(u,l)=>Math.round(u.b*u.gr**l), MAXL=8;
-const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'},{id:'mort',name:'Mort',cost:0,trail:'#d89a4a',secret:1}];
+const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'},{id:'mort',name:'Mort',cost:0,trail:'#d89a4a',secret:1},{id:'hamlet',name:'Hamlet',cost:0,trail:'#ff9eb0',exclusive:1}];
+// Hamlet: given to one player only (danieruyas) through his cloud save; never shown to anyone who doesn't own him
 // Mort: hidden character, unlocked by the golden acorn that shows up in about 1 run in 50
 const ACORN_CHANCE=1/50;let acornAt=0;
-const SPR=id=>id==='mort'?'mort':(NL()?'nldragon2_':'dragon_')+id;
+const SPR=id=>id==='mort'||id==='hamlet'?id:(NL()?'nldragon2_':'dragon_')+id;
 const TRAILS=[{id:'classic',name:'Classic',d:"Your dragon's own colour",cost:0,sw:'linear-gradient(90deg,#9be05a,#ff7a3c,#5ab4ff,#a078ff)'},
  {id:'fire',name:'Ember Wake',d:'Flickering flames',cost:400,sw:'linear-gradient(90deg,#ff3c1e,#ff9628,#ffe066)'},
  {id:'frost',name:'Frost Ribbon',d:'Icy blue with glitter',cost:700,sw:'linear-gradient(90deg,#5ab4ff,#bfe8ff,#ffffff)'},
@@ -822,7 +823,7 @@ function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['mort','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['mort','hamlet','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.includes('dragon_')?1024:256;c.height=n.includes('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};
@@ -914,7 +915,7 @@ function refresh(){$('stats').textContent=`${save.gems} gems`;$('bestVal').textC
  $('upList').innerHTML=UPG.map(u=>{const l=up()[u.id],c=cost(u,l),mx=l>=MAXL;return`<div class="up"><img src="assets/upgrade_${u.id}.webp" alt=""><div><b>${u.name}</b><small>${u.d}</small><div class="pips">${Array.from({length:MAXL},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div></div><button class="btn gem ${mx||save.gems<c?'off':''}" data-up="${u.id}">${mx?'MAX':GEM+' '+c}</button></div>`}).join('');
  $('auraList').innerHTML=AURAS.map(t=>{const own=save.auras[t.id],eq=save.aura===t.id;return`<div class="up"><div class="asw ${t.id}" style="--ac:${t.c}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-aura="${t.id}">${eq?'Equipped':own?'Equip':GEM+' '+t.cost}</button></div>`}).join('');
  $('trailList').innerHTML=TRAILS.map(t=>{const own=save.trails[t.id],eq=save.trail===t.id;return`<div class="up"><div class="tsw" style="background:${t.sw}"></div><div><b>${t.name}</b><small>${t.d}</small></div><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<t.cost?'off':''}" data-trail="${t.id}">${eq?'Equipped':own?'Equip':GEM+' '+t.cost}</button></div>`}).join('');
- $('skinList').innerHTML=SKINS.map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;if(s.secret&&!own)return`<div class="card secret" data-skin="${s.id}"><div class="por glitch"></div><b class="gtxt">??</b><button class="btn off" disabled>???</button></div>`;return`<div class="card ${eq?'eq':''}" data-skin="${s.id}"><div class="por" style="background-image:url(assets/${SPR(s.id)}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
+ $('skinList').innerHTML=SKINS.filter(s=>!s.exclusive||save.skins[s.id]).map(s=>{const own=save.skins[s.id],eq=save.skin===s.id;if(s.secret&&!own)return`<div class="card secret" data-skin="${s.id}"><div class="por glitch"></div><b class="gtxt">??</b><button class="btn off" disabled>???</button></div>`;return`<div class="card ${eq?'eq':''}" data-skin="${s.id}"><div class="por" style="background-image:url(assets/${SPR(s.id)}.webp)"></div><b>${s.name}</b><button class="btn ${eq?'g':own?'':'gem'} ${!own&&save.gems<s.cost?'off':''}" data-skin="${s.id}">${eq?'Equipped':own?'Equip':GEM+' '+s.cost}</button></div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();if(b.id!=='snd')sfx('click');
  if(b.id==='fs'){if(!canFS){$('iosfs').classList.add('on');return}fsEl()?exitFS():enterFS();return}
  if(b.id==='iosfsClose'){$('iosfs').classList.remove('on');return}
@@ -937,7 +938,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.shop){$('shop').dataset.tab=b.dataset.shop;$('shopTabs').querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('shop').querySelector('.panel').scrollTop=0}
  else if(b.dataset.aura){const t=AURAS.find(x=>x.id===b.dataset.aura);if(!save.auras[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.auras[t.id]=true;sfx('unlock')}save.aura=t.id;store();refresh()}
  else if(b.dataset.trail){const t=TRAILS.find(x=>x.id===b.dataset.trail);if(!save.trails[t.id]){if(save.gems<t.cost)return toast();save.gems-=t.cost;save.trails[t.id]=true;sfx('unlock')}save.trail=t.id;store();refresh()}
- else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if(s.secret&&!save.skins[s.id])return;if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh();checkAch()}});
+ else if(b.dataset.skin){const s=SKINS.find(x=>x.id===b.dataset.skin);if((s.secret||s.exclusive)&&!save.skins[s.id])return;if(!save.skins[s.id]){if(save.gems<s.cost)return toast();save.gems-=s.cost;save.skins[s.id]=true}save.skin=s.id;store();refresh();checkAch()}});
 // tapping outside a menu panel (on the screen behind it) closes it, like its Back button
 document.addEventListener('click',e=>{const t=e.target;if(t.classList&&t.classList.contains('screen')&&t.classList.contains('on')&&['shop','skins','ach','lb','cloud','settings'].includes(t.id))toMenu()});
 setInterval(()=>{const f=[0,1,2,1][Math.floor(Date.now()/120)%4];document.querySelectorAll('.por').forEach(p=>p.style.backgroundPosition=`${-f*96}px 0`)},120);
@@ -974,7 +975,7 @@ addEventListener('appinstalled',()=>{installEvt=null;$('install').style.display=
 if(isIOS&&!standalone&&!window.Capacitor&&window.top===window.self)$('install').style.display='';
 function doInstall(){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;$('install').style.display='none'})}
  else if(isIOS)toast('Tap Share, then "Add to Home Screen"','#ffd23c')}
-function achVal(a){return a.key==='dragons'?SKINS.filter(x=>!x.secret&&save.skins[x.id]).length:(a.key in save.st?save.st[a.key]:save.rec[a.key])||0}
+function achVal(a){return a.key==='dragons'?SKINS.filter(x=>!x.secret&&!x.exclusive&&save.skins[x.id]).length:(a.key in save.st?save.st[a.key]:save.rec[a.key])||0}
 const achQ=[];let achBusy=false;
 function achShow(){if(achBusy||!achQ.length)return;achBusy=true;const a=achQ.shift(),e=$('achPop');const tiers=ACH.filter(x=>x.g===a.g),n=tiers.indexOf(a)+1;e.querySelector('b').textContent=`${ACHG[a.g]}${tiers.length>1?' · Level '+n:''}`;e.querySelector('small').innerHTML=`${escH(a.name)} · +${a.r} ${GEM}`;e.classList.add('on');sfx('unlock');setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{achBusy=false;achShow()},400)},2300)}
 function checkAch(){let got=false;for(const a of ACH){if(save.ach[a.id]||achVal(a)<a.goal)continue;save.ach[a.id]=1;save.gems+=a.r;achQ.push(a);got=true}if(got){store();refresh();achShow()}}
