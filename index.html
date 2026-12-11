@@ -824,7 +824,7 @@ function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,
 function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['mort','hamlet','bunny','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['golden_acorn','mort','hamlet','bunny','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.includes('dragon_')?1024:256;c.height=n.includes('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};
@@ -1275,16 +1275,16 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
   flyers=flyers.filter(f=>!f.done)}}
 // the hidden card's name keeps scrambling
 setInterval(()=>{const e=document.querySelector('#skins.on .gtxt');if(!e)return;const g='?#%@&!*▓▒░<>/\\=';e.textContent=Math.random()<.45?'??':Array.from({length:2+Math.floor(Math.random()*3)},()=>g[Math.floor(Math.random()*g.length)]).join('')},140);
-// the golden acorn: drawn with shapes, glowing so it stands out
+// the golden acorn: art/golden_acorn.svg rendered to assets/golden_acorn.webp, with a glow and sparkles drawn around it (shapes are only a fallback while it loads)
 function drawAcorn(x,y,k){const s=9*k,t=sim.t;ctx.save();ctx.translate(x,y);
  const R=s*(1.25+.12*Math.sin(t*5)),g=ctx.createRadialGradient(0,0,s*.1,0,0,R);g.addColorStop(0,'rgba(255,230,120,.75)');g.addColorStop(1,'rgba(255,200,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
- ctx.rotate(Math.sin(t*2.2)*.18);ctx.lineWidth=Math.max(1,s*.06);ctx.strokeStyle='#5a3410';
+ ctx.rotate(Math.sin(t*2.2)*.18);const ai=IM.golden_acorn;if(ai&&ai.complete&&ai.naturalWidth){const w=s*1.45;ctx.drawImage(ai,-w/2,-w*.52,w,w)}else{ctx.lineWidth=Math.max(1,s*.06);ctx.strokeStyle='#5a3410';
  const n=ctx.createLinearGradient(-s*.4,0,s*.4,0);n.addColorStop(0,'#c98a12');n.addColorStop(.45,'#ffe27a');n.addColorStop(1,'#d8961a');ctx.fillStyle=n;
  ctx.beginPath();ctx.moveTo(-s*.36,-s*.05);ctx.bezierCurveTo(-s*.4,s*.38,-s*.12,s*.55,0,s*.62);ctx.bezierCurveTo(s*.12,s*.55,s*.4,s*.38,s*.36,-s*.05);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#8a5a1c';ctx.beginPath();ctx.ellipse(0,-s*.1,s*.46,s*.22,0,0,7);ctx.fill();ctx.stroke();
  ctx.strokeStyle='#6a4214';ctx.lineWidth=Math.max(1,s*.035);for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*s*.14-s*.08,-s*.26);ctx.lineTo(i*s*.14+s*.08,s*.08);ctx.stroke()}
  ctx.strokeStyle='#5a3410';ctx.lineWidth=Math.max(1,s*.08);ctx.beginPath();ctx.moveTo(0,-s*.3);ctx.quadraticCurveTo(s*.04,-s*.48,s*.14,-s*.52);ctx.stroke();
- ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(-s*.14,s*.16,s*.06,s*.13,-.3,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(-s*.14,s*.16,s*.06,s*.13,-.3,0,7);ctx.fill()}
  const tw=(Math.sin(t*6)+1)/2;ctx.globalAlpha=tw;ctx.fillStyle='#fff';const sp=(a,b,r)=>{ctx.beginPath();ctx.moveTo(a,b-r);ctx.lineTo(a+r*.25,b);ctx.lineTo(a,b+r);ctx.lineTo(a-r*.25,b);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(a-r,b);ctx.lineTo(a,b+r*.25);ctx.lineTo(a+r,b);ctx.lineTo(a,b-r*.25);ctx.closePath();ctx.fill()};
  sp(s*.5,-s*.45,s*.2);ctx.globalAlpha=1-tw;sp(-s*.55,s*.3,s*.16);ctx.restore()}
 // aura behind the dragon (drawn in the dragon's own space, centred on it)

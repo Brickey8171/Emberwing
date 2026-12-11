@@ -1,0 +1,16 @@
+{
+  "game": "Emberwing (browser version, HTML5 canvas, linear filtering)",
+  "style": "painted cartoon; pickups are glossy icons like assets/gem.webp and assets/potion.webp",
+  "pickups": {
+    "canvas": "256x256 webp with alpha, object fills about 90% of the canvas",
+    "outline": "thick (about 9 px at 256), a dark shade of the object's own colour, not black",
+    "shading": "soft gradients, light from the top left, big glossy crescent highlight plus a small 4-point glint",
+    "in_game_size": "about 40-50 px on a phone"
+  },
+  "characters": "8-pose atlas 1024x512 (4x2 cells of 256), same layout as dragon_*.webp; build with tools/mkatlas.py from a row of 8 poses",
+  "methods": {
+    "worked": ["SVG drawn by hand and rasterised with rsvg-convert for pickups (golden acorn)", "cutting user-supplied character rows into the 8-pose atlas"],
+    "failed": ["golden acorn drawn with canvas shapes each frame: looked flat next to the painted gem and potion"]
+  },
+  "lessons": []
+}
