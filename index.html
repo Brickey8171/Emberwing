@@ -922,7 +922,15 @@ function step(dt,hold){sim.over=Math.max(0,(sim.over||0)-dt);if(sim.intro){sim.s
   const nx=sim.x+sim.vx*dt,ny=sim.y+sim.vy*dt,nh=T.h(nx),e=1.5,curv=(T.h(sim.x+e)-2*T.h(sim.x)+T.h(sim.x-e))/(e*e);
   if(!hold&&curv*sim.vx*sim.vx<-g*.7){sim.ground=false;sim.air=0;if(mode==='run'&&sim.vy>25)sfx('launch');if(sim.vy>0)sim.vy*=1.8;sim.sqV+=cl(sim.vy/14,0,5);sim.x=nx;sim.y=Math.max(ny,nh+.05)}else{sim.x=nx;sim.y=nh}}
  else{sim.air+=dt;let G=g;if(hold)G=g*dm;else if(sim.vy<0&&!night)G=g*gl;sim.vy-=G*dt;sim.vx-=sim.vx*P.drag*dt;if(fire)sim.vx=Math.max(sim.vx,95);sim.vx=Math.min(Math.max(sim.vx,Math.max(mn,8)),mx);sim.vy=Math.max(-mx,Math.min(mx,sim.vy));sim.x+=sim.vx*dt;sim.y+=sim.vy*dt;if(sim.y>520){sim.y=520;sim.vy=Math.min(sim.vy,0)}const h=T.h(sim.x);if(sim.y<=h)land(h,T.sl(sim.x))}}
-const autopilot=()=>{const sl=T.sl(sim.x+6);return sl<-.05&&(sim.ground||sim.y-T.h(sim.x)<30)};
+// look ahead: where and how would the dragon land if it held (or didn't hold) from now until touching down?
+function predictLand(hold){const u=mode==='run'?up():{wings:0,dive:0},g=P.g,dm=P.dive+u.dive*.22,gl=Math.max(.2,P.glide-u.wings*.04),night=sim.time<=0,mx=maxSpeed()*(sim.fire>0?RUN.fireBoost:1),mn=Math.max(night?0:P.min,8),dt=1/60;
+ let x=sim.x,y=sim.y,vx=sim.vx,vy=sim.vy;
+ for(let i=0;i<300;i++){let G=g;if(hold)G=g*dm;else if(vy<0&&!night)G=g*gl;vy-=G*dt;vx-=vx*P.drag*dt;vx=Math.min(Math.max(vx,mn),mx);vy=Math.max(-mx,Math.min(mx,vy));x+=vx*dt;y+=vy*dt;
+  const h=T.h(x);if(y<=h){const sl=T.sl(x),L=Math.hypot(1,sl),nx=-sl/L,ny=1/L,v=Math.hypot(vx,vy),ratio=-(vx*nx+vy*ny)/Math.max(v,1),good=ratio<P.good&&sl<-.12&&v>30;
+   return{t:i*dt,sl,ratio,good,score:good?ratio:1+ratio+(sl>-.12?1:0)}}}
+ return{t:5,sl:0,ratio:1,good:false,score:3}}
+// menu background: a good run. On the ground, hold on downhills and let go before the uphill; in the air, hold only when that gives the better landing.
+const autopilot=()=>{if(sim.ground)return T.sl(sim.x+4)<-.03;if(sim.vy>0&&sim.y-T.h(sim.x)<8)return false;const a=predictLand(true),b=predictLand(false);return a.score<b.score-.01};
 // ---------------------------------------------------------------- particles
 function burst(type,x,y,vx,vy,size,col){parts.push({type,x,y,vx,vy,col,life:0,max:type==='wind'?.32:type==='spark'?.6:type==='flame'?.3:type==='conf'?2.2:type==='z'?1.8:.55,size:size||(type==='puff'?1.2+Math.random():1),rot:Math.random()*6})}
 // ---------------------------------------------------------------- UI
@@ -1028,11 +1036,11 @@ function tutEnd(skipped){tutS=null;tutHide();$('tutSkip').classList.remove('on')
 function tutFrame(dt){if(!tutS||mode!=='run'||paused)return dt;const holding=holdPtr||holdKeys>0;tutS.t+=dt;let want=1;
  const air=!sim.ground&&!sim.intro,ahead=T.sl(sim.x+18),here=T.sl(sim.x);
  switch(tutS.step){
-  case 'wait': if(tutS.t>1.3&&air&&sim.vy<0&&ahead<-.15){tutS.step='dive';tutS.t=0}break;
+  case 'wait': if(tutS.t>1.3&&air){const a=predictLand(true);if(a.good&&a.t>.3){tutS.step='dive';tutS.t=0}}break;
   case 'dive': want=holding?1:.12;tutShow('hold','HOLD to dive',tutS.loops?'Dive onto the downhill again':'Dive down onto the downhill to pick up speed');if(holding||sim.ground){tutS.step='slide';tutS.t=0}break;
   case 'slide': tutShow('info','Keep holding…','Slide down the hill');if(sim.ground&&here>-.08&&sim.x>RUN.startX+40){tutS.step='release';tutS.t=0}break;
   case 'release': want=holding?.12:1;tutShow('release','LET GO',"Release at the bottom so you fly off the next hilltop");if(!holding){tutS.step='fly';tutS.t=0}break;
-  case 'fly': tutShow('info',tutS.loops?'Great!':'Nice launch!',tutS.loops?'Land on downhills at a matching angle for Good and Perfect boosts':'Hold again as you start falling');if((air&&sim.vy<0&&ahead<-.15&&tutS.t>.6)||tutS.t>6){tutS.loops++;tutS.step=tutS.loops>=2?'tips':'dive';tutS.t=0}break;
+  case 'fly': tutShow('info',tutS.loops?'Great!':'Nice launch!',tutS.loops?'Land on downhills at a matching angle for Good and Perfect boosts':'Hold again as you start falling');if(tutS.t>.6&&air){const a=predictLand(true);if(a.good&&a.t>.3){tutS.loops++;tutS.step=tutS.loops>=2?'tips':'dive';tutS.t=0}}if(tutS.t>6&&tutS.step==='fly'){tutS.loops++;tutS.step=tutS.loops>=2?'tips':'wait';tutS.t=0}break;
   case 'tips': tutShow('info','Collect gems ◆ and potions ',!runEasy?'Reach new islands before the sun sets ☀ and don\'t run out of speed':REV()?'Don\'t run out of speed!':'Reach new islands before the sun sets ☀');if(tutS.t>4.5){tutEnd(false);return dt}break}
  tutS.scale+=(want-tutS.scale)*Math.min(1,dt*8);return dt*tutS.scale}
 // ---------------------------------------------------------------- online leaderboard (Supabase)
