@@ -126,6 +126,7 @@ html.nl .card .cdesc{font-size:clamp(9px,7.5cqw,12px);margin:8cqw 3cqw -4cqw}
 html.nl .card:not(.secret)[data-skin=phoenix] b{font-size:clamp(10px,9.5cqw,15px);line-height:24cqw;overflow:visible}
 html.noSun:not(.sunLow) #sunbar{display:none!important}
 html.noSun.sunLow #sunbar{animation:sunIn .35s ease-out}@keyframes sunIn{from{opacity:0}}
+#playTime{text-align:center;font-size:14px;font-weight:700;color:#8a5a2a;margin:-2px 0 8px}html.nl #playTime{color:#6b4a1e}
 .shopHead{margin:12px 0 6px;font-size:20px;color:#8c5a3c;text-align:center}.tsw{width:64px;height:22px;border-radius:11px;border:2px solid var(--ink);justify-self:center}
 .up{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:22px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .up img{width:64px;filter:drop-shadow(0 2px 0 rgba(70,38,42,.25))}
@@ -592,7 +593,7 @@ html.nl .btn{min-height:42px}
   </div></div>
   <div id="ach" class="screen"><div class="panel">
     <h2 class="out" style="color:#e8a020">Trophies</h2>
-    <div class="wallet" id="achCount"></div>
+    <div class="wallet" id="achCount"></div><div id="playTime"></div>
     <div id="achList"></div>
     <div class="row2" style="margin-top:8px"><button class="btn r back">Back</button></div>
   </div></div>
@@ -1008,10 +1009,12 @@ function trackRun(){const r=save.rec,d=Math.max(0,Math.floor(sim.x/3));r.dist=Ma
  if(!sim.intro&&!sim.ground)r.height=Math.max(r.height,Math.floor((sim.y-T.h(sim.x))/3));r.spd=Math.max(r.spd,Math.hypot(sim.vx,sim.vy));r.perf=Math.max(r.perf,sim.tiers['Perfect!']||0);r.fires=Math.max(r.fires,sim.fires||0);r.pots=Math.max(r.pots,sim.pots||0);r.isle=Math.max(r.isle,sim.isle)}
 // after the last level, a trophy keeps showing your running total or best, like Clash of Clans
 const ACHT={dist:v=>`Best: ${fx(v)} m`,hard:v=>`Best on Hard: ${fx(v)} m`,gems:v=>`Best: ${fx(v)} gems in one run`,height:v=>`Best: ${fx(v)} m high`,perf:v=>`Best: ${fx(v)} Perfect slides in one run`,fires:v=>`Best: ${fx(v)} Fire Rushes in one run`,pots:v=>`Best: ${fx(v)} potions in one run`,isle:v=>`Furthest: Island ${fx(v)}`,runs:v=>`Total: ${fx(v)} runs played`,gemsTotal:v=>`Total: ${fx(v)} gems collected`,distTotal:v=>`Total: ${(v/1000).toLocaleString('en',{maximumFractionDigits:1})} km flown`,dragons:v=>`${v} dragons owned`,champ:()=>'Once ruled every board'};
+// total time spent flying, shown on the Trophies screen
+const fmtTime=sec=>{const m=Math.floor(sec/60),h=Math.floor(m/60);return h?`${h} h ${m%60} min`:m?`${m} min`:`${Math.floor(sec)} s`};
 const fx=x=>Math.floor(x).toLocaleString('en');
 const TROPHY_SVG=()=>`<img src="assets/trophy2.webp" alt="">`;
 const STAR=on=>`<img class="st" src="assets/${on?'star_on2':'star_off2'}.webp" alt="${on?'earned':'not yet'}">`;
-function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').textContent=`${n} / ${ACH.length} levels done`;
+function renderAch(){const n=ACH.filter(a=>save.ach[a.id]).length;$('achCount').textContent=`${n} / ${ACH.length} levels done`;$('playTime').textContent=`⏱ Total playtime: ${fmtTime(save.st.playSec||0)} · ${(save.st.runs||0).toLocaleString('en')} runs`;
  const groups=[...new Set(ACH.map(a=>a.g))];
  $('achList').innerHTML=groups.map(g=>{const tiers=ACH.filter(a=>a.g===g),done=tiers.filter(a=>save.ach[a.id]).length,next=tiers.find(a=>!save.ach[a.id]),all=!next,secret=tiers[0].hide&&!done;
   const a=next||tiers[tiers.length-1],v=Math.min(achVal(a),a.goal),pc=Math.round(100*v/a.goal),fmt=x=>x>=1000?x.toLocaleString('en'):x;
@@ -1087,7 +1090,7 @@ function startRun(easy){featherAt=!save.skins.chick&&Math.random()<FEATHER_CHANC
 let paused=false;
 function setPause(on){if(on&&mode!=='run')return;if(on===paused)return;paused=on;if(on)tutHide();holdPtr=false;holdKeys=0;if(on){$('pInfo').textContent=`${Math.max(0,Math.floor(sim.x/3))} m · ${sim.gems} gems`+(runEasy?' · Easy':' · Hard');show('pause');try{AU.ctx&&AU.ctx.suspend()}catch(e){}}else{show(null);last=performance.now();try{AU.ctx&&AU.ctx.resume()}catch(e){}}}
 function toMenu(){if(cloudPending){const d=cloudPending;cloudPending=null;try{localStorage.setItem('emberwing',JSON.stringify(d))}catch(e){}location.reload();return}if(tutS)tutEnd(true);if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
-function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;trackRun();save.st.runs++;save.st.distTotal+=dist;save.st.gemsTotal+=sim.gems;if(nb){if(REV())save.bestRev=dist;else if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();checkAch();$('rLb').textContent='';$('rName').style.display='none';lbAfterRun(dist,sim.gems,sim.t);
+function endRun(reason){if(sim.ended)return;sim.ended=true;mode='results';$('rTitle').textContent=reason==='stall'?'Out of steam':'Nightfall';const dist=Math.max(0,Math.floor(sim.x/3)),earned=(sim.gems+Math.floor(dist/100))*(runEasy?1:2),nb=dist>BEST();save.gems+=earned;trackRun();save.st.runs++;save.st.playSec=(save.st.playSec||0)+Math.max(0,sim.t||0);save.st.distTotal+=dist;save.st.gemsTotal+=sim.gems;if(nb){if(REV())save.bestRev=dist;else if(runEasy)save.bestEasy=dist;else save.best=dist}store();refresh();checkAch();$('rLb').textContent='';$('rName').style.display='none';lbAfterRun(dist,sim.gems,sim.t);
  $('rDist').textContent='0 m';$('rBest').textContent=nb?'★ New best! ★':'Best: '+BEST()+' m';$('rGems').textContent='+'+earned+' gems'+(runEasy?'':' (2× Hard)');$('rInfo').textContent=`Islands: ${sim.isle} · Perfect ${sim.tiers['Perfect!']||0} · Good ${sim.tiers['Good!']||0} · Nice ${sim.tiers['Nice']||0}`;if(reason==='stall'){pop('Out of steam!','#ff8c78',50);sim.shake=.25;sfx('steam')}else{pop('Zzz…','#c8c0ff',44);sfx('sleep')}setTimeout(()=>{if(mode!=='results')return;show('results');const t0=performance.now(),tick=n=>{const p=Math.min(1,(n-t0)/900),e=1-(1-p)**3;$('rDist').textContent=Math.round(dist*e)+' m';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)},1900)}
 // ---------------------------------------------------------------- input
 const game=$('game');
