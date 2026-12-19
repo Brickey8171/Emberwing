@@ -729,9 +729,10 @@ const ACH=[
  {id:'km200',g:'distTotal',name:'Globetrotter',d:'Fly 200 km in total',key:'distTotal',goal:200000,r:500},
  {id:'dr3',g:'dragons',name:'Dragon Friend',d:'Own 3 dragons',key:'dragons',goal:3,r:100},
  {id:'dragons',g:'dragons',name:'Dragon Keeper',d:'Own all 5 dragons',key:'dragons',goal:5,r:300},
+ {id:'champ',g:'champ',name:'Sky Champion',d:'Be #1 on the Easy, Reverse and Hard boards at the same time',key:'champ',goal:1,r:1000},
  {id:'spd',g:'spd',name:'Speed Demon',d:'Hit top speed during a Fire Rush',key:'spd',goal:225,r:80,hide:1}];
 // one card per group, like a trophy that levels up (stars = tiers done)
-const ACHG={dist:'Long Flight',hard:'Hard as Scales',gems:'Gem Hunter',height:'High Flyer',perf:'Perfectionist',fires:'Fire Starter',pots:'Alchemist',isle:'Explorer',runs:'Dedication',gemsTotal:'Collector',distTotal:'Frequent Flyer',dragons:'Dragon Keeper',spd:'Speed Demon'};
+const ACHG={dist:'Long Flight',hard:'Hard as Scales',gems:'Gem Hunter',height:'High Flyer',perf:'Perfectionist',fires:'Fire Starter',pots:'Alchemist',isle:'Explorer',runs:'Dedication',gemsTotal:'Collector',distTotal:'Frequent Flyer',dragons:'Dragon Keeper',champ:'Sky Champion',spd:'Speed Demon'};
 const PAL=[['Meadow Isle','#78d25a','#c48c5a','#aa7348','#8fb6cf','#62a878'],['Blossom Isle','#ffd2e4','#c87896','#b06482','#be9fdc','#dc78aa'],['Desert Isle','#fad778','#ebaa5a','#d28c46','#e6b496','#d7965a'],['Frost Isle','#f0faff','#8cbee6','#6ea0d2','#aac8eb','#96bee1'],['Volcano Isle','#7a6a6a','#5a3c3c','#462d2d','#966450','#783c32']];
 const pal=i=>PAL[(i-1)%PAL.length];
 // ---------------------------------------------------------------- save (this browser only)
@@ -998,7 +999,7 @@ function checkAch(){let got=false;for(const a of ACH){if(save.ach[a.id]||achVal(
 function trackRun(){const r=save.rec,d=Math.max(0,Math.floor(sim.x/3));r.dist=Math.max(r.dist,d);if(!runEasy)r.hard=Math.max(r.hard,d);r.gems=Math.max(r.gems,sim.gems);
  if(!sim.intro&&!sim.ground)r.height=Math.max(r.height,Math.floor((sim.y-T.h(sim.x))/3));r.spd=Math.max(r.spd,Math.hypot(sim.vx,sim.vy));r.perf=Math.max(r.perf,sim.tiers['Perfect!']||0);r.fires=Math.max(r.fires,sim.fires||0);r.pots=Math.max(r.pots,sim.pots||0);r.isle=Math.max(r.isle,sim.isle)}
 // after the last level, a trophy keeps showing your running total or best, like Clash of Clans
-const ACHT={dist:v=>`Best: ${fx(v)} m`,hard:v=>`Best on Hard: ${fx(v)} m`,gems:v=>`Best: ${fx(v)} gems in one run`,height:v=>`Best: ${fx(v)} m high`,perf:v=>`Best: ${fx(v)} Perfect slides in one run`,fires:v=>`Best: ${fx(v)} Fire Rushes in one run`,pots:v=>`Best: ${fx(v)} potions in one run`,isle:v=>`Furthest: Island ${fx(v)}`,runs:v=>`Total: ${fx(v)} runs played`,gemsTotal:v=>`Total: ${fx(v)} gems collected`,distTotal:v=>`Total: ${(v/1000).toLocaleString('en',{maximumFractionDigits:1})} km flown`,dragons:v=>`${v} dragons owned`};
+const ACHT={dist:v=>`Best: ${fx(v)} m`,hard:v=>`Best on Hard: ${fx(v)} m`,gems:v=>`Best: ${fx(v)} gems in one run`,height:v=>`Best: ${fx(v)} m high`,perf:v=>`Best: ${fx(v)} Perfect slides in one run`,fires:v=>`Best: ${fx(v)} Fire Rushes in one run`,pots:v=>`Best: ${fx(v)} potions in one run`,isle:v=>`Furthest: Island ${fx(v)}`,runs:v=>`Total: ${fx(v)} runs played`,gemsTotal:v=>`Total: ${fx(v)} gems collected`,distTotal:v=>`Total: ${(v/1000).toLocaleString('en',{maximumFractionDigits:1})} km flown`,dragons:v=>`${v} dragons owned`,champ:()=>'Once ruled every board'};
 const fx=x=>Math.floor(x).toLocaleString('en');
 const TROPHY_SVG=()=>`<img src="assets/trophy2.webp" alt="">`;
 const STAR=on=>`<img class="st" src="assets/${on?'star_on2':'star_off2'}.webp" alt="${on?'earned':'not yet'}">`;
@@ -1322,8 +1323,11 @@ let WR={};try{WR=JSON.parse(localStorage.getItem('emberwing_wr')||'{}')||{}}catc
 async function loadWR(){try{const rs=await Promise.all(['easy','reverse','hard'].map(m=>rpc('top_scores',{p_mode:m,p_limit:1,p_player:playerId()})));
  ['easy','reverse','hard'].forEach((m,i)=>{const r=rs[i]&&rs[i][0];WR[m]=r&&r.distance>0?{name:String(r.name||'').slice(0,20),d:r.distance,me:!!r.me}:null});try{localStorage.setItem('emberwing_wr',JSON.stringify(WR))}catch(e){}}catch(e){}}
 setTimeout(()=>{loadWR()},2500);
-async function checkPhoenix(){if(!save.skins.chick||save.skins.phoenix||!save.name)return;try{const rs=await Promise.all(['easy','reverse','hard'].map(m=>rpc('my_rank',{p_player:playerId(),p_mode:m})));
- if(rs.every(r=>r&&r[0]&&r[0].rank===1)){save.skins.phoenix=true;store();sfx('unlock');toast('Lanket unlocked! You lead every board 🔥','#ff8a3c');try{refresh()}catch(e){}}}catch(e){}}
+async function checkPhoenix(){save.st=save.st||{};const needChamp=!save.st.champ,needPhoenix=save.skins.chick&&!save.skins.phoenix;if(!save.name||(!needChamp&&!needPhoenix))return;
+ try{const rs=await Promise.all(['easy','reverse','hard'].map(m=>rpc('my_rank',{p_player:playerId(),p_mode:m})));if(!rs.every(r=>r&&r[0]&&r[0].rank===1))return;
+ // #1 everywhere: the Sky Champion trophy (kept forever) and, with the baby, Lanket
+ if(needChamp){save.st.champ=1;store();try{checkAch()}catch(e){}}
+ if(needPhoenix){save.skins.phoenix=true;store();sfx('unlock');toast('Lanket unlocked! You lead every board 🔥','#ff8a3c');try{refresh()}catch(e){}}}catch(e){}}
 setTimeout(()=>{checkPhoenix()},4000);
 // aura behind the dragon (drawn in the dragon's own space, centred on it)
 const AUC={sun:[255,205,70],frost:[110,200,255],spirit:[100,255,170],void:[170,100,255]};
