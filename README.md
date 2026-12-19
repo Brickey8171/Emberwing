@@ -24,13 +24,14 @@ A side-scrolling dragon glider for the browser: hold to dive onto downhills, rel
 
 | | |
 | --- | --- |
-| ![Flying over the hills](docs/flying.jpg) | ![Rolling hills ahead](docs/rolling-hills.jpg) |
-| *Launch off a hill and soar* | *Dive onto the next downhill to keep your speed* |
+| ![Flying over the hills](docs/flying.jpg) | ![World record marker](docs/record.jpg) |
+| *Launch off a hill and soar, trail and aura behind you* | *Every run shows your best and the world record* |
 | ![Choose your dragon](docs/dragons.jpg) | ![Upgrades](docs/upgrades.jpg) |
-| *Five dragons to unlock* | *Upgrades bought with gems* |
-
-![Nightfall](docs/nightfall.jpg)
-*When the sun sets, the run ends, and your dragon curls up to sleep under the moon.*
+| *Five dragons to unlock, and a few secrets* | *Upgrades bought with gems* |
+| ![Auras](docs/auras.jpg) | ![Trails](docs/trails.jpg) |
+| *Auras: glows around your dragon* | *Trails behind your dragon* |
+| ![Trophies](docs/trophies.jpg) | ![Nightfall](docs/nightfall.jpg) |
+| *Trophies that level up* | *When the sun sets, the run ends* |
 
 ## Play
 
