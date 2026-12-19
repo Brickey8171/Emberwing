@@ -679,7 +679,7 @@ const isleBonus=n=>Math.max(5,13-n);
 const UPG=[{id:'wings',name:'Wider Wings',d:'Glide longer when falling',b:40,gr:1.7},{id:'dive',name:'Dive Power',d:'Dive harder, faster slides',b:50,gr:1.7},{id:'fire',name:'Fire Heart',d:'Fire Rush lasts longer',b:60,gr:1.75},{id:'sun',name:'Long Day',d:'+4s daylight per level',b:75,gr:1.8},{id:'magnet',name:'Gem Pull',d:'Grab gems from further away',b:45,gr:1.65}];
 const cost=(u,l)=>Math.round(u.b*u.gr**l), MAXL=8;
 const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'Sunscale',cost:300,trail:'#ffc83c'},{id:'ember',name:'Ember',cost:600,trail:'#ff7a3c'},{id:'frost',name:'Frostling',cost:1200,trail:'#5ab4ff'},{id:'dusk',name:'Duskwing',cost:2500,trail:'#a078ff'},{id:'mort',name:'Mort',cost:0,trail:'#d89a4a',secret:1},{id:'hamlet',name:'Längett',cost:0,trail:'#ff9eb0',exclusive:1},{id:'bunny',name:'Weywi',cost:0,trail:'#f3c9a0',exclusive:1},{id:'chick',name:'???',cost:0,trail:'#ffb43c',secret:1,desc:'Be #1 in Easy, Reverse and Hard at the same time, and I will grow up…'},{id:'phoenix',name:'Lanket',cost:0,trail:'#ff7a2a',secret:1}];
-// ??? (baby phoenix, id chick): unlocked by the fire feather, which floats high in the sky at 10,000 m (give or take 250 m) in every Hard run.
+// ??? (baby phoenix, id chick): unlocked by the fire feather, which floats 30-75 m above the hills at 10,000 m (give or take 250 m) in every Hard run.
 // Lanket (adult phoenix): for a player who owns the chick and is #1 on the Easy, Reverse and Hard boards at the same time; kept forever once earned.
 const FEATHER_SPREAD=250,HINT_COST=7500;let hintArm='';let featherAt=0;
 const SHEET={mort:'mort',hamlet:'hamlet',bunny:'bunny',chick:'phoenix_chick',phoenix:'phoenix2'};
@@ -898,7 +898,7 @@ let portraitOK=/iPhone|iPod/.test(navigator.userAgent),flyers=[],T,sim,mode='men
 const up=()=>save.up;
 function genGems(){const xs=T.xs,ys=T.ys;while(T.gemDone<xs.length-2){const i=T.gemDone++,x0=xs[i],x1=xs[i+1];if(x0<RUN.startX+60)continue;const r=rng(i*3571+17+T.seed),roll=r();
  // a row of gems down most slopes; sometimes a fire potion sits in the row
- if(featherAt&&x0>=featherAt&&!gems.some(g=>g.feather)){const x=(x0+x1)/2;gems.push({x,y:T.h(x)+(30+r()*20)*3,feather:1});continue}
+ if(featherAt&&x0>=featherAt&&!gems.some(g=>g.feather)){const x=(x0+x1)/2;gems.push({x,y:T.h(x)+(30+r()*45)*3,feather:1});continue}
  if(acornAt&&x0>=acornAt&&ys[i+1]<ys[i]&&!gems.some(g=>g.acorn)){const x=(x0+x1)/2;gems.push({x,y:T.h(x)+7,acorn:1});continue}
  if(ys[i+1]<ys[i]&&roll<.3){const pot=r()<(runEasy?.56:.31);for(let j=0;j<7;j++){const x=x0+(x1-x0)*(.15+.7*j/6);if(pot&&j===2)gems.push({x,y:T.h(x)+3.6,pot:1});else gems.push({x,y:T.h(x)+4.5})}}}}
 function newRun(seed,demo){bgState.cur=0;bgState.prev=0;bgState.fade=1;T=new Terrain(seed);T.spd=()=>sim?Math.hypot(sim.vx,sim.vy):0;T.ctx=()=>sim?{E:sim.vx*sim.vx+sim.vy*sim.vy+2*P.g*sim.y,glide:Math.max(.2,P.glide-(mode==='run'?up().wings:0)*.04)}:{E:0,glide:P.glide};gems=[];parts=[];const y=RUN.runY;const day=RUN.day+(demo?0:up().sun*4);
