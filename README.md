@@ -6,6 +6,20 @@ Dive the hills, ride the slopes and chase the sunset.
 
 A side-scrolling dragon glider for the browser: hold to dive onto downhills, release to launch off the next hill. Land smoothly for **Nice / Good / Perfect** slides, chain three for a **Fire Rush**, collect gems, and reach new islands before the sun goes down.
 
+## What's in the game
+
+- **Three ways to play:** *Hard* (double gems), *Easy*, and a secret third mode for those who look closely. Each has its own leaderboard.
+- **Upgrades:** five upgrades bought with gems: Wider Wings, Dive Power, Fire Heart, Long Day and Gem Pull, eight levels each.
+- **Dragons:** five dragons to unlock, plus a few secret characters you can only find during a run. Until you find them they show up as glitched "??" cards.
+- **Trails:** six trails behind your dragon: Classic, Ember Wake, Frost Ribbon, Shadow Veil, Stardust and Rainbow. You can set how thick and how long the trail is in Settings.
+- **Auras:** glows that surround your dragon while it flies: Sunburst, Frost Halo, Spirit Flame, Void Pulse and Prism.
+- **Shop:** upgrades, trails and auras each have their own tab.
+- **Trophies:** 34 trophies that level up, from short flights to playing 100 runs. Finished trophies keep counting your totals and bests.
+- **Leaderboards:** pick a name to join the Hard, Easy and secret boards. Every run shows a marker at your own best and at the world record, with the record holder's name.
+- **Cloud save:** your progress gets a code, so you can carry it to another phone or browser.
+- **Settings:** trail size and length, battery saver (still backgrounds), sunlight bar on or off (it still appears for the last 5 seconds), sound, and a volume slider on computers.
+- **Sound:** recorded music for the menu, flight, Fire Rush and night, plus sound effects.
+
 ## Screenshots
 
 | | |
@@ -68,8 +82,8 @@ Emberwing is a Progressive Web App:
 
 ## Notes
 
-- Progress (gems, upgrades, dragons, best distance, sound setting) is saved in the player's browser only.
-- Music and sound effects are generated live in the browser; sound starts after the first tap or key press.
+- Progress (gems, upgrades, dragons, trails, auras, trophies, bests and settings) is saved in the browser and, once you have a cloud code, online as well.
+- Sound starts after the first tap or key press.
 
 ## License
 
@@ -77,9 +91,9 @@ Emberwing is a Progressive Web App:
 - **Artwork and media** (`assets/`, `icons/`, `docs/`): © 2026 Ziegel, all rights reserved. They may not be reused in other projects without permission.
 
 ## iPhone app (unsigned .ipa)
-The repository also builds the game as a native iOS app. A GitHub Action rebuilds it whenever the game changes on `main`:
+The repository also builds the game as a native iOS app with a GitHub Action. It runs when you start it by hand or push a version tag:
 
-1. Download **Emberwing-unsigned.ipa** from **Releases → Emberwing (latest)**. You can also start a build by hand: open **Actions → Build unsigned iOS IPA → Run workflow**.
+1. Start a build: **Actions → Build unsigned iOS IPA → Run workflow**. Then download **Emberwing-unsigned.ipa** from **Releases → Emberwing (latest)**.
 2. Install it with a sideloading tool that signs it for you, such as AltStore, SideStore, Sideloadly or TrollStore.
 
 When you push a tag like `v1.0`, the workflow also creates a normal release with the `.ipa` attached.
@@ -87,7 +101,7 @@ When you push a tag like `v1.0`, the workflow also creates a normal release with
 The app runs in landscape and fullscreen, and hides the iPhone home bar while you play. It works offline. The build setup lives in `ios-build/` (Capacitor) and `.github/workflows/ios-ipa.yml`.
 
 ## Android app (.apk)
-A second GitHub Action builds an Android app whenever the game changes on `main`:
+A second GitHub Action builds an Android app. Like the iOS one, it runs when you start it by hand (**Actions → Run workflow**) or push a version tag:
 
 1. On your Android phone, open **Releases → Emberwing (latest)** and download **Emberwing.apk**.
 2. Open the file to install it. Allow "Install unknown apps" for your browser when Android asks.
