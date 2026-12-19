@@ -122,6 +122,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card .cdesc{display:block;font-size:11px;line-height:1.25;color:#8a5a2a;margin:2px 4px 4px;text-align:center}
 html.nl .card .cdesc{font-size:clamp(9px,7.5cqw,12px);margin:8cqw 3cqw -4cqw}
 html.nl .card:not(.secret)[data-skin=phoenix] b{font-size:clamp(10px,9.5cqw,15px);line-height:24cqw;overflow:visible}
+html.noSun #sunbar{display:none!important}
 .shopHead{margin:12px 0 6px;font-size:20px;color:#8c5a3c;text-align:center}.tsw{width:64px;height:22px;border-radius:11px;border:2px solid var(--ink);justify-self:center}
 .up{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:22px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .up img{width:64px;filter:drop-shadow(0 2px 0 rgba(70,38,42,.25))}
@@ -617,6 +618,7 @@ html.nl .btn{min-height:42px}
     <div class="setRow"><div><b>Trail size</b><small>How thick your dragon's trail is</small></div><div class="rng"><input type="range" id="setTrailW" min="0.4" max="3" step="0.1" value="1" aria-label="Trail size"><span id="setTrailWv">100%</span></div></div>
     <div class="setRow"><div><b>Trail length</b><small>How far the trail reaches behind your dragon</small></div><div class="rng"><input type="range" id="setTrailL" min="0.4" max="4" step="0.1" value="1" aria-label="Trail length"><span id="setTrailLv">100%</span></div></div>
     <div class="setRow"><div><b>Battery saver</b><small>Still backgrounds instead of animated videos, and no birds. Uses much less battery.</small></div><button class="toggle" id="setStatic" aria-pressed="false"><i></i></button></div>
+    <div class="setRow"><div><b>Sunlight bar</b><small>Show the bar at the top that counts down the daylight</small></div><button class="toggle" id="setSunbar" aria-pressed="true"><i></i></button></div>
     <div class="setRow"><div><b>Sound</b><small>Music and sound effects</small></div><button class="toggle" id="setSound" aria-pressed="true"><i></i></button></div>
     <div class="setRow pcOnly"><div><b>Volume</b><small>How loud music and sound effects are</small></div><div class="rng"><input type="range" id="setVol" min="0" max="1" step="0.05" value="1" aria-label="Volume"><span id="setVolv">100%</span></div></div>
     <div class="row2" style="margin-top:10px"><button class="btn r back">Back</button></div>
@@ -740,7 +742,7 @@ let runEasy=false;let save={gems:0,best:0,up:{wings:0,dive:0,fire:0,sun:0,magnet
 try{const s=JSON.parse(localStorage.getItem('emberwing')||'null');if(s)save=Object.assign(save,s,{up:Object.assign(save.up,s.up||{})})}catch(e){}
 const storeRaw=()=>{try{localStorage.setItem('emberwing',JSON.stringify(save))}catch(e){}};
 const store=()=>{save.rev=(save.rev||0)+1;storeRaw();cloudSchedule()};
-if(!save.trails)save.trails={classic:true};save.ach=save.ach||{};if(!save.easySwap){const a=save.bestEasy||0;save.bestEasy=save.bestRev||0;save.bestRev=a;save.easySwap=1}save.rec=Object.assign({dist:0,hard:0,gems:0,height:0,spd:0,perf:0,fires:0,pots:0,isle:1},save.rec||{});save.st=Object.assign({runs:0,gemsTotal:0,distTotal:0},save.st||{});if(!save.trail)save.trail='classic';if(!save.auras)save.auras={none:true};if(!save.aura)save.aura='none';
+document.documentElement.classList.toggle('noSun',!!save.hideSun);if(!save.trails)save.trails={classic:true};save.ach=save.ach||{};if(!save.easySwap){const a=save.bestEasy||0;save.bestEasy=save.bestRev||0;save.bestRev=a;save.easySwap=1}save.rec=Object.assign({dist:0,hard:0,gems:0,height:0,spd:0,perf:0,fires:0,pots:0,isle:1},save.rec||{});save.st=Object.assign({runs:0,gemsTotal:0,distTotal:0},save.st||{});if(!save.trail)save.trail='classic';if(!save.auras)save.auras={none:true};if(!save.aura)save.aura='none';
 if(!save.zeroGems){save.gems=0;save.zeroGems=true;store()}
 
 // ================================================================ audio (all synthesized, original)
@@ -940,6 +942,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='anyway'){portraitOK=true;$('rotate').classList.remove('need');return}
  if(b.id==='tutSkip'){tutEnd(true);return}
  if(b.id==='openSet'||b.id==='openSet2'){renderSettings();show('settings');return}
+ if(b.id==='setSunbar'){save.hideSun=!save.hideSun;document.documentElement.classList.toggle('noSun',!!save.hideSun);store();renderSettings();return}
  if(b.id==='setStatic'){save.staticBg=!save.staticBg;if(save.staticBg)dropVideos();else makeVideos();store();renderSettings();return}
  if(b.id==='setLook'){setLook(!save.newLook);renderSettings();return}
  if(b.id==='setSound'){$('snd').click();renderSettings();return}
@@ -1071,7 +1074,7 @@ async function cloudLinkCode(){const raw=$('cloudIn').value.toUpperCase().replac
  try{const r=await rpc('cloud_link',{p_code:raw});if(!r||!r.data){$('cloudWarn').textContent='No save found for that code';$('cloudLink').textContent='Load';cloudConfirm=null;return}
   cloudAdopt(Object.assign({},r.data,{rev:Math.max(r.rev||0,r.data.rev||0)}),r.player,r.code)}
  catch(e){$('cloudWarn').textContent='Can\'t reach the cloud right now. Check your internet connection.';$('cloudLink').textContent='Load';cloudConfirm=null}}
-function renderSettings(){$('setVol').value=vol();$('setVolv').textContent=Math.round(vol()*100)+'%';for(const [id,key] of [['setTrailW','trailW'],['setTrailL','trailL']]){const v=save[key]||1;$(id).value=v;$(id+'v').textContent=Math.round(v*100)+'%'}$('setLook').setAttribute('aria-pressed',String(!!save.newLook));$('setStatic').setAttribute('aria-pressed',String(!!save.staticBg));$('setSound').setAttribute('aria-pressed',String(!save.mute))}
+function renderSettings(){$('setVol').value=vol();$('setVolv').textContent=Math.round(vol()*100)+'%';for(const [id,key] of [['setTrailW','trailW'],['setTrailL','trailL']]){const v=save[key]||1;$(id).value=v;$(id+'v').textContent=Math.round(v*100)+'%'}$('setLook').setAttribute('aria-pressed',String(!!save.newLook));$('setStatic').setAttribute('aria-pressed',String(!!save.staticBg));$('setSunbar').setAttribute('aria-pressed',String(!save.hideSun));$('setSound').setAttribute('aria-pressed',String(!save.mute))}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
