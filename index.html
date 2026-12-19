@@ -116,6 +116,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes gFlick{0%,100%{opacity:1;transform:none}12%{opacity:.55;transform:translateX(3px) skewX(-6deg)}14%{opacity:1;transform:none}63%{transform:translateX(-4px)}65%{transform:none}}
 @keyframes gSlice{0%{transform:translateX(0)}20%{transform:translateX(-12%)}40%{transform:translateX(9%);top:40%}60%{transform:translateX(-4%)}80%{transform:translateX(15%);top:10%}}
 @media (prefers-reduced-motion:reduce){.card.secret .por.glitch,.card.secret .por.glitch::before,.card.secret .por.glitch::after{animation:none}}
+.pcOnly{display:none}@media (hover:hover) and (pointer:fine){.setRow.pcOnly{display:flex}html.nl .setRow.pcOnly{display:flex}}
 .shopHead{margin:12px 0 6px;font-size:20px;color:#8c5a3c;text-align:center}.tsw{width:64px;height:22px;border-radius:11px;border:2px solid var(--ink);justify-self:center}
 .up{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:22px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .up img{width:64px;filter:drop-shadow(0 2px 0 rgba(70,38,42,.25))}
@@ -612,6 +613,7 @@ html.nl .btn{min-height:42px}
     <div class="setRow"><div><b>Trail length</b><small>How far the trail reaches behind your dragon</small></div><div class="rng"><input type="range" id="setTrailL" min="0.4" max="4" step="0.1" value="1" aria-label="Trail length"><span id="setTrailLv">100%</span></div></div>
     <div class="setRow"><div><b>Battery saver</b><small>Still backgrounds instead of animated videos, and no birds. Uses much less battery.</small></div><button class="toggle" id="setStatic" aria-pressed="false"><i></i></button></div>
     <div class="setRow"><div><b>Sound</b><small>Music and sound effects</small></div><button class="toggle" id="setSound" aria-pressed="true"><i></i></button></div>
+    <div class="setRow pcOnly"><div><b>Volume</b><small>How loud music and sound effects are</small></div><div class="rng"><input type="range" id="setVol" min="0" max="1" step="0.05" value="1" aria-label="Volume"><span id="setVolv">100%</span></div></div>
     <div class="row2" style="margin-top:10px"><button class="btn r back">Back</button></div>
   </div></div>
   <div id="achPop"><div class="aIc"><img src="assets/trophy2.webp" alt=""></div><div><b></b><small></small></div></div>
@@ -735,7 +737,7 @@ if(!save.zeroGems){save.gems=0;save.zeroGems=true;store()}
 const AU={ctx:null,muted:!!save.mute};
 function audioInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c;try{c=AU.ctx=new C()}catch(e){return}
- AU.master=c.createGain();AU.master.gain.value=AU.muted?0:.9;const comp=c.createDynamicsCompressor();AU.master.connect(comp);comp.connect(c.destination);
+ AU.master=c.createGain();AU.master.gain.value=AU.muted?0:.9*vol();const comp=c.createDynamicsCompressor();AU.master.connect(comp);comp.connect(c.destination);
  AU.mus=c.createGain();AU.mus.gain.value=.36;AU.musF=c.createBiquadFilter();AU.musF.type='lowpass';AU.musF.frequency.value=9000;AU.mus.connect(AU.musF);AU.musF.connect(AU.master);
  AU.fx=c.createGain();AU.fx.gain.value=.7;AU.fx.connect(AU.master);
  const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=nb;
@@ -752,7 +754,7 @@ let gemStreak=0,gemT=0;
 let launchN=0;
 // soft bell: a sine plus two quiet overtones with a gentle echo
 function bell(f,dur,vol,at=0){tone(f,dur,{vol,at});tone(f*2.005,dur*.6,{vol:vol*.32,at});tone(f*3.01,dur*.35,{vol:vol*.12,at});tone(f,dur*.8,{vol:vol*.22,at:at+.11})}
-addEventListener('input',e=>{const t=e.target;if(t.id!=='setTrailW'&&t.id!=='setTrailL')return;const key=t.id==='setTrailW'?'trailW':'trailL';save[key]=+t.value;$(t.id+'v').textContent=Math.round(save[key]*100)+'%';clearTimeout(rngT);rngT=setTimeout(store,400)});let rngT=0;
+addEventListener('input',e=>{const t=e.target;if(t.id==='setVol'){save.vol=+t.value;$('setVolv').textContent=Math.round(save.vol*100)+'%';if(AU.master&&!AU.muted)AU.master.gain.setTargetAtTime(.9*vol(),AU.ctx.currentTime,.03);clearTimeout(rngT);rngT=setTimeout(store,400);return}if(t.id!=='setTrailW'&&t.id!=='setTrailL')return;const key=t.id==='setTrailW'?'trailW':'trailL';save[key]=+t.value;$(t.id+'v').textContent=Math.round(save[key]*100)+'%';clearTimeout(rngT);rngT=setTimeout(store,400)});let rngT=0;
 function legacySfx(name){if(!AU.ctx||AU.muted)return;const now=AU.ctx.currentTime;
  switch(name){
   case 'click':tone(1200,.05,{type:'triangle',vol:.15});break;
@@ -821,7 +823,9 @@ function schedule(){const c=AU.ctx;if(!c)return;const spb=60/MUS.bpm/2;
 function audioFrame(speed,air,dive,night,fire){if(!AU.ctx)return;const c=AU.ctx,t=c.currentTime;musicState.night=night;musicState.fire=fire;
  nlPreload();nlMusicPick(night,fire);AU.musF.frequency.setTargetAtTime(12000,t,.4);AU.mus.gain.setTargetAtTime(.3,t,.4);
  const gust=.75+.25*Math.sin(t*1.3)*Math.sin(t*.47+1),w=AU.muted?0:Math.min(.07,(air?.11:.05)*speed/400)*(dive?1.4:1)*gust;AU.windG.gain.setTargetAtTime(w,t,.2);AU.windF.frequency.setTargetAtTime(450+speed*5+Math.sin(t*1.7)*160+Math.sin(t*.63)*110,t,.25)}
-function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9,AU.ctx.currentTime,.05);sndIcon()}
+function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.setTargetAtTime(m?0:.9*vol(),AU.ctx.currentTime,.05);sndIcon()}
+// volume slider (Settings, shown on computers): 0..1, saved with the rest of the save
+function vol(){const v=save.vol;return typeof v==='number'&&v>=0&&v<=1?v:1}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
 const IM={};const names=['golden_acorn','mort','hamlet','bunny','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
@@ -1056,7 +1060,7 @@ async function cloudLinkCode(){const raw=$('cloudIn').value.toUpperCase().replac
  try{const r=await rpc('cloud_link',{p_code:raw});if(!r||!r.data){$('cloudWarn').textContent='No save found for that code';$('cloudLink').textContent='Load';cloudConfirm=null;return}
   cloudAdopt(Object.assign({},r.data,{rev:Math.max(r.rev||0,r.data.rev||0)}),r.player,r.code)}
  catch(e){$('cloudWarn').textContent='Can\'t reach the cloud right now. Check your internet connection.';$('cloudLink').textContent='Load';cloudConfirm=null}}
-function renderSettings(){for(const [id,key] of [['setTrailW','trailW'],['setTrailL','trailL']]){const v=save[key]||1;$(id).value=v;$(id+'v').textContent=Math.round(v*100)+'%'}$('setLook').setAttribute('aria-pressed',String(!!save.newLook));$('setStatic').setAttribute('aria-pressed',String(!!save.staticBg));$('setSound').setAttribute('aria-pressed',String(!save.mute))}
+function renderSettings(){$('setVol').value=vol();$('setVolv').textContent=Math.round(vol()*100)+'%';for(const [id,key] of [['setTrailW','trailW'],['setTrailL','trailL']]){const v=save[key]||1;$(id).value=v;$(id+'v').textContent=Math.round(v*100)+'%'}$('setLook').setAttribute('aria-pressed',String(!!save.newLook));$('setStatic').setAttribute('aria-pressed',String(!!save.staticBg));$('setSound').setAttribute('aria-pressed',String(!save.mute))}
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
