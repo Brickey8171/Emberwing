@@ -681,7 +681,7 @@ const SKINS=[{id:'moss',name:'Sprout',cost:0,trail:'#9be05a'},{id:'gold',name:'S
 // ??? (baby phoenix, id chick): unlocked by the fire feather, which floats high in the sky between 7,500 and 10,000 m in about 1 run in 10.
 // Lanket (adult phoenix): for a player who owns the chick and is #1 on the Easy, Reverse and Hard boards at the same time; kept forever once earned.
 const FEATHER_CHANCE=1/10,HINT_COST=7500;let hintArm='';let featherAt=0;
-const SHEET={mort:'mort',hamlet:'hamlet',bunny:'bunny',chick:'phoenix_chick',phoenix:'phoenix'};
+const SHEET={mort:'mort',hamlet:'hamlet',bunny:'bunny',chick:'phoenix_chick',phoenix:'phoenix2'};
 // Weywi (id bunny): given to one player only (Bimbo) through his cloud save
 // Längett (id hamlet): given to one player only (danieruyas) through his cloud save; never shown to anyone who doesn't own him
 // Mort: hidden character, unlocked by the golden acorn that shows up in about 1 run in 50
@@ -843,7 +843,7 @@ function setMuted(m){AU.muted=m;save.mute=m;store();if(AU.master)AU.master.gain.
 function vol(){const v=save.vol;return typeof v==='number'&&v>=0&&v<=1?v:1}
 addEventListener('pointerdown',audioInit,{passive:true});addEventListener('keydown',audioInit);
 // ---------------------------------------------------------------- images
-const IM={};const names=['golden_acorn','fire_feather','phoenix_chick','phoenix','mort','hamlet','bunny','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
+const IM={};const names=['golden_acorn','fire_feather','phoenix_chick','phoenix2','mort','hamlet','bunny','dragon_moss','dragon_ember','dragon_frost','dragon_dusk','dragon_gold','nldragon2_moss','nldragon2_ember','nldragon2_frost','nldragon2_dusk','nldragon2_gold','gem','potion','sparkle','wind','ground_top','ground_soil','nl_flag','sun','moon','bg_meadow_day','bg_meadow_night','bg_canyon_day','bg_canyon_night','bg_frost_day','bg_aurora_night'];
 let missing=0;const blank=n=>{const c=document.createElement('canvas');c.width=n.includes('dragon_')?1024:256;c.height=n.includes('dragon_')?512:256;return c};
 const loadAll=Promise.all(names.map(n=>new Promise(r=>{const i=new Image();i.onload=()=>r();i.onerror=()=>{IM[n]=blank(n);missing++;r()};i.src='assets/'+n+'.webp';IM[n]=i})));
 const tintCache={};
