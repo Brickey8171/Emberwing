@@ -122,7 +122,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card .cdesc{display:block;font-size:11px;line-height:1.25;color:#8a5a2a;margin:2px 4px 4px;text-align:center}
 html.nl .card .cdesc{font-size:clamp(9px,7.5cqw,12px);margin:8cqw 3cqw -4cqw}
 html.nl .card:not(.secret)[data-skin=phoenix] b{font-size:clamp(10px,9.5cqw,15px);line-height:24cqw;overflow:visible}
-html.noSun #sunbar{display:none!important}
+html.noSun:not(.sunLow) #sunbar{display:none!important}
+html.noSun.sunLow #sunbar{animation:sunIn .35s ease-out}@keyframes sunIn{from{opacity:0}}
 .shopHead{margin:12px 0 6px;font-size:20px;color:#8c5a3c;text-align:center}.tsw{width:64px;height:22px;border-radius:11px;border:2px solid var(--ink);justify-self:center}
 .up{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:22px;align-items:center;background:#ffecd2;border:2px solid #d2a078;border-radius:14px;padding:8px 10px;margin-bottom:8px}
 .up img{width:64px;filter:drop-shadow(0 2px 0 rgba(70,38,42,.25))}
@@ -1346,6 +1347,7 @@ function drawAura(id,sz,t){const pr=id==='prism',hue=(t*90)%360,rgb=pr?null:AUC[
  else if(pr){for(let i=0;i<5;i++){const a=t*1.8+i*Math.PI*.4,h=(hue+i*72)%360;dot(Math.cos(a)*sz*.48,Math.sin(a)*sz*.3,sz*.024,x=>`hsla(${h},100%,65%,${x})`)}}
  ctx.restore()}
 let lastHud='';function hud(){const d=Math.max(0,Math.floor(sim.x/3)),f=cl(sim.time/sim.maxT,0,1),key=d+'|'+sim.gems+'|'+Math.round(f*200)+'|'+sim.combo+'|'+(sim.fire>0)+'|'+sim.isle;if(key===lastHud)return;lastHud=key;
+ document.documentElement.classList.toggle('sunLow',mode==='run'&&sim.time<=5);
  $('dist').textContent=d+' m';$('gemN').textContent=sim.gems;$('sunfill').style.width=(f*100)+'%';$('sunicon').style.left=(f*100)+'%';$('isle').textContent=pal(sim.isle)[0];
  if(sim.combo!==hud.c||((sim.fire>0)!==hud.f)){hud.c=sim.combo;hud.f=sim.fire>0;if(sim.combo||hud.f)bumpEl('combo')}
  $('combo').textContent=sim.fire>0?'FIRE RUSH':sim.combo>0?'● '.repeat(sim.combo)+'○ '.repeat(Math.max(0,RUN.combo-sim.combo)):''}
