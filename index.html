@@ -1035,7 +1035,7 @@ async function lbFlush(){if(!save.name||!save.lbq)return null;let last=null;for(
 function lbAfterRun(dist,gems,seconds){if(dist<1)return;const run={mode:modeKey(),distance:dist,gems:Math.min(gems,Math.floor(dist/4)+40),seconds:Math.max(3,Math.round(seconds))};lbQueue(run);
  if(!save.name){$('rLb').textContent='Add your name to join the leaderboard';$('rName').style.display='';$('rNameIn').value='';return}
  $('rName').style.display='none';$('rLb').textContent='Sending to the leaderboard…';
- lbFlush().then(()=>{checkPhoenix();return rpc('my_rank',{p_player:playerId(),p_mode:run.mode})}).then(r=>{const me=r&&r[0];$('rLb').textContent=me?`#${me.rank} of ${me.total} on the ${run.mode[0].toUpperCase()+run.mode.slice(1)} leaderboard`:''}).catch(()=>{$('rLb').textContent='Leaderboard offline · your run will be sent later'})}
+ lbFlush().then(()=>{checkPhoenix();loadWR();return rpc('my_rank',{p_player:playerId(),p_mode:run.mode})}).then(r=>{const me=r&&r[0];$('rLb').textContent=me?`#${me.rank} of ${me.total} on the ${run.mode[0].toUpperCase()+run.mode.slice(1)} leaderboard`:''}).catch(()=>{$('rLb').textContent='Leaderboard offline · your run will be sent later'})}
 let lbMode='hard';
 function renderLb(){const rev=!!save.endless||!!(save.bestRev>0);$('lbRevTab').style.display=rev?'':'none';if(lbMode==='reverse'&&!rev)lbMode='hard';
  document.querySelectorAll('#lbTabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.lbm===lbMode));$('lbNameIn').value=save.name||'';
@@ -1074,7 +1074,7 @@ function renderSettings(){$('setVol').value=vol();$('setVolv').textContent=Math.
 function banner(a,b){const e=$('banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}
 function bumpEl(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const REV=()=>runEasy&&!!save.endless,BEST=()=>runEasy?(save.endless?(save.bestRev||0):(save.bestEasy||0)):save.best;
-function startRun(easy){featherAt=!save.skins.chick&&Math.random()<FEATHER_CHANCE?(7500+Math.random()*2500)*3:0;if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;acornAt=!save.skins.mort&&(Math.random()<ACORN_CHANCE)?(500+Math.random()*1000)*3:0;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');save.lastMode=modeKey();mode='run';show(null);if(!save.tut)tutStart();else if(tutS)tutEnd(true);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
+function startRun(easy){featherAt=!save.skins.chick&&Math.random()<FEATHER_CHANCE?(7500+Math.random()*2500)*3:0;if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}if(easy!==undefined)runEasy=!!easy;acornAt=!save.skins.mort&&(Math.random()<ACORN_CHANCE)?(500+Math.random()*1000)*3:0;newRun(Math.floor(Math.random()*1e9),false);sim.bestX=BEST()>0?BEST()*3:0;sim.passed=false;{const w=WR[modeKey()];sim.wrX=w&&!w.me&&w.d>0?w.d*3:0;sim.wr=w;sim.wrPassed=false}$('dist').classList.remove('rec');$('hudBest').textContent=[runEasy?(save.endless?'Easy (Reverse)':'Easy'):'',BEST()>0?'Best '+BEST()+' m':''].filter(Boolean).join(' · ');save.lastMode=modeKey();mode='run';show(null);if(!save.tut)tutStart();else if(tutS)tutEnd(true);$('hudEndless').classList.toggle('on',REV());banner('Island 1',pal(1)[0]+(runEasy?(save.endless?' · Easy (Reverse)':' · Easy'):''))}
 let paused=false;
 function setPause(on){if(on&&mode!=='run')return;if(on===paused)return;paused=on;if(on)tutHide();holdPtr=false;holdKeys=0;if(on){$('pInfo').textContent=`${Math.max(0,Math.floor(sim.x/3))} m · ${sim.gems} gems`+(runEasy?' · Easy':' · Hard');show('pause');try{AU.ctx&&AU.ctx.suspend()}catch(e){}}else{show(null);last=performance.now();try{AU.ctx&&AU.ctx.resume()}catch(e){}}}
 function toMenu(){if(cloudPending){const d=cloudPending;cloudPending=null;try{localStorage.setItem('emberwing',JSON.stringify(d))}catch(e){}location.reload();return}if(tutS)tutEnd(true);if(paused){paused=false;try{AU.ctx&&AU.ctx.resume()}catch(e){}}newRun(12345,true);mode='menu';refresh();show('menu')}
@@ -1114,6 +1114,7 @@ function frame(now){requestAnimationFrame(frame);if(cv.clientWidth!==W||cv.clien
   const was=sim.time>0;if(!tutS)sim.time-=dt;if(REV()&&sim.time<.05)sim.time=.05;if(was&&sim.time<=0){pop('Night falls…','#b4aaff',44);sfx('night')}if(sim.time<=0){sim.night+=dt;if((sim.ground&&sim.s<24)||sim.night>RUN.nightGrace)endRun()}}
  if(mode==='results'&&sim.time<=0)sim.night+=dt;
  if(mode==='results'&&sim.ground){sim.zt-=dt;if(sim.zt<=0){sim.zt=.55;burst('z',sim.x+3*DS,sim.y+3*DS,1,5,.8+Math.random()*.5)}}
+ if(mode==='run'&&sim.wrX&&!sim.wrPassed&&sim.x>=sim.wrX){sim.wrPassed=true;sfx('record');banner('World record!',`Past ${sim.wr.name}'s ${sim.wr.d} m`);const wh=T.h(sim.wrX);for(let i=0;i<70;i++)burst('conf',sim.wrX+Math.random()*3,wh+40-Math.random()*20,(Math.random()-.3)*50,Math.random()*40,1,['#ff5a8c','#b06cff','#ffd23c','#5ab4ff'][i%4])}
  if(mode==='run'&&sim.bestX&&!sim.passed&&sim.x>=sim.bestX){sim.passed=true;const bestNow=BEST();$('dist').classList.add('rec');$('hudBest').textContent='New record!';sfx('record');banner('New record!',`Past your best of ${bestNow} m`);const bh=T.h(sim.bestX);for(let i=0;i<50;i++)burst('conf',sim.bestX+Math.random()*3,bh+30-Math.random()*20,(Math.random()-.3)*45,Math.random()*35,1,['#ffd23c','#ff8c1e','#fff3b0','#ff6a6a','#6ee6ff'][i%5])}
  genGems();
  // pickups
@@ -1254,6 +1255,14 @@ function draw(k,cx,cy,SX,SY,hold){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyl
   ctx.fillStyle='#8c5a3c';ctx.strokeStyle='#46262a';ctx.lineWidth=2;ctx.fillRect(X-.5*k,SY(bh+14),k,14*k);ctx.strokeRect(X-.5*k,SY(bh+14),k,14*k);
   const sw=17*k,sh=6.5*k,sx=X-sw/2,sy=SY(bh+20+wave);ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.roundRect(sx,sy,sw,sh,1.4*k);ctx.fill();ctx.lineWidth=Math.max(2,.35*k);ctx.stroke();
   ctx.fillStyle='#46262a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`700 ${Math.round(2.1*k)}px Fredoka,sans-serif`;ctx.fillText('BEST',X,sy+sh*.32);ctx.font=`700 ${Math.round(2.4*k)}px Fredoka,sans-serif`;ctx.fillText(BEST()+' m',X,sy+sh*.7);ctx.textAlign='start';ctx.textBaseline='alphabetic'}
+ // world record marker: taller post and a crimson sign with the holder's name
+ if(mode==='run'&&sim.wrX&&sim.wrX>x0-30&&sim.wrX<x1+30){const bx=sim.wrX,bh=T.h(bx),X=SX(bx),wave=Math.sin(sim.t*4+1)*.6;
+  ctx.save();ctx.setLineDash([1.1*k,.7*k]);ctx.strokeStyle=sim.wrPassed?'rgba(255,90,140,.4)':'rgba(255,90,140,.95)';ctx.lineWidth=Math.max(2,.5*k);ctx.beginPath();ctx.moveTo(X,SY(bh));ctx.lineTo(X,0);ctx.stroke();ctx.restore();
+  ctx.fillStyle='#6a3a2a';ctx.strokeStyle='#46262a';ctx.lineWidth=2;ctx.fillRect(X-.55*k,SY(bh+28),1.1*k,28*k);ctx.strokeRect(X-.55*k,SY(bh+28),1.1*k,28*k);
+  const nm=(sim.wr.name||'?')+' · '+sim.wr.d+' m';ctx.font=`700 ${Math.round(2.4*k)}px Fredoka,sans-serif`;const sw=Math.max(22*k,ctx.measureText(nm).width+4*k),sh=7*k,sx=X-sw/2,sy=SY(bh+35+wave);
+  const g=ctx.createLinearGradient(0,sy,0,sy+sh);g.addColorStop(0,'#ff6a9a');g.addColorStop(1,'#c8285a');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(sx,sy,sw,sh,1.5*k);ctx.fill();ctx.strokeStyle='#ffd23c';ctx.lineWidth=Math.max(2,.4*k);ctx.stroke();
+  ctx.fillStyle='#ffd23c';ctx.beginPath();const cx=X,cy=sy-.2*k,cw=3.2*k;ctx.moveTo(cx-cw/2,cy);ctx.lineTo(cx-cw/2,cy-1.8*k);ctx.lineTo(cx-cw/4,cy-.9*k);ctx.lineTo(cx,cy-2.3*k);ctx.lineTo(cx+cw/4,cy-.9*k);ctx.lineTo(cx+cw/2,cy-1.8*k);ctx.lineTo(cx+cw/2,cy);ctx.closePath();ctx.fill();ctx.strokeStyle='#46262a';ctx.lineWidth=Math.max(1,.2*k);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`800 ${Math.round(1.9*k)}px Fredoka,sans-serif`;ctx.fillText('WORLD RECORD',X,sy+sh*.3);ctx.font=`700 ${Math.round(2.4*k)}px Fredoka,sans-serif`;ctx.fillText(nm,X,sy+sh*.7);ctx.textAlign='start';ctx.textBaseline='alphabetic'}
  // pickups
  for(const g of gems){if(g.x<x0-5||g.x>x1+5)continue;if(g.acorn){if(!g.taken)drawAcorn(SX(g.x),SY(g.y+Math.sin(sim.t*3)*.5),k);continue}if(g.feather){if(!g.taken)drawFeather(SX(g.x),SY(g.y+Math.sin(sim.t*2.4)*1.2),k);continue}const im=g.pot?IM.potion:IM.gem,sz=(g.pot?5.4:4.6)*k,bob=Math.sin(sim.t*3+g.x*.1)*.4;ctx.save();ctx.translate(SX(g.x),SY(g.y+bob));ctx.rotate(g.pot?Math.sin(sim.t*2)*.15:Math.sin(sim.t*4+g.x)*.08);ctx.drawImage(im,-sz/2,-sz/2,sz,sz);ctx.restore()}
  // particles behind dragon
@@ -1308,6 +1317,11 @@ function drawFeather(x,y,k){const s=11*k,t=sim.t;ctx.save();ctx.translate(x,y);
  ctx.rotate(Math.sin(t*1.6)*.25);const im=IM.fire_feather;if(im&&im.complete&&im.naturalWidth){const w=s*1.5;ctx.drawImage(im,-w/2,-w/2,w,w)}else{ctx.fillStyle='#ff9a2a';ctx.beginPath();ctx.ellipse(0,0,s*.28,s*.55,.6,0,7);ctx.fill()}
  ctx.restore()}
 // is this player first on the Easy, Reverse and Hard boards at once? then the adult phoenix (kept forever)
+// world record per board (Easy, Reverse, Hard), shown as a marker in every run like your own best
+let WR={};try{WR=JSON.parse(localStorage.getItem('emberwing_wr')||'{}')||{}}catch(e){WR={}}
+async function loadWR(){try{const rs=await Promise.all(['easy','reverse','hard'].map(m=>rpc('top_scores',{p_mode:m,p_limit:1,p_player:playerId()})));
+ ['easy','reverse','hard'].forEach((m,i)=>{const r=rs[i]&&rs[i][0];WR[m]=r&&r.distance>0?{name:String(r.name||'').slice(0,20),d:r.distance,me:!!r.me}:null});try{localStorage.setItem('emberwing_wr',JSON.stringify(WR))}catch(e){}}catch(e){}}
+setTimeout(()=>{loadWR()},2500);
 async function checkPhoenix(){if(!save.skins.chick||save.skins.phoenix||!save.name)return;try{const rs=await Promise.all(['easy','reverse','hard'].map(m=>rpc('my_rank',{p_player:playerId(),p_mode:m})));
  if(rs.every(r=>r&&r[0]&&r[0].rank===1)){save.skins.phoenix=true;store();sfx('unlock');toast('Lanket unlocked! You lead every board 🔥','#ff8a3c');try{refresh()}catch(e){}}}catch(e){}}
 setTimeout(()=>{checkPhoenix()},4000);
